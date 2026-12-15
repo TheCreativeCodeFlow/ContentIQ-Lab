@@ -1,4 +1,4 @@
-Markdown files checked: 30
+Markdown files checked: 34
 Sources cataloged: 30
 Claims tracked: 38
 Requirements traced: 36 (FR/NFR parity OK: True)

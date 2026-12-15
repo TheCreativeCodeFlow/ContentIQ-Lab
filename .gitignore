@@ -6,32 +6,56 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+coverage/
 
-# Node.js / Next.js
+# Node.js / Next.js & Build Caches
 node_modules/
 apps/web/.next/
 apps/web/out/
 apps/web/playwright-report/
 test-results/
 playwright-report/
+*.tsbuildinfo
 
-# Local Secrets & Environment
+# Local Secrets, Keys & Environment Files (NEVER commit real credentials)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
 
-# Local Data, PostgreSQL Cluster, Media & Caches (NEVER commit private creator media)
+# Local Data, PostgreSQL Cluster, Media & Backups (NEVER commit private creator media)
 data/
 tests/.tmp_fixtures/
 *.db
 *.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
 *.mp4
 *.mov
 *.mkv
+*.avi
+*.webm
 *.wav
 *.mp3
-*.dump
+*.m4a
 
-# OS / IDE
+# Downloaded AI Model Weights (M2-M4)
+models/
+weights/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+
+# OS / IDE / Logs / Temp
 .DS_Store
 *.log
+*.tmp
