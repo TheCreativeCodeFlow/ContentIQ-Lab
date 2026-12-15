@@ -1,0 +1,6 @@
+is_demo,project_slug,edit_version_id,edit_version_number,video_duration_sec,logged_production_hours,publication_ref,platform,metric_regime,published_at,captured_at,age_bucket_hours,views,likes,comments,shares,attributed_followers_gained,avg_watch_duration_sec,ig_saved,ig_reach,ig_reels_skip_rate,yt_engaged_views,yt_stayed_to_watch_pct
+true,bad-negative-views,edit_bad_1,1,30,1.5,pub_bad_1,youtube_shorts,yt_post_2025_03_31,2026-12-01T14:00:00Z,2026-12-03T14:00:00Z,48,-150,10,2,1,0,12.0,,,,100,50.0
+true,bad-platform,edit_bad_2,1,30,1.5,pub_bad_2,tiktok_short,unknown_regime,2026-12-01T14:00:00Z,2026-12-03T14:00:00Z,48,500,10,2,1,0,12.0,,,,100,50.0
+true,bad-age-bucket,edit_bad_3,1,30,1.5,pub_bad_3,instagram_reels,ig_unified_views_2025_04,2026-12-01T14:00:00Z,2026-12-03T14:00:00Z,37,500,10,2,1,0,12.0,5,400,0.3,,
+true,bad-negative-hours,edit_bad_4,1,30,-2.0,pub_bad_4,youtube_shorts,yt_post_2025_03_31,2026-12-01T14:00:00Z,2026-12-03T14:00:00Z,48,500,10,2,1,0,12.0,,,,100,50.0
+true,bad-date-order,edit_bad_5,1,30,1.0,pub_bad_5,youtube_shorts,yt_post_2025_03_31,2026-12-05T14:00:00Z,2026-12-03T14:00:00Z,48,500,10,2,1,0,12.0,,,,100,50.0

@@ -1,0 +1,28 @@
+Evidence ID: EVD-001
+Task ID: TSK-001
+Requirement ID: CLM-033, CLM-022
+Execution Date: 2026-12-15T09:26:00+05:30
+Environment: Local MacBook Air workstation (sanitised)
+Command: sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize; df -h /; python3 -V; node -v; npm -v; psql --version; docker --version; git --version; which ffmpeg ffprobe uv pnpm; lsof -nP -iTCP -sTCP:LISTEN
+
+Actual Sanitised Measurements:
+- Processor & Architecture: Apple M5 (arm64)
+- Unified Memory: 17,179,869,184 bytes (16 GiB / 16 GB)
+- Disk Storage (/): 460 Gi total, 13 Gi used, 186 Gi available (7% capacity)
+- macOS Version: 27.2.1 (Build 26B131)
+- Python: Python 3.14.6
+- Node.js / npm: v24.16.0 / 11.13.0
+- Package Managers: Homebrew 6.0.15, pip3 (Python 3.14), npm 11.13.0 (uv: not found, pnpm: not found)
+- PostgreSQL: psql (PostgreSQL) 16.14 (Homebrew) installed at /opt/homebrew/bin/postgres; no local cluster running on 5432 initially
+- FFmpeg / FFprobe: NOT FOUND on default PATH at initial check (requires isolated install/verification before media ingestion tests)
+- Git: git version 2.54.0 (Apple Git-157)
+- Docker: Docker version 29.7.1, build e9452d6e78 (with existing unrelated containers running)
+- Occupied Development Ports (Unrelated Services):
+  - 3000 (occupied), 3010 (occupied), 4000 (occupied), 5433 (occupied), 8080 (occupied)
+- Available Candidate Loopback Ports Selected for ContentIQ Lab:
+  - PostgreSQL (isolated local cluster): 127.0.0.1:5434 (also 5432 free; 5434 isolated cluster avoids touching host defaults)
+  - FastAPI Backend: 127.0.0.1:8000
+  - Next.js Frontend: 127.0.0.1:3001
+
+Status: PASS (Diagnostics complete; hardware & ports verified; FFmpeg missing flagged as Sprint 1 setup action)
+Evidence File: docs/evidence/checks/sprint-01/EVD-001-hardware-env.txt

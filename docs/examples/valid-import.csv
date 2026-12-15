@@ -1,0 +1,7 @@
+is_demo,project_slug,edit_version_id,edit_version_number,video_duration_sec,logged_production_hours,publication_ref,platform,metric_regime,published_at,captured_at,age_bucket_hours,views,likes,comments,shares,attributed_followers_gained,avg_watch_duration_sec,ig_saved,ig_reach,ig_reels_skip_rate,yt_engaged_views,yt_stayed_to_watch_pct
+true,local-rag-cli-demo,edit_v2_001,2,30,2.0,pub_yt_v2,youtube_shorts,yt_post_2025_03_31,2026-12-01T14:00:00Z,2026-12-03T14:00:00Z,48,1000,60,10,5,12,18.0,,, ,820,64.5
+true,local-rag-cli-demo,edit_v2_001,2,30,2.0,pub_ig_v2,instagram_reels,ig_unified_views_2025_04,2026-12-01T14:05:00Z,2026-12-03T14:05:00Z,48,1400,98,14,18,16,21.0,42,1210,0.28,,
+true,edge-zero-views,edit_zero_001,1,30,1.5,pub_yt_zero,youtube_shorts,yt_post_2025_03_31,2026-12-02T10:00:00Z,2026-12-04T10:00:00Z,48,0,0,0,0,0,0.0,,,,0,
+true,edge-missing-shares,edit_mshare_001,1,40,1.0,pub_yt_mshare,youtube_shorts,yt_post_2025_03_31,2026-12-03T10:00:00Z,2026-12-05T10:00:00Z,48,500,25,3,,4,22.0,,,,410,58.0
+true,edge-zero-hours,edit_zhours_001,1,25,0.0,pub_ig_zhours,instagram_reels,ig_unified_views_2025_04,2026-12-04T10:00:00Z,2026-12-06T10:00:00Z,48,800,40,4,4,8,15.0,12,720,0.31,,
+true,edge-loop-views,edit_loop_001,1,20,2.0,pub_yt_loop,youtube_shorts,yt_post_2025_03_31,2026-12-05T10:00:00Z,2026-12-07T10:00:00Z,48,2000,140,18,22,20,24.0,,,,1750,74.0

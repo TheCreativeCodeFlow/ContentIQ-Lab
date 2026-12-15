@@ -1,0 +1,15 @@
+Workspace Inspection Timestamp: 2026-12-15T09:09:52+05:30
+Workspace Path: /Users/rahulseervi/Documents/GitHub/ContentIQ-Lab
+Git Branch: main (No commits yet)
+Initial Directory Contents: .git/ only (empty workspace)
+Verified Tools:
+- python3: Python 3.14.6 (/Library/Frameworks/Python.framework/Versions/3.14/bin/python3)
+- python modules: pyyaml, json, csv
+- node: v24.16.0 (/usr/local/bin/node)
+Missing Tools:
+- uv: not found
+- openapi-generator-cli: not found
+- yamllint: not found
+Unverified Target Hardware / Accounts:
+- MacBook Air chip/RAM/SSD and ffmpeg/whisper.cpp runtime benchmarks not executed during documentation phase.
+- Real Meta Business Suite / YouTube Studio CSV exports and live API OAuth accounts not accessed.

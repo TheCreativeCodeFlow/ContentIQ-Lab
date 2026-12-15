@@ -1,0 +1,145 @@
+{
+  "description": "Synthetic expected KPI calculations and edge-case fixtures for ContentIQ Lab (NEVER use as empirical evidence).",
+  "synthetic_flag": true,
+  "cases": [
+    {
+      "publication_ref": "pub_yt_v2",
+      "edit_version_id": "edit_v2_001",
+      "platform": "youtube_shorts",
+      "inputs": {
+        "video_duration_sec": 30,
+        "logged_production_hours": 2.0,
+        "views": 1000,
+        "likes": 60,
+        "comments": 10,
+        "shares": 5,
+        "attributed_followers_gained": 12,
+        "avg_watch_duration_sec": 18.0
+      },
+      "expected": {
+        "engagement_rate_by_views": 0.075,
+        "engagement_rate_by_views_pct": 7.5,
+        "follower_conversion_rate": 0.012,
+        "follower_conversion_rate_pct": 1.2,
+        "avg_percentage_watched": 60.0,
+        "includes_replays_likely": false,
+        "share_rate": 0.005,
+        "share_rate_pct": 0.5,
+        "followers_per_production_hour": 6.0,
+        "null_reasons": {}
+      }
+    },
+    {
+      "publication_ref": "pub_yt_zero",
+      "edit_version_id": "edit_zero_001",
+      "platform": "youtube_shorts",
+      "inputs": {
+        "video_duration_sec": 30,
+        "logged_production_hours": 1.5,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "attributed_followers_gained": 0,
+        "avg_watch_duration_sec": 0.0
+      },
+      "expected": {
+        "engagement_rate_by_views": null,
+        "follower_conversion_rate": null,
+        "avg_percentage_watched": 0.0,
+        "includes_replays_likely": false,
+        "share_rate": null,
+        "followers_per_production_hour": 0.0,
+        "null_reasons": {
+          "engagement_rate_by_views": "denominator_zero",
+          "follower_conversion_rate": "denominator_zero",
+          "share_rate": "denominator_zero"
+        }
+      }
+    },
+    {
+      "publication_ref": "pub_yt_mshare",
+      "edit_version_id": "edit_mshare_001",
+      "platform": "youtube_shorts",
+      "inputs": {
+        "video_duration_sec": 40,
+        "logged_production_hours": 1.0,
+        "views": 500,
+        "likes": 25,
+        "comments": 3,
+        "shares": null,
+        "attributed_followers_gained": 4,
+        "avg_watch_duration_sec": 22.0
+      },
+      "expected": {
+        "engagement_rate_by_views": null,
+        "follower_conversion_rate": 0.008,
+        "avg_percentage_watched": 55.0,
+        "includes_replays_likely": false,
+        "share_rate": null,
+        "followers_per_production_hour": 4.0,
+        "null_reasons": {
+          "engagement_rate_by_views": "missing_component:shares",
+          "share_rate": "missing_component:shares"
+        }
+      }
+    },
+    {
+      "publication_ref": "pub_ig_zhours",
+      "edit_version_id": "edit_zhours_001",
+      "platform": "instagram_reels",
+      "inputs": {
+        "video_duration_sec": 25,
+        "logged_production_hours": 0.0,
+        "views": 800,
+        "likes": 40,
+        "comments": 4,
+        "shares": 4,
+        "attributed_followers_gained": 8,
+        "avg_watch_duration_sec": 15.0
+      },
+      "expected": {
+        "engagement_rate_by_views": 0.06,
+        "follower_conversion_rate": 0.01,
+        "avg_percentage_watched": 60.0,
+        "includes_replays_likely": false,
+        "share_rate": 0.005,
+        "followers_per_production_hour": null,
+        "null_reasons": {
+          "followers_per_production_hour": "denominator_zero"
+        }
+      }
+    },
+    {
+      "publication_ref": "pub_yt_loop",
+      "edit_version_id": "edit_loop_001",
+      "platform": "youtube_shorts",
+      "inputs": {
+        "video_duration_sec": 20,
+        "logged_production_hours": 2.0,
+        "views": 2000,
+        "likes": 140,
+        "comments": 18,
+        "shares": 22,
+        "attributed_followers_gained": 20,
+        "avg_watch_duration_sec": 24.0
+      },
+      "expected": {
+        "engagement_rate_by_views": 0.09,
+        "follower_conversion_rate": 0.01,
+        "avg_percentage_watched": 120.0,
+        "includes_replays_likely": true,
+        "share_rate": 0.011,
+        "followers_per_production_hour": 10.0,
+        "null_reasons": {}
+      }
+    }
+  ],
+  "cross_post_effort_check": {
+    "edit_version_id": "edit_v2_001",
+    "publications": ["pub_yt_v2", "pub_ig_v2"],
+    "expected_unique_production_hours": 2.0,
+    "combined_attributed_followers": 28,
+    "combined_followers_per_unique_hour": 14.0
+  }
+}

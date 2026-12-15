@@ -1,0 +1,37 @@
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/playwright-report/
+test-results/
+playwright-report/
+
+# Local Secrets & Environment
+.env
+.env.local
+.env.*.local
+
+# Local Data, PostgreSQL Cluster, Media & Caches (NEVER commit private creator media)
+data/
+tests/.tmp_fixtures/
+*.db
+*.sqlite
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.dump
+
+# OS / IDE
+.DS_Store
+*.log

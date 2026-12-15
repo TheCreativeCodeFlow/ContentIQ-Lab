@@ -1,0 +1,9 @@
+Markdown files checked: 30
+Sources cataloged: 30
+Claims tracked: 38
+Requirements traced: 36 (FR/NFR parity OK: True)
+Valid CSV rows checked: 6
+Invalid CSV rows rejected as expected: 5
+Worked-example & edge-case KPI checks: 6
+Failures found: 0
+ALL DOCUMENTATION & EXAMPLE VALIDATION CHECKS PASSED.

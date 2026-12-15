@@ -1,0 +1,7 @@
+Evidence ID: EVD-007 | Task: TSK-004, TSK-005 | Date: 2026-12-15
+GET /api/v1/health:
+{"status":"ok","database":"connected","ffmpeg_available":true,"ffprobe_available":true,"whisper_available":false,"ollama_available":false,"free_disk_gb":181.78,"feature_flags":{"live_api_sync":false,"forecasting":false}}
+GET /api/v1/overview:
+{"workspace":"personal","total_projects":0,"total_imported_videos":0,"total_production_minutes":0,"total_production_hours":0.0,"weekly_budget_hours":6.0,"recent_projects":[],"recent_activity":[]}
+GET http://127.0.0.1:3001/ status:
+200

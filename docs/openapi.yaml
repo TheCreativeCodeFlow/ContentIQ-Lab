@@ -1,0 +1,1801 @@
+openapi: 3.1.0
+info:
+  title: ContentIQ Lab Local API
+  version: 1.0.0
+  description: >
+    Versioned REST API contract for ContentIQ Lab (local-first single-user creator workbench).
+    Binds exclusively to 127.0.0.1 in M1-M3. Derived metrics preserve null for missing/zero-denominator inputs.
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Local workstation API server (loopback only)
+
+tags:
+  - name: System
+  - name: Projects & Media
+  - name: Technical & Speech Analysis
+  - name: Publications & Metrics
+  - name: Comparisons & Experiments
+  - name: Planner & Reports
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Local system and dependency health check
+      responses:
+        "200":
+          description: Health report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /overview:
+    get:
+      tags: [System]
+      summary: Live database-backed overview counts, recent projects, and recent activity (M1)
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+      responses:
+        "200":
+          description: Overview summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewResponse"
+
+  /profile:
+    get:
+      tags: [System]
+      summary: Get active creator profile and weekly time budget
+      responses:
+        "200":
+          description: Creator profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatorProfile"
+    put:
+      tags: [System]
+      summary: Update creator goal, weekly budget hours, and preferred languages
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatorProfileUpdate"
+      responses:
+        "200":
+          description: Updated creator profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatorProfile"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /projects:
+    get:
+      tags: [Projects & Media]
+      summary: List content projects (personal or isolated demo workspace)
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Paginated projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedProjects"
+    post:
+      tags: [Projects & Media]
+      summary: Create a new content project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectCreate"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /projects/{project_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectIdParam"
+    get:
+      tags: [Projects & Media]
+      summary: Get project details including edits
+      responses:
+        "200":
+          description: Project detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Projects & Media]
+      summary: Update project title, topic_tag, primary_language, or description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    delete:
+      tags: [Projects & Media]
+      summary: Dry-run or cascade-delete a project and all derived local data
+      parameters:
+        - name: dry_run
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: X-Confirm-Delete
+          in: header
+          description: Required when dry_run=false; must equal "DELETE <project_slug>"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deletion impact preview or deletion confirmation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletePreviewResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /projects/{project_id}/edits:
+    parameters:
+      - $ref: "#/components/parameters/ProjectIdParam"
+    get:
+      tags: [Projects & Media]
+      summary: List edit versions belonging to a project
+      responses:
+        "200":
+          description: Edit versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EditVersion"
+    post:
+      tags: [Projects & Media]
+      summary: Create a new edit version (v1, v2, ...) under a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditVersionCreate"
+      responses:
+        "201":
+          description: Created edit version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EditVersion"
+
+  /edits/{edit_id}:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Projects & Media]
+      summary: Retrieve an edit version with media metadata and production time
+      responses:
+        "200":
+          description: Edit version detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EditVersion"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /edits/{edit_id}/time-logs:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Projects & Media]
+      summary: List time log entries for an edit version
+      responses:
+        "200":
+          description: Time log list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeLog"
+    post:
+      tags: [Projects & Media]
+      summary: Log production minutes for an edit version (never duplicated across cross-posts)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimeLogCreate"
+      responses:
+        "201":
+          description: Time log recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeLog"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /time-logs/{time_log_id}:
+    parameters:
+      - name: time_log_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Projects & Media]
+      summary: Update an existing time log entry and recalculate edit production minutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TimeLogUpdate"
+      responses:
+        "200":
+          description: Updated time log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeLog"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Projects & Media]
+      summary: Delete a time log entry and recalculate edit production minutes
+      responses:
+        "200":
+          description: Deleted time log confirmation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted, time_log_id]
+                properties:
+                  deleted:
+                    type: boolean
+                  time_log_id:
+                    type: string
+                    format: uuid
+
+  /edits/{edit_id}/media:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    post:
+      tags: [Projects & Media]
+      summary: Register local DaVinci export (.mp4/.mov) non-destructively and compute SHA-256
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaIngestRequest"
+      responses:
+        "200":
+          description: Media metadata and SHA-256 recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaIngestResponse"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /edits/{edit_id}/media/upload:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    post:
+      tags: [Projects & Media]
+      summary: Upload a local .mp4/.mov video file into managed read-only storage and inspect metadata
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                allow_duplicate:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: Uploaded media metadata and SHA-256 recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaIngestResponse"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /edits/{edit_id}/media/stream:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Projects & Media]
+      summary: Stream ingested local video with HTTP 206 byte-range support for timeline seeking
+      responses:
+        "200":
+          description: Full media stream
+        "206":
+          description: Partial byte-range media stream
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /edits/{edit_id}/jobs/technical:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - $ref: "#/components/parameters/IdempotencyKeyParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Enqueue local FFmpeg/OpenCV/Librosa technical analysis job (M1)
+      responses:
+        "202":
+          description: Job queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+        "503":
+          $ref: "#/components/responses/DependencyUnavailable"
+
+  /edits/{edit_id}/observations:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Get timestamped technical observations (pauses, loudness, black frames, scene cuts)
+      responses:
+        "200":
+          description: List of timestamped observations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [edit_version_id, items]
+                properties:
+                  edit_version_id:
+                    type: string
+                    format: uuid
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TechnicalObservation"
+
+  /edits/{edit_id}/jobs/transcribe:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - $ref: "#/components/parameters/IdempotencyKeyParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Enqueue local Whisper transcription job (EN/HI/Hinglish) (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [language_mode]
+              properties:
+                language_mode:
+                  type: string
+                  enum: [en, hi, hinglish, auto]
+                model_tier:
+                  type: string
+                  enum: [small, large-v3-turbo-q5]
+                  default: small
+      responses:
+        "202":
+          description: Transcription job queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /edits/{edit_id}/transcript:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Retrieve transcript segments preserving raw ASR and human edits (M2)
+      responses:
+        "200":
+          description: Transcript with segments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptResponse"
+
+  /transcript-segments/{segment_id}:
+    parameters:
+      - name: segment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Technical & Speech Analysis]
+      summary: Save human correction to a transcript segment (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [edited_text]
+              properties:
+                edited_text:
+                  type: string
+                  minLength: 1
+                detected_script:
+                  type: string
+                  enum: [latin, devanagari, mixed, unknown]
+      responses:
+        "200":
+          description: Updated transcript segment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptSegment"
+
+  /edits/{edit_id}/hooks/analyze:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Analyze opening hook window and generate grounded alternatives (M2)
+      responses:
+        "200":
+          description: Hook analysis and alternatives
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HookAnalysisResponse"
+
+  /jobs/{job_id}:
+    parameters:
+      - $ref: "#/components/parameters/JobIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Poll background job status
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /jobs/{job_id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/JobIdParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Cancel a queued or running job and clean temp artifacts
+      responses:
+        "200":
+          description: Job cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /publications:
+    post:
+      tags: [Publications & Metrics]
+      summary: Register a platform publication for an edit version (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicationCreate"
+      responses:
+        "201":
+          description: Publication created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Publication"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /publications/{publication_id}/snapshots:
+    parameters:
+      - name: publication_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Publications & Metrics]
+      summary: Record a manual fixed-age metric snapshot with deduplication and late-update superseding (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotCreate"
+      responses:
+        "200":
+          description: Snapshot recorded or deduplicated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SnapshotIngestResult"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /imports/csv/validate:
+    post:
+      tags: [Publications & Metrics]
+      summary: Dry-run validate a CSV analytics import (Canonical, YouTube Studio, or Meta Suite) (M2)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, source_format]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                source_format:
+                  type: string
+                  enum: [canonical_csv, youtube_studio_csv, meta_business_csv]
+      responses:
+        "200":
+          description: Validation preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvValidationResponse"
+
+  /imports/csv/commit:
+    post:
+      tags: [Publications & Metrics]
+      summary: Commit a previously validated CSV import batch idempotently (M2)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [validation_token]
+              properties:
+                validation_token:
+                  type: string
+      responses:
+        "200":
+          description: Commit summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvCommitResponse"
+
+  /analytics/summary:
+    get:
+      tags: [Publications & Metrics]
+      summary: Goal-specific deterministic KPIs separated by platform and effort-normalized (M2)
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: platform
+          in: query
+          schema:
+            type: string
+            enum: [all, instagram_reels, youtube_shorts]
+            default: all
+        - name: age_bucket_hours
+          in: query
+          schema:
+            type: integer
+            default: 48
+      responses:
+        "200":
+          description: Platform-separated KPI summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummaryResponse"
+
+  /comparisons/cohort:
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Run same-age cohort comparison with effort and full inclusion/exclusion ledger (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CohortComparisonRequest"
+      responses:
+        "200":
+          description: Cohort comparison result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CohortComparisonResponse"
+
+  /recommendations/{recommendation_id}/decision:
+    parameters:
+      - name: recommendation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Record creator acceptance, modification, rejection, or deferral (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision_status]
+              properties:
+                decision_status:
+                  type: string
+                  enum: [accepted, modified, rejected, deferred]
+                decision_notes:
+                  type: string
+      responses:
+        "200":
+          description: Decision saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /experiments:
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Create an experiment linking recommendation, baseline edit, and actual changes (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperimentCreate"
+      responses:
+        "201":
+          description: Experiment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}/evaluate:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Evaluate baseline vs revised edit at fixed age with uncertainty and inconclusive support (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                override_verdict:
+                  type: string
+                  nullable: true
+                  enum: [supported, refuted, inconclusive, null]
+                evaluator_note:
+                  type: string
+      responses:
+        "200":
+          description: Experiment outcome evaluation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExperimentOutcome"
+
+  /planner/tasks:
+    get:
+      tags: [Planner & Reports]
+      summary: List weekly planned tasks and budget compliance status (M2)
+      parameters:
+        - name: week_start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Weekly plan and tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+    post:
+      tags: [Planner & Reports]
+      summary: Add a task to the weekly plan with budget overrun check (M2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlannedTaskCreate"
+      responses:
+        "201":
+          description: Task added with updated budget status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+
+  /reports/projects/{project_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectIdParam"
+      - name: format
+        in: query
+        schema:
+          type: string
+          enum: [json, markdown]
+          default: json
+    get:
+      tags: [Planner & Reports]
+      summary: Export portable project, KPI, and experiment report (M2)
+      responses:
+        "200":
+          description: Exported report payload
+          content:
+            application/json:
+              schema:
+                type: object
+            text/markdown:
+              schema:
+                type: string
+
+components:
+  parameters:
+    WorkspaceParam:
+      name: workspace
+      in: query
+      schema:
+        type: string
+        enum: [personal, demo]
+        default: personal
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    OffsetParam:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    ProjectIdParam:
+      name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    EditIdParam:
+      name: edit_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    JobIdParam:
+      name: job_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKeyParam:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+
+  responses:
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: Forbidden (origin check or missing delete confirmation)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ConflictError:
+      description: Duplicate or conflicting state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    DependencyUnavailable:
+      description: Required local binary (FFmpeg/whisper.cpp) unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+
+    HealthResponse:
+      type: object
+      required: [status, database, ffmpeg_available, whisper_available, feature_flags]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        database:
+          type: string
+          enum: [connected, unreachable]
+        ffmpeg_available:
+          type: boolean
+        whisper_available:
+          type: boolean
+        ollama_available:
+          type: boolean
+        free_disk_gb:
+          type: number
+        feature_flags:
+          type: object
+          required: [live_api_sync, forecasting]
+          properties:
+            live_api_sync:
+              type: boolean
+            forecasting:
+              type: boolean
+
+    CreatorProfile:
+      type: object
+      required: [id, display_name, primary_goal, weekly_budget_hours, preferred_languages]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        primary_goal:
+          type: string
+          enum: [follower_growth, retention_depth, share_reach]
+        weekly_budget_hours:
+          type: number
+          exclusiveMinimum: 0
+        preferred_languages:
+          type: array
+          items:
+            type: string
+            enum: [en, hi, hinglish]
+
+    CreatorProfileUpdate:
+      type: object
+      required: [primary_goal, weekly_budget_hours, preferred_languages]
+      properties:
+        display_name:
+          type: string
+        primary_goal:
+          type: string
+          enum: [follower_growth, retention_depth, share_reach]
+        weekly_budget_hours:
+          type: number
+          exclusiveMinimum: 0
+        preferred_languages:
+          type: array
+          items:
+            type: string
+            enum: [en, hi, hinglish]
+
+    ProjectCreate:
+      type: object
+      required: [title, topic_tag, primary_language]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        topic_tag:
+          type: string
+          minLength: 1
+          maxLength: 80
+        primary_language:
+          type: string
+          enum: [en, hi, hinglish]
+        description:
+          type: string
+          nullable: true
+        is_demo:
+          type: boolean
+          default: false
+
+    ProjectUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        topic_tag:
+          type: string
+          minLength: 1
+          maxLength: 80
+        primary_language:
+          type: string
+          enum: [en, hi, hinglish]
+        description:
+          type: string
+          nullable: true
+
+    Project:
+      type: object
+      required: [id, slug, content_group_id, title, topic_tag, primary_language, is_demo, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        content_group_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        topic_tag:
+          type: string
+        primary_language:
+          type: string
+          enum: [en, hi, hinglish]
+        description:
+          type: string
+          nullable: true
+        is_demo:
+          type: boolean
+        edit_count:
+          type: integer
+        imported_video_count:
+          type: integer
+        total_production_hours:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/Project"
+        - type: object
+          required: [edits]
+          properties:
+            edits:
+              type: array
+              items:
+                $ref: "#/components/schemas/EditVersion"
+
+    OverviewResponse:
+      type: object
+      required: [workspace, total_projects, total_imported_videos, total_production_minutes, total_production_hours, recent_projects, recent_activity]
+      properties:
+        workspace:
+          type: string
+        total_projects:
+          type: integer
+        total_imported_videos:
+          type: integer
+        total_production_minutes:
+          type: integer
+        total_production_hours:
+          type: number
+        weekly_budget_hours:
+          type: number
+          nullable: true
+        recent_projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        recent_activity:
+          type: array
+          items:
+            type: object
+            required: [kind, summary, occurred_at]
+            properties:
+              kind:
+                type: string
+              summary:
+                type: string
+              project_id:
+                type: string
+                format: uuid
+                nullable: true
+              occurred_at:
+                type: string
+                format: date-time
+
+    PaginatedProjects:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    DeletePreviewResponse:
+      type: object
+      required: [project_id, dry_run, deleted, impact]
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        dry_run:
+          type: boolean
+        deleted:
+          type: boolean
+        impact:
+          type: object
+          properties:
+            edit_versions:
+              type: integer
+            observations:
+              type: integer
+            publications:
+              type: integer
+            metric_snapshots:
+              type: integer
+            derived_cache_bytes:
+              type: integer
+
+    EditVersionCreate:
+      type: object
+      required: [version_number]
+      properties:
+        version_number:
+          type: integer
+          minimum: 1
+        parent_edit_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    EditVersion:
+      type: object
+      required: [id, project_id, version_number, media_storage_mode, logged_production_minutes, logged_production_hours, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        version_number:
+          type: integer
+        parent_edit_id:
+          type: string
+          format: uuid
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        original_filename:
+          type: string
+          nullable: true
+        media_storage_mode:
+          type: string
+          enum: [reference_readonly, managed_copy, metadata_only]
+        file_sha256:
+          type: string
+          nullable: true
+        file_size_bytes:
+          type: integer
+          nullable: true
+        media_format:
+          type: string
+          nullable: true
+        video_codec:
+          type: string
+          nullable: true
+        audio_codec:
+          type: string
+          nullable: true
+        duration_ms:
+          type: integer
+          nullable: true
+        width_px:
+          type: integer
+          nullable: true
+        height_px:
+          type: integer
+          nullable: true
+        fps:
+          type: number
+          nullable: true
+        logged_production_minutes:
+          type: integer
+          minimum: 0
+        logged_production_hours:
+          type: number
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    TimeLogCreate:
+      type: object
+      required: [activity_type, duration_minutes]
+      properties:
+        activity_type:
+          type: string
+          enum: [research, scriptwriting, recording, editing, thumbnail_cover, publishing, other]
+        duration_minutes:
+          type: integer
+          minimum: 1
+        notes:
+          type: string
+          nullable: true
+
+    TimeLogUpdate:
+      type: object
+      properties:
+        activity_type:
+          type: string
+          enum: [research, scriptwriting, recording, editing, thumbnail_cover, publishing, other]
+        duration_minutes:
+          type: integer
+          minimum: 1
+        notes:
+          type: string
+          nullable: true
+
+    TimeLog:
+      type: object
+      required: [id, edit_version_id, activity_type, duration_minutes, logged_at, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        activity_type:
+          type: string
+          enum: [research, scriptwriting, recording, editing, thumbnail_cover, publishing, other]
+        duration_minutes:
+          type: integer
+        notes:
+          type: string
+          nullable: true
+        logged_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    MediaIngestRequest:
+      type: object
+      required: [local_path, media_storage_mode]
+      properties:
+        local_path:
+          type: string
+        media_storage_mode:
+          type: string
+          enum: [reference_readonly, managed_copy]
+          default: reference_readonly
+        allow_duplicate:
+          type: boolean
+          default: false
+
+    MediaIngestResponse:
+      type: object
+      required: [edit_version, duplicate_detected, matching_edit_ids]
+      properties:
+        edit_version:
+          $ref: "#/components/schemas/EditVersion"
+        duplicate_detected:
+          type: boolean
+        matching_edit_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    AnalysisJob:
+      type: object
+      required: [id, edit_version_id, job_type, status, attempt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        job_type:
+          type: string
+          enum: [technical, transcribe, hook, embed]
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed_retryable, failed_terminal, cancelled]
+        attempt:
+          type: integer
+        error_code:
+          type: string
+          nullable: true
+        error_message:
+          type: string
+          nullable: true
+
+    TechnicalObservation:
+      type: object
+      required: [id, obs_type, start_ms, end_ms, severity, detector_source]
+      properties:
+        id:
+          type: string
+          format: uuid
+        obs_type:
+          type: string
+          enum: [pause, loudness_integrated, loudness_dip, true_peak_clipping, black_frame, scene_cut]
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+        metric_value:
+          type: number
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        severity:
+          type: string
+          enum: [info, warning, high]
+        detector_source:
+          type: string
+
+    TranscriptSegment:
+      type: object
+      required: [id, segment_index, start_ms, end_ms, raw_asr_text, edited_text, detected_script, is_human_verified]
+      properties:
+        id:
+          type: string
+          format: uuid
+        segment_index:
+          type: integer
+        start_ms:
+          type: integer
+        end_ms:
+          type: integer
+        raw_asr_text:
+          type: string
+        edited_text:
+          type: string
+        detected_script:
+          type: string
+          enum: [latin, devanagari, mixed, unknown]
+        is_human_verified:
+          type: boolean
+
+    TranscriptResponse:
+      type: object
+      required: [edit_version_id, language_mode, asr_engine, segments]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        language_mode:
+          type: string
+        asr_engine:
+          type: string
+        segments:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptSegment"
+
+    HookAnalysisResponse:
+      type: object
+      required: [edit_version_id, window_start_ms, window_end_ms, hook_label, rationale, suggestions]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        window_start_ms:
+          type: integer
+        window_end_ms:
+          type: integer
+        hook_label:
+          type: string
+        opening_text:
+          type: string
+          nullable: true
+        rationale:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: object
+            required: [rank_order, suggested_hook_text, mechanism_reason]
+            properties:
+              rank_order:
+                type: integer
+              suggested_hook_text:
+                type: string
+              mechanism_reason:
+                type: string
+
+    PublicationCreate:
+      type: object
+      required: [edit_version_id, platform, published_at, metric_regime]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum: [instagram_reels, youtube_shorts]
+        external_post_id:
+          type: string
+          nullable: true
+        permalink:
+          type: string
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+        packaging_minutes:
+          type: integer
+          minimum: 0
+          default: 0
+        metric_regime:
+          type: string
+
+    Publication:
+      type: object
+      required: [id, edit_version_id, platform, published_at, metric_regime]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+        external_post_id:
+          type: string
+          nullable: true
+        published_at:
+          type: string
+          format: date-time
+        metric_regime:
+          type: string
+
+    SnapshotCreate:
+      type: object
+      required: [captured_at, post_age_hours, age_bucket_hours]
+      properties:
+        captured_at:
+          type: string
+          format: date-time
+        post_age_hours:
+          type: number
+          minimum: 0
+        age_bucket_hours:
+          type: integer
+          enum: [6, 12, 24, 48, 72, 168, 336, 720]
+        views:
+          type: integer
+          minimum: 0
+          nullable: true
+        likes:
+          type: integer
+          minimum: 0
+          nullable: true
+        comments:
+          type: integer
+          minimum: 0
+          nullable: true
+        shares:
+          type: integer
+          minimum: 0
+          nullable: true
+        attributed_followers_gained:
+          type: integer
+          minimum: 0
+          nullable: true
+        avg_watch_duration_sec:
+          type: number
+          minimum: 0
+          nullable: true
+        ig_reach:
+          type: integer
+          minimum: 0
+          nullable: true
+        ig_saved:
+          type: integer
+          minimum: 0
+          nullable: true
+        ig_reels_skip_rate:
+          type: number
+          minimum: 0
+          maximum: 1
+          nullable: true
+        yt_engaged_views:
+          type: integer
+          minimum: 0
+          nullable: true
+        yt_stayed_to_watch_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          nullable: true
+
+    SnapshotIngestResult:
+      type: object
+      required: [snapshot_id, dedup_action]
+      properties:
+        snapshot_id:
+          type: string
+          format: uuid
+        dedup_action:
+          type: string
+          enum: [inserted, skipped_duplicate, superseded_previous]
+
+    CsvValidationResponse:
+      type: object
+      required: [validation_token, rows_total, valid_count, duplicate_count, invalid_rows]
+      properties:
+        validation_token:
+          type: string
+        rows_total:
+          type: integer
+        valid_count:
+          type: integer
+        duplicate_count:
+          type: integer
+        superseding_count:
+          type: integer
+        invalid_rows:
+          type: array
+          items:
+            type: object
+            required: [row_number, errors]
+            properties:
+              row_number:
+                type: integer
+              errors:
+                type: array
+                items:
+                  type: string
+
+    CsvCommitResponse:
+      type: object
+      required: [import_batch_id, rows_inserted, rows_superseded, rows_skipped_dup]
+      properties:
+        import_batch_id:
+          type: string
+          format: uuid
+        rows_inserted:
+          type: integer
+        rows_superseded:
+          type: integer
+        rows_skipped_dup:
+          type: integer
+
+    DerivedKpis:
+      type: object
+      required: [publication_id, platform, age_bucket_hours, null_reasons]
+      properties:
+        publication_id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+        age_bucket_hours:
+          type: integer
+        engagement_rate_by_views:
+          type: number
+          nullable: true
+        follower_conversion_rate:
+          type: number
+          nullable: true
+        avg_percentage_watched:
+          type: number
+          nullable: true
+          description: Can exceed 100.0 when viewers loop/replay short-form video
+        includes_replays_likely:
+          type: boolean
+        share_rate:
+          type: number
+          nullable: true
+        followers_per_production_hour:
+          type: number
+          nullable: true
+        null_reasons:
+          type: object
+          additionalProperties:
+            type: string
+
+    AnalyticsSummaryResponse:
+      type: object
+      required: [workspace, total_unique_production_hours, platforms]
+      properties:
+        workspace:
+          type: string
+        total_unique_production_hours:
+          type: number
+        platforms:
+          type: array
+          items:
+            $ref: "#/components/schemas/DerivedKpis"
+
+    CohortComparisonRequest:
+      type: object
+      required: [target_publication_id, age_bucket_hours]
+      properties:
+        target_publication_id:
+          type: string
+          format: uuid
+        age_bucket_hours:
+          type: integer
+        match_topic:
+          type: boolean
+          default: true
+        duration_tolerance_sec:
+          type: integer
+          default: 15
+
+    CohortComparisonResponse:
+      type: object
+      required: [target_publication_id, cohort_status, included_posts, excluded_posts, confounders]
+      properties:
+        target_publication_id:
+          type: string
+          format: uuid
+        cohort_status:
+          type: string
+          enum: [sufficient, insufficient_cohort]
+        included_posts:
+          type: array
+          items:
+            type: object
+        excluded_posts:
+          type: array
+          items:
+            type: object
+            required: [publication_id, reason_code]
+            properties:
+              publication_id:
+                type: string
+                format: uuid
+              reason_code:
+                type: string
+                enum: [self_post, wrong_platform, missing_age_snapshot, duration_mismatch, different_topic, demo_isolation]
+        confounders:
+          type: array
+          items:
+            type: string
+
+    Recommendation:
+      type: object
+      required: [id, edit_version_id, category, title, recommended_action, decision_status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        category:
+          type: string
+        title:
+          type: string
+        recommended_action:
+          type: string
+        decision_status:
+          type: string
+          enum: [proposed, accepted, modified, rejected, deferred]
+
+    ExperimentCreate:
+      type: object
+      required: [recommendation_id, baseline_edit_id, hypothesis_statement, planned_change, target_metric, target_age_bucket_hours]
+      properties:
+        recommendation_id:
+          type: string
+          format: uuid
+        baseline_edit_id:
+          type: string
+          format: uuid
+        revised_edit_id:
+          type: string
+          format: uuid
+          nullable: true
+        hypothesis_statement:
+          type: string
+        planned_change:
+          type: string
+        actual_changes_made:
+          type: string
+          nullable: true
+        target_metric:
+          type: string
+        target_age_bucket_hours:
+          type: integer
+
+    Experiment:
+      type: object
+      required: [id, status, hypothesis_statement]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [planned, edit_recorded, awaiting_snapshot, evaluated, archived]
+        hypothesis_statement:
+          type: string
+
+    ExperimentOutcome:
+      type: object
+      required: [experiment_id, verdict, uncertainty_note, confounders_detected]
+      properties:
+        experiment_id:
+          type: string
+          format: uuid
+        verdict:
+          type: string
+          enum: [supported, refuted, inconclusive]
+        baseline_value:
+          type: number
+          nullable: true
+        revised_value:
+          type: number
+          nullable: true
+        absolute_delta:
+          type: number
+          nullable: true
+        uncertainty_note:
+          type: string
+        confounders_detected:
+          type: array
+          items:
+            type: string
+
+    PlannedTaskCreate:
+      type: object
+      required: [week_start_date, title, estimated_minutes]
+      properties:
+        week_start_date:
+          type: string
+          format: date
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+        estimated_minutes:
+          type: integer
+          minimum: 1
+
+    WeeklyPlanResponse:
+      type: object
+      required: [week_start_date, weekly_budget_hours, planned_hours, over_budget, tasks]
+      properties:
+        week_start_date:
+          type: string
+          format: date
+        weekly_budget_hours:
+          type: number
+        planned_hours:
+          type: number
+        over_budget:
+          type: boolean
+        tasks:
+          type: array
+          items:
+            type: object

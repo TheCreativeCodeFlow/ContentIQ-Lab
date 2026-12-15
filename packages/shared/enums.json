@@ -1,0 +1,21 @@
+{
+  "activity_types": [
+    { "value": "research", "label": "Research" },
+    { "value": "scriptwriting", "label": "Scriptwriting" },
+    { "value": "recording", "label": "Recording" },
+    { "value": "editing", "label": "Editing" },
+    { "value": "thumbnail_cover", "label": "Thumbnail / Cover" },
+    { "value": "publishing", "label": "Publishing" },
+    { "value": "other", "label": "Other Production" }
+  ],
+  "primary_goals": [
+    { "value": "follower_growth", "label": "Follower Growth" },
+    { "value": "retention_depth", "label": "Retention Depth" },
+    { "value": "share_reach", "label": "Share & Reach" }
+  ],
+  "languages": [
+    { "value": "en", "label": "English" },
+    { "value": "hi", "label": "Hindi" },
+    { "value": "hinglish", "label": "Hinglish" }
+  ]
+}

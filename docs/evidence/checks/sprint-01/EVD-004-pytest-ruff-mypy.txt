@@ -1,0 +1,24 @@
+Evidence ID: EVD-004 | Task: TSK-003..TSK-005 | Req: FR-001..FR-004, NFR-002, NFR-003, TST-PRIV-001, TST-PRIV-004 | Date: 2026-12-15
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/rahulseervi/Documents/GitHub/ContentIQ-Lab/apps/api
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 12 items
+
+tests/test_api_contracts.py ...                                          [ 25%]
+tests/test_media_ingestion_and_integrity.py ..                           [ 41%]
+tests/test_migrations.py .                                               [ 50%]
+tests/test_privacy_and_security.py ..                                    [ 66%]
+tests/test_unit_time_and_media.py ....                                   [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/rahulseervi/Documents/GitHub/ContentIQ-Lab/apps/api/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 12 passed, 1 warning in 1.87s =========================
+All checks passed!
+Success: no issues found in 28 source files
