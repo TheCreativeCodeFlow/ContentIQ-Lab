@@ -20,10 +20,13 @@ from app.core.logging import configure_logging
 from app.db.base import utc_now
 from app.db.models import AnalysisJob, EditVersion, TechnicalObservation
 from app.db.session import SessionLocal
-from app.services.analyzers.config import TechnicalAnalysisConfig
+from app.services.analyzers.config import PipelineExecutionResult, TechnicalAnalysisConfig
 from app.services.analyzers.pipeline import run_technical_analysis_pipeline
 from app.services.analyzers.probe import MediaAnalysisError
 from app.services.analyzers.runner import JobCancelledError
+from app.services.transcription.config import TranscriptionConfig, TranscriptionPipelineResult
+from app.services.transcription.persistence import persist_transcription_result
+from app.services.transcription.pipeline import run_transcription_pipeline
 
 _CONCURRENCY_LOCK_KEY = (
     7461002  # Fixed PostgreSQL advisory lock key for single-concurrency claiming
@@ -208,7 +211,7 @@ def claim_next_job(
     candidate = db.scalar(
         select(AnalysisJob)
         .where(
-            AnalysisJob.job_type == "technical",
+            AnalysisJob.job_type.in_(["technical", "transcribe"]),
             AnalysisJob.status.in_(["queued", "failed_retryable"]),
         )
         .order_by(AnalysisJob.created_at.asc())
@@ -365,29 +368,55 @@ class BackgroundWorker:
             media_path = Path(edit.media_path)
             expected_sha256 = job.input_hash or edit.file_sha256
             raw_cfg = job.config_json or {}
+            job_type = job.job_type
 
-        config = TechnicalAnalysisConfig.model_validate(raw_cfg)
+        on_stage = lambda stage, pct: self._update_progress_if_owner(  # noqa: E731
+            job_id, attempt, stage=stage, pct=pct, update_pct=True
+        )
+        on_heartbeat = lambda pid: self._update_progress_if_owner(  # noqa: E731
+            job_id, attempt, child_pid=pid
+        )
+        should_cancel = lambda: self._should_cancel(job_id, attempt)  # noqa: E731
+
         self.logger.info(
-            "Starting technical analysis job",
-            extra={"job_id": str(job_id), "edit_id": str(edit_id), "attempt": attempt},
+            "Starting background analysis job",
+            extra={
+                "job_id": str(job_id),
+                "edit_id": str(edit_id),
+                "job_type": job_type,
+                "attempt": attempt,
+            },
         )
 
+        tech_result: PipelineExecutionResult | None = None
+        asr_result: TranscriptionPipelineResult | None = None
         try:
-            result = run_technical_analysis_pipeline(
-                media_path=media_path,
-                expected_sha256=expected_sha256,
-                edit_version_id=edit_id,
-                job_id=job_id,
-                config=config,
-                settings=self.settings,
-                on_stage=lambda stage, pct: self._update_progress_if_owner(
-                    job_id, attempt, stage=stage, pct=pct, update_pct=True
-                ),
-                on_heartbeat=lambda pid: self._update_progress_if_owner(
-                    job_id, attempt, child_pid=pid
-                ),
-                should_cancel=lambda: self._should_cancel(job_id, attempt),
-            )
+            if job_type == "transcribe":
+                asr_cfg = TranscriptionConfig.model_validate(raw_cfg)
+                asr_result = run_transcription_pipeline(
+                    media_path=media_path,
+                    expected_sha256=expected_sha256,
+                    edit_version_id=edit_id,
+                    job_id=job_id,
+                    config=asr_cfg,
+                    settings=self.settings,
+                    on_stage=on_stage,
+                    on_heartbeat=on_heartbeat,
+                    should_cancel=should_cancel,
+                )
+            else:
+                tech_cfg = TechnicalAnalysisConfig.model_validate(raw_cfg)
+                tech_result = run_technical_analysis_pipeline(
+                    media_path=media_path,
+                    expected_sha256=expected_sha256,
+                    edit_version_id=edit_id,
+                    job_id=job_id,
+                    config=tech_cfg,
+                    settings=self.settings,
+                    on_stage=on_stage,
+                    on_heartbeat=on_heartbeat,
+                    should_cancel=should_cancel,
+                )
         except JobCancelledError:
             elapsed_ms = int((time.monotonic() - started_wall) * 1000)
             with self.session_factory() as db:
@@ -533,28 +562,48 @@ class BackgroundWorker:
                 db.commit()
                 return "cancelled"
 
-            db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id))
-            for obs in result.observations:
-                db.add(
-                    TechnicalObservation(
-                        edit_version_id=edit_id,
-                        job_id=job_id,
-                        obs_type=obs.obs_type,
-                        start_ms=obs.start_ms,
-                        end_ms=obs.end_ms,
-                        duration_ms=obs.duration_ms,
-                        metric_value=obs.metric_value,
-                        unit=obs.unit,
-                        threshold_value=obs.threshold_value,
-                        severity=obs.severity,
-                        detector_source=obs.detector_source,
-                        detector_version=obs.detector_version,
-                        observation_key=obs.observation_key,
-                        explanation=obs.explanation,
-                        suggested_action=obs.suggested_action,
-                        details_json=obs.details_json,
-                    )
+            if tech_result is not None:
+                db.execute(
+                    delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id)
                 )
+                for obs in tech_result.observations:
+                    db.add(
+                        TechnicalObservation(
+                            edit_version_id=edit_id,
+                            job_id=job_id,
+                            obs_type=obs.obs_type,
+                            start_ms=obs.start_ms,
+                            end_ms=obs.end_ms,
+                            duration_ms=obs.duration_ms,
+                            metric_value=obs.metric_value,
+                            unit=obs.unit,
+                            threshold_value=obs.threshold_value,
+                            severity=obs.severity,
+                            detector_source=obs.detector_source,
+                            detector_version=obs.detector_version,
+                            observation_key=obs.observation_key,
+                            explanation=obs.explanation,
+                            suggested_action=obs.suggested_action,
+                            details_json=obs.details_json,
+                        )
+                    )
+                detector_versions = tech_result.detector_versions
+                summary = tech_result.summary
+            elif asr_result is not None:
+                transcript = persist_transcription_result(
+                    db,
+                    edit_version_id=edit_id,
+                    job_id=job_id,
+                    result=asr_result,
+                )
+                detector_versions = asr_result.detector_versions
+                summary = {
+                    **asr_result.summary,
+                    "transcript_id": str(transcript.id),
+                }
+            else:  # pragma: no cover
+                detector_versions = {}
+                summary = {}
 
             now = utc_now()
             row.status = "succeeded"
@@ -564,19 +613,19 @@ class BackgroundWorker:
             row.heartbeat_at = now
             row.finished_at = now
             row.execution_duration_ms = elapsed_ms
-            row.detector_versions_json = result.detector_versions
-            row.summary_json = result.summary
+            row.detector_versions_json = detector_versions
+            row.summary_json = summary
             row.error_code = None
             row.error_message = None
             db.commit()
 
         self.logger.info(
-            "Completed technical analysis job",
+            "Completed background analysis job",
             extra={
                 "job_id": str(job_id),
                 "edit_id": str(edit_id),
+                "job_type": job_type,
                 "duration_ms": elapsed_ms,
-                "observation_count": len(result.observations),
             },
         )
         return "succeeded"

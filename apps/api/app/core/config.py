@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     JOB_MAX_ATTEMPTS: int = 3
     FFMPEG_BIN: str = ""
     FFPROBE_BIN: str = ""
+    WHISPER_CLI_BIN: str = ""
+    WHISPER_MODELS_DIR: Path = REPO_ROOT / "data" / "models" / "whisper"
+    WHISPER_DEFAULT_MODEL: Literal["tiny", "base", "small"] = "small"
+    WHISPER_TIMEOUT_SECONDS: int = 300
+    WHISPER_MAX_STDERR_BYTES: int = 1_048_576  # 1 MiB bounded stderr buffer
 
     ENABLE_LIVE_API_SYNC: bool = False
     ENABLE_FORECASTING: bool = False

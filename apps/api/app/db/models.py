@@ -159,6 +159,24 @@ class EditVersion(TimestampMixin, Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    transcripts: Mapped[list[Transcript]] = relationship(
+        back_populates="edit_version",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Transcript.created_at.desc()",
+    )
+    speech_analytics_runs: Mapped[list[SpeechAnalyticsRun]] = relationship(
+        back_populates="edit_version",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="SpeechAnalyticsRun.created_at.desc()",
+    )
+    hook_analyses: Mapped[list[HookAnalysis]] = relationship(
+        back_populates="edit_version",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="HookAnalysis.created_at.desc()",
+    )
 
 
 class TimeLog(TimestampMixin, Base):
@@ -319,3 +337,214 @@ class TechnicalObservation(TimestampMixin, Base):
 
     edit_version: Mapped[EditVersion] = relationship(back_populates="observations")
     job: Mapped[AnalysisJob] = relationship(back_populates="observations")
+
+
+class Transcript(TimestampMixin, Base):
+    __tablename__ = "transcripts"
+    __table_args__ = (
+        CheckConstraint(
+            "language_mode IN ('auto','en','hi')",
+            name="ck_transcripts_language_mode",
+        ),
+        CheckConstraint(
+            "review_status IN ('needs_review','reviewed','outdated')",
+            name="ck_transcripts_review_status",
+        ),
+        CheckConstraint("current_revision >= 1", name="ck_transcripts_revision_pos"),
+        CheckConstraint("word_count >= 0", name="ck_transcripts_word_count_nonneg"),
+        Index(
+            "uq_transcripts_edit_current",
+            "edit_version_id",
+            unique=True,
+            postgresql_where=text("is_current = true"),
+        ),
+        Index("idx_transcripts_edit_created", "edit_version_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edit_version_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("edit_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("analysis_jobs.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    language_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="auto")
+    detected_language: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    asr_engine: Mapped[str] = mapped_column(String(40), nullable=False, default="whisper.cpp")
+    model_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    model_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    inference_config_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    current_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    needs_human_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    review_status: Mapped[str] = mapped_column(String(24), nullable=False, default="needs_review")
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    edit_version: Mapped[EditVersion] = relationship(back_populates="transcripts")
+    segments: Mapped[list[TranscriptSegment]] = relationship(
+        back_populates="transcript",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="TranscriptSegment.segment_index.asc()",
+    )
+    revisions: Mapped[list[TranscriptRevision]] = relationship(
+        back_populates="transcript",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="TranscriptRevision.revision_number.desc()",
+    )
+
+
+class TranscriptSegment(TimestampMixin, Base):
+    __tablename__ = "transcript_segments"
+    __table_args__ = (
+        CheckConstraint("segment_index >= 0", name="ck_tseg_index_nonneg"),
+        CheckConstraint("start_ms >= 0", name="ck_tseg_start_nonneg"),
+        CheckConstraint("end_ms >= start_ms", name="ck_tseg_end_ge_start"),
+        CheckConstraint(
+            "detected_script IN ('latin','devanagari','mixed','unknown')",
+            name="ck_tseg_script",
+        ),
+        CheckConstraint("revision_number >= 1", name="ck_tseg_revision_pos"),
+        UniqueConstraint("transcript_id", "segment_index", name="uq_tseg_transcript_index"),
+        Index("idx_tseg_transcript_start", "transcript_id", "start_ms"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    transcript_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("transcripts.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    segment_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    start_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    raw_asr_text: Mapped[str] = mapped_column(Text, nullable=False)
+    edited_text: Mapped[str] = mapped_column(Text, nullable=False)
+    detected_script: Mapped[str] = mapped_column(String(16), nullable=False, default="unknown")
+    is_human_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    revision_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    transcript: Mapped[Transcript] = relationship(back_populates="segments")
+
+
+class TranscriptRevision(Base):
+    __tablename__ = "transcript_revisions"
+    __table_args__ = (
+        CheckConstraint("revision_number >= 1", name="ck_trev_number_pos"),
+        CheckConstraint(
+            "source IN ('asr_initial','manual_edit','restore','mark_reviewed')",
+            name="ck_trev_source",
+        ),
+        CheckConstraint("word_count >= 0", name="ck_trev_word_count_nonneg"),
+        UniqueConstraint("transcript_id", "revision_number", name="uq_trev_transcript_num"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    transcript_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("transcripts.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    revision_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    source: Mapped[str] = mapped_column(String(24), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    segments_snapshot_json: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    transcript: Mapped[Transcript] = relationship(back_populates="revisions")
+
+
+class SpeechAnalyticsRun(TimestampMixin, Base):
+    __tablename__ = "speech_analytics"
+    __table_args__ = (
+        CheckConstraint("transcript_revision >= 1", name="ck_speech_analytics_rev_pos"),
+        Index("idx_speech_analytics_edit_created", "edit_version_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edit_version_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("edit_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    transcript_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("transcripts.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    transcript_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_outdated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    metrics_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+
+    edit_version: Mapped[EditVersion] = relationship(back_populates="speech_analytics_runs")
+
+
+class HookAnalysis(TimestampMixin, Base):
+    __tablename__ = "hook_analyses"
+    __table_args__ = (
+        CheckConstraint("window_start_ms >= 0", name="ck_hook_win_start_nonneg"),
+        CheckConstraint("window_end_ms > window_start_ms", name="ck_hook_win_end_gt_start"),
+        CheckConstraint("opening_cuts_count >= 0", name="ck_hook_cuts_nonneg"),
+        Index("idx_hook_analyses_edit_created", "edit_version_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edit_version_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("edit_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    transcript_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("transcripts.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    transcript_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_outdated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    window_start_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    window_end_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=3000)
+    hook_label: Mapped[str] = mapped_column(String(40), nullable=False)
+    categories_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    opening_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    initial_silence_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    opening_cuts_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    has_timing_uncertainty: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+
+    edit_version: Mapped[EditVersion] = relationship(back_populates="hook_analyses")
+    suggestions: Mapped[list[HookSuggestion]] = relationship(
+        back_populates="hook_analysis",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="HookSuggestion.rank_order.asc()",
+    )
+
+
+class HookSuggestion(TimestampMixin, Base):
+    __tablename__ = "hook_suggestions"
+    __table_args__ = (
+        CheckConstraint("rank_order >= 1", name="ck_hook_sug_rank_pos"),
+        UniqueConstraint("hook_analysis_id", "rank_order", name="uq_hook_sug_rank"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    hook_analysis_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("hook_analyses.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    rank_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    suggested_hook_text: Mapped[str] = mapped_column(Text, nullable=False)
+    mechanism_reason: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_refs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+
+    hook_analysis: Mapped[HookAnalysis] = relationship(back_populates="suggestions")
