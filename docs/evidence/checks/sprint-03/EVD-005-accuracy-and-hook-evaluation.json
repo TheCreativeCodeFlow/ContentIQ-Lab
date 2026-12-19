@@ -1,0 +1,204 @@
+{
+  "evidence_id": "EVD-005",
+  "executed_at": "2026-12-19T02:29:20.768258+00:00",
+  "dataset_source": "Offline synthetic TTS (Apple macOS /usr/bin/say Samantha, Daniel, Rishi en_IN, Lekha hi_IN) + FFmpeg lavfi",
+  "dataset_license": "Locally generated synthetic test stimuli (not redistributed training audio); zero external datasets",
+  "limitation_notice": "Synthetic TTS voices produce clean acoustic signals without room reverb, crosstalk, or regional human speaker diversity. Real-world creator accents will show higher WER than synthetic TTS.",
+  "model_configuration": {
+    "asr_engine": "whisper.cpp",
+    "version": "v1.7.6",
+    "model": "ggml-small.bin",
+    "metal_gpu": true
+  },
+  "speech_evaluations": [
+    {
+      "id": "EVAL-EN-01",
+      "language_group": "en",
+      "language_mode": "en",
+      "model_name": "small",
+      "detected_language": "en",
+      "reference": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+      "hypothesis": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+      "wer": 0.0,
+      "cer": 0.0,
+      "ref_words": 16,
+      "hyp_words": 16,
+      "expected_onset_ms": 0,
+      "measured_first_segment_start_ms": 0,
+      "onset_alignment_abs_error_ms": null
+    },
+    {
+      "id": "EVAL-EN-SIL-PAD",
+      "language_group": "en",
+      "language_mode": "en",
+      "model_name": "small",
+      "detected_language": "en",
+      "reference": "Three things slowed down my exports. First, unindexed logs.",
+      "hypothesis": "3 things slowed down my exports, first, an indexed logs.",
+      "wer": 0.3333,
+      "cer": 0.125,
+      "ref_words": 9,
+      "hyp_words": 10,
+      "expected_onset_ms": 1500,
+      "measured_first_segment_start_ms": 0,
+      "onset_alignment_abs_error_ms": 1500
+    },
+    {
+      "id": "EVAL-HI-01",
+      "language_group": "hi",
+      "language_mode": "hi",
+      "model_name": "small",
+      "detected_language": "hi",
+      "reference": "नमस्ते दोस्तों आज हम अपने लोकल कंप्यूटर पर प्राइवेसी टेस्ट कर रहे हैं।",
+      "hypothesis": "नमस्ती दुस्तो आज हम अपने लोकल कम्तुटर पर प्राईवेसी टेस्त कर रहे हैं",
+      "wer": 0.3846,
+      "cer": 0.1304,
+      "ref_words": 13,
+      "hyp_words": 13,
+      "expected_onset_ms": 0,
+      "measured_first_segment_start_ms": 0,
+      "onset_alignment_abs_error_ms": null
+    },
+    {
+      "id": "EVAL-HINGLISH-AUTO",
+      "language_group": "hinglish",
+      "language_mode": "auto",
+      "model_name": "small",
+      "detected_language": "hi",
+      "reference": "आज हम देखेंगे कि PostgreSQL worker and FFmpeg pipeline actually works",
+      "hypothesis": "अज हम देखेंगे कि पोस्टगर स्कुल वरकर अन्प्मपेग पाइप्लाएन अक्चोली वरक्स",
+      "wer": 0.7273,
+      "cer": 0.7391,
+      "ref_words": 11,
+      "hyp_words": 11,
+      "expected_onset_ms": 0,
+      "measured_first_segment_start_ms": 0,
+      "onset_alignment_abs_error_ms": null
+    },
+    {
+      "id": "EVAL-HINGLISH-EN",
+      "language_group": "hinglish",
+      "language_mode": "en",
+      "model_name": "small",
+      "detected_language": "en",
+      "reference": "आज हम देखेंगे कि PostgreSQL worker and FFmpeg pipeline actually works",
+      "hypothesis": "Aaj hum dekhenge ki PostgreSQL worker FFmpeg pipeline actually works.",
+      "wer": 0.4545,
+      "cer": 0.2899,
+      "ref_words": 11,
+      "hyp_words": 10,
+      "expected_onset_ms": 0,
+      "measured_first_segment_start_ms": 0,
+      "onset_alignment_abs_error_ms": null
+    }
+  ],
+  "hook_rule_evaluation": {
+    "total_cases": 10,
+    "true_positives": 10,
+    "false_positives_extra_labels": 3,
+    "false_negatives": 0,
+    "precision": 0.7692,
+    "recall": 1.0,
+    "cases": [
+      {
+        "id": "HK-01",
+        "expected": "question",
+        "predicted": [
+          "problem",
+          "question"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ]
+      },
+      {
+        "id": "HK-02",
+        "expected": "problem",
+        "predicted": [
+          "problem"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-03",
+        "expected": "result",
+        "predicted": [
+          "result"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-04",
+        "expected": "curiosity",
+        "predicted": [
+          "curiosity"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-05",
+        "expected": "challenge",
+        "predicted": [
+          "challenge"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-06",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-07",
+        "expected": "personal_introduction",
+        "predicted": [
+          "personal_introduction"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-08",
+        "expected": "story_opening",
+        "predicted": [
+          "problem",
+          "story_opening"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ]
+      },
+      {
+        "id": "HK-09",
+        "expected": "unclassified",
+        "predicted": [
+          "unclassified"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-10",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction",
+          "story_opening"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "story_opening"
+        ]
+      }
+    ]
+  }
+}

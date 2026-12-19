@@ -62,9 +62,10 @@ Key HTTP status codes: `400` malformed request, `403` loopback origin violation,
 - `POST /edits/{edit_id}/jobs/technical` (M1): Enqueues local FFmpeg single-pass audio+video technical analysis job; accepts optional `Idempotency-Key` & `config`, deduplicates concurrent active jobs.
 - `GET /edits/{edit_id}/jobs`, `GET /jobs/{job_id}`, `GET /jobs/{job_id}/progress`, `POST /jobs/{job_id}/cancel`, `POST /jobs/{job_id}/retry` (M1): Poll job history/status/genuine progress, cancel cleanly (`<3s`), or retry failed/cancelled jobs (`FR-007`).
 - `GET /edits/{edit_id}/observations` & `GET /edits/{edit_id}/analysis-summary` (M1): Return paginated/filtered timestamped technical observations (`start_ms`, `end_ms`, `obs_type`, `metric_value`, `unit`, `severity`, `explanation`, `suggested_action`) and verified summary measurements from the latest `succeeded` job only.
-- `POST /edits/{edit_id}/jobs/transcribe` (M2): Queues local Whisper pass (`language_mode`: `en` | `hi` | `hinglish` | `auto`).
-- `GET /edits/{edit_id}/transcript` & `PATCH /transcript-segments/{segment_id}` (M2): Returns `raw_asr_text` + `edited_text`; `PATCH` updates `edited_text` and sets `is_human_verified=true` (`FR-009`).
-- `POST /edits/{edit_id}/hooks/analyze` & `GET /edits/{edit_id}/hooks` (M2): Classifies opening window (`0–3000ms`) and returns grounded alternatives citing observed telemetry (`FR-010`).
+- `POST /edits/{edit_id}/jobs/transcribe` (M2 Sprint 3): Queues local `whisper.cpp` pass (`language_mode`: `auto` | `en` | `hi`, `model_name`: `small` | `base` | `tiny`, optional `domain_prompt` for Hinglish terms); omits native `hinglish` mode honestly as unsupported by Whisper.
+- `GET /edits/{edit_id}/transcript`, `GET /edits/{edit_id}/transcript/segments?q=...`, `PATCH /transcript-segments/{segment_id}`, `GET /edits/{edit_id}/transcript/revisions`, `POST .../revisions/{revision_number}/restore`, `POST .../review`, `GET .../export?format=txt|srt|vtt` (M2 Sprint 3): Manages immutable `raw_asr_text`, human `edited_text`, optimistic-lock `REVISION_CONFLICT`, downstream staleness tracking, and subtitle export (`FR-009`).
+- `GET/POST /edits/{edit_id}/speech-analytics` (M2 Sprint 3): Computes reproducible multilingual WPM, Active WPM, contextual EN/HI/Hinglish fillers, repetitions, and non-overlapping pauses.
+- `POST /edits/{edit_id}/hooks/analyze` & `GET /edits/{edit_id}/hooks` (M2 Sprint 3): Evaluates 3s/5s/10s opening windows deterministically with boundary timing uncertainty flags and evidence-backed editable hook templates (`FR-010`).
 
 ### 3.4 Publications, CSV Import & Deterministic Metrics (M2)
 - `POST /publications`: Links `edit_version_id` to `instagram_reels` or `youtube_shorts` (`packaging_minutes`, `metric_regime` `CLM-016`).
@@ -87,4 +88,4 @@ Key HTTP status codes: `400` malformed request, `403` loopback origin violation,
 ## 4. Machine-Readable Validation Status
 
 - **Contract File:** [openapi.yaml](./openapi.yaml)
-- **Checks Executed:** Verified valid YAML syntax and OpenAPI 3.1 required top-level structure (`openapi`, `info`, `paths`, `components`) using `docs/scripts/validate_docs.py` (`validation.md`). Runtime FastAPI Pydantic schema generation check remains pending until M1 application scaffolding begins.
+- **Checks Executed:** Verified valid YAML syntax, OpenAPI 3.1 structure via `docs/scripts/validate_docs.py`, and runtime FastAPI route-to-OpenAPI parity across all Sprint 1–3 endpoints via `tests/test_api_contracts.py`.

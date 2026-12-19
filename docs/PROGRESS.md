@@ -1,9 +1,9 @@
 # ContentIQ Lab — Execution Progress Tracker
 
-**Document Version:** 1.2.0  
+**Document Version:** 1.3.0  
 **Date:** 2026-12-19  
-**Status:** Phase 1 Complete (`M1 Technical Core` — `v0.2.0`, `TSK-001`–`TSK-008` Implemented & Verified)  
-**Purpose:** Track documentation, Sprint 1–2 implementation progress, validation checks, and next sprint readiness.  
+**Status:** Phase 2 — Sprint 3 (`v0.3.0`: Local Whisper ASR, Speech Analytics & Opening Hooks) Implemented & Verified  
+**Purpose:** Track documentation, Sprint 1–3 implementation progress, validation checks, and next sprint readiness.  
 
 ## Starting Repository State (Pre-Sprint 1)
 
@@ -23,4 +23,6 @@
 | **TSK-006** | PostgreSQL `FOR UPDATE SKIP LOCKED` single-concurrency worker, modular FFmpeg pipeline (`silencedetect`, `blackdetect`, `ebur128`, `scdet`), cancel/retry, Alembic `0002`, and OpenAPI endpoints | **DONE** | [EVD-002 (S2)](./evidence/checks/sprint-02/EVD-002-backend-pytest-ruff-mypy.txt), [worker-architecture.md](./implementation/sprint-02/worker-architecture.md) |
 | **TSK-007** | Interactive synchronized timeline (colors+symbols+filters+tooltips), clickable observation seek cards, upgraded `<video>` speed/volume/keyboard controls, 9 UI states | **DONE** | [EVD-003 (S2)](./evidence/checks/sprint-02/EVD-003-frontend-lint-typecheck-test-build.txt), [timeline-ui.md](./implementation/sprint-02/timeline-ui.md) |
 | **TSK-008** | 14-fixture synthetic accuracy suite (`14/14` pass), Apple M5 performance benchmarks (`0.891s` on 60s 1080p), `SIGKILL` crash recovery, derived cleanup, Playwright 16-step E2E + 0 Axe violations, M1 release gate (`v0.2.0`) | **DONE** | [EVD-004 (S2)](./evidence/checks/sprint-02/EVD-004-synthetic-accuracy.json), [EVD-005 (S2)](./evidence/checks/sprint-02/EVD-005-performance-benchmarks.json), [EVD-006 (S2)](./evidence/checks/sprint-02/EVD-006-playwright-e2e-and-a11y.txt) |
-| **TSK-009+** | Sprint 3+ (`M2` Whisper ASR, Hook AI, CSV import, Cohort, Experiments; `M3` Ollama/pgvector; `M4` OAuth/Forecasting) | **PENDING (Sprint 3+)** | Deferred by roadmap (`ENABLE_LIVE_API_SYNC=false`, `ENABLE_FORECASTING=false`) |
+| **TSK-009** | Offline `whisper.cpp v1.7.6` (Metal GPU, MIT `tiny`/`base`/`small` models), M5 benchmarks (`1.272s` RTF `0.0456`, `730 MiB` RSS), 16 kHz audio pipeline, Alembic `0003`, EN/HI/Hinglish transcript editor + revisions + TXT/SRT/VTT exports, reproducible speech analytics | **DONE** | [EVD-004 (S3)](./evidence/checks/sprint-03/EVD-004-whisper-benchmarks.json), [EVD-005 (S3)](./evidence/checks/sprint-03/EVD-005-accuracy-and-hook-evaluation.json), [implementation-report.md](./implementation/sprint-03/implementation-report.md) |
+| **TSK-010** | Explainable deterministic opening hook diagnostics (`3s`/`5s`/`10s` windows, 9 categories, boundary uncertainty flags, editable grounded templates) & `HookDiagnosticsPanel` integrated with `<video>` seek | **DONE** | [EVD-005 (S3)](./evidence/checks/sprint-03/EVD-005-accuracy-and-hook-evaluation.json), [EVD-006 (S3)](./evidence/checks/sprint-03/EVD-006-playwright-e2e-and-a11y.json), [hook-diagnostics.md](./implementation/sprint-03/hook-diagnostics.md) |
+| **TSK-011+** | Sprint 4+ (`M2` CSV import, IG/YT publications, same-age cohorts, experiment outcome evaluation, weekly planner; `M3` Ollama/pgvector; `M4` OAuth/Forecasting) | **PENDING (Sprint 4+)** | Deferred by scope (`ENABLE_LIVE_API_SYNC=false`, `ENABLE_FORECASTING=false`) |

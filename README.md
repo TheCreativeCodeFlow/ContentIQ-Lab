@@ -1,10 +1,10 @@
 # ContentIQ Lab
 
-**Local-First Creator Analytics & Pre-Publish Video Workbench (M1 Technical Core — `v0.2.0`)**
+**Local-First Creator Analytics & Pre-Publish Video Workbench (Phase 2 — `v0.3.0`)**
 
-ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–2 delivers the complete **M1 Technical Core**: PostgreSQL persistence, creator profile & weekly budget configuration, content project & edit versioning, non-destructive `.mp4`/`.mov` ingestion with SHA-256 verification & byte-range streaming, deduplicated production time tracking, PostgreSQL `FOR UPDATE SKIP LOCKED` local FFmpeg analysis worker (`silencedetect`, `blackdetect`, `ebur128`, `scdet`), and interactive click-to-seek timeline review UI.
+ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–3 delivers the **M1 Technical Core** plus **offline multilingual speech recognition (`whisper.cpp` on Metal GPU), immutable transcript revisions & subtitle export, reproducible speech analytics, and explainable 3s/5s/10s opening hook diagnostics**.
 
-> **Current Stage:** Phase 1 — M1 Technical Core (`TSK-001` through `TSK-008`, `v0.2.0`) implemented and verified. M2–M4 modules (Whisper ASR, Hook Suggestions, CSV/Analytics, Experiments, Ollama Assistant, Gated Forecasting) remain deferred to Sprint 3+.
+> **Current Stage:** Phase 2 — Sprint 3 (`TSK-001` through `TSK-010`, `v0.3.0`) implemented and verified. Remaining M2–M4 modules (CSV/Analytics Imports, Cohorts, Experiments, Planner, Ollama Assistant, OAuth & Gated Forecasting) remain deferred to Sprint 4+.
 
 ---
 
@@ -32,6 +32,7 @@ ContentIQ-Lab/
 - **Python 3.12+** (tested on `Python 3.14.6`)
 - **Node.js 22+** & `npm` (tested on `Node v24.16.0` / `npm 11.13.0`)
 - **FFmpeg & FFprobe:** Installed locally inside `apps/api/.venv` via `static-ffmpeg` (no global system install required), or configurable via `FFMPEG_BIN` / `FFPROBE_BIN` in `.env`.
+- **Whisper Speech Engine (`TSK-009`):** Offline `whisper.cpp v1.7.6` built natively with Xcode Metal GPU acceleration into gitignored `data/tools/whisper.cpp` and multilingual MIT GGML weights in `data/models/whisper/` (`tiny`, `base`, `small`).
 
 ---
 
@@ -52,7 +53,13 @@ ContentIQ-Lab/
    apps/api/.venv/bin/pip install -r apps/api/requirements.lock.txt
    ```
 
-3. **Frontend & E2E Setup:**
+3. **Offline Speech Engine Setup (`TSK-009`):**
+   ```bash
+   apps/api/.venv/bin/python scripts/install_whisper_cpp.py
+   apps/api/.venv/bin/python scripts/download_whisper_models.py
+   ```
+
+4. **Frontend & E2E Setup:**
    ```bash
    cd apps/web && npm ci && npm run build
    cd ../../tests && npm ci && npx playwright install chromium
@@ -70,10 +77,12 @@ ContentIQ-Lab/
   ```bash
   cd apps/api && .venv/bin/python -m app.worker
   ```
-- **Synthetic Accuracy & Performance Benchmarks (`TSK-008`):**
+- **Benchmarks & Accuracy Evaluations (`TSK-008`, `TSK-009`, `TSK-010`):**
   ```bash
   apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py
   apps/api/.venv/bin/python scripts/benchmark_analysis.py
+  apps/api/.venv/bin/python scripts/benchmark_whisper_models.py
+  apps/api/.venv/bin/python scripts/evaluate_sprint3_accuracy.py
   ```
 - **Local URLs:**
   - Frontend UI: `http://127.0.0.1:3001`

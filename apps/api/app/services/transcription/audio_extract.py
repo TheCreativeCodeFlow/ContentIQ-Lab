@@ -138,7 +138,9 @@ def extract_wav_16k_mono(
         should_cancel=should_cancel,
     )
     if res.returncode != 0 or not wav_path.exists():
-        snippet = (res.stderr_text or "").strip().splitlines()[-1:] or ["FFmpeg audio extraction failed"]
+        snippet = (res.stderr_text or "").strip().splitlines()[-1:] or [
+            "FFmpeg audio extraction failed"
+        ]
         raise MediaAnalysisError(
             "AUDIO_EXTRACTION_FAILED",
             f"FFmpeg could not decode audio stream 0:a:{stream_idx}: {snippet[0][:240]}",
