@@ -56,7 +56,8 @@ def db_session(db_engine) -> Generator[Session, None, None]:
     with db_engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE TABLE hook_suggestions, hook_analyses, speech_analytics, "
+                "TRUNCATE TABLE metric_snapshots, import_batches, publication_revisions, "
+                "publications, hook_suggestions, hook_analyses, speech_analytics, "
                 "transcript_revisions, transcript_segments, transcripts, "
                 "technical_observations, analysis_jobs, time_logs, "
                 "edit_versions, content_projects, creator_profiles RESTART IDENTITY CASCADE"
