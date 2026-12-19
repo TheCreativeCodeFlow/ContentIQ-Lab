@@ -5,9 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  CalendarClock,
   Clock,
+  FileText,
   Film,
+  FlaskConical,
   FolderKanban,
+  GitCompareArrows,
   LayoutDashboard,
   Lock,
   Menu,
@@ -26,13 +30,16 @@ const ACTIVE_NAV = [
   { href: "/library", label: "Content Library", icon: FolderKanban },
   { href: "/media", label: "Video Import & Preview", icon: Film },
   { href: "/analytics", label: "Performance & Imports", icon: BarChart3 },
+  { href: "/compare", label: "Cohort Comparator", icon: GitCompareArrows },
+  { href: "/experiments", label: "Experiments & Recs", icon: FlaskConical },
+  { href: "/planner", label: "Weekly Planner", icon: CalendarClock },
+  { href: "/reports", label: "Portable Reports", icon: FileText },
   { href: "/time-tracker", label: "Production Time Tracker", icon: Clock },
   { href: "/profile", label: "Creator Profile", icon: UserCircle2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 const FUTURE_NAV = [
-  { label: "Cohort & Experiments", release: "M2" },
   { label: "Grounded Assistant", release: "M3" },
   { label: "Forecasting (Gated)", release: "M4" },
 ];
@@ -54,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-sm font-bold tracking-tight text-slate-50">
                 ContentIQ Lab
               </p>
-              <p className="text-[11px] text-slate-400">Sprint 4 • Analytics &amp; Imports</p>
+              <p className="text-[11px] text-slate-400">Sprint 5 • M2 Decision Loop</p>
             </div>
           )}
           <button
@@ -103,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     aria-disabled="true"
-                    title={`${item.label} is scheduled for ${item.release} and disabled in Sprint 1`}
+                    title={`${item.label} is scheduled for ${item.release} (gated after M2)`}
                     onClick={() => {}}
                     className="flex min-h-[36px] w-full cursor-not-allowed items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-xs text-slate-500"
                   >
@@ -177,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="hidden items-center justify-between border-b border-slate-800/80 bg-slate-950/40 px-6 py-3 lg:flex">
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Badge tone="accent">M2 Intelligence • Sprint 4</Badge>
+            <Badge tone="accent">M2 MVP Complete • Sprint 5</Badge>
             <span>Local PostgreSQL + Non-Destructive Media Inspection</span>
           </div>
           <Badge tone="success">Workspace: Personal</Badge>
