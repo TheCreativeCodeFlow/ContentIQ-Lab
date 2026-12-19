@@ -365,7 +365,7 @@ export default function WeeklyPlannerPage() {
                 onChange={(e) => setScheduledDate(e.target.value)}
                 className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100"
               />
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading} aria-label="Add Planned Task">
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

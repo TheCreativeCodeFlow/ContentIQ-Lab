@@ -1,0 +1,33 @@
+Evidence ID: EVD-005
+Requirement IDs: FR-001..FR-020, NFR-001..NFR-012
+Tasks: TSK-013, TSK-014, TSK-015
+Executed Date: 2026-12-19
+
+Summary of Complete Regression, Lint, Typecheck, Build, & Accessibility Suite:
+1. Backend Lint & Types (`apps/api`):
+   - `ruff check` on all Sprint 5 modules & tests: 0 errors
+   - `mypy app`: Success, no issues found in 70 source files
+2. Backend Full Regression (`cd apps/api && ./.venv/bin/python -X faulthandler -m pytest -vv --maxfail=1 tests/`):
+   - Collected: 47 tests (Sprint 1..Sprint 5)
+   - Result: 47 passed, 0 failed, 0 skipped (19.24s)
+3. Alembic Schema Verification (`contentiq_lab_test`):
+   - Revision: `20261219_0005` (`upgrade -> downgrade -> upgrade` verified in `EVD-002`)
+4. Frontend Checks (`apps/web`):
+   - `npm run lint` (`next lint`): 0 warnings or errors
+   - `npm run typecheck` (`tsc --noEmit`): 0 errors
+   - `npm test -- --run` (`vitest`): 4 files, 13 passed (ui, sprint3, sprint4, sprint5)
+   - `npm run build` (`next build`): 14/14 routes built cleanly
+5. Playwright End-to-End & `@axe-core/playwright` Accessibility (`tests/`):
+   - `sprint1_journey.spec.ts`: PASSED (4.6s)
+   - `sprint2_journey.spec.ts`: PASSED (4.5s)
+   - `sprint3_journey.spec.ts`: PASSED (7.2s)
+   - `sprint4_journey.spec.ts`: PASSED (2.8s)
+   - `sprint5_journey.spec.ts`: PASSED (2.4s)
+   - Total: 5 passed (27.6s), 0 skipped
+   - Axe WCAG Violations on `/compare`, `/experiments`, `/planner`, `/reports`: 0 critical, 0 serious, 0 moderate, 0 minor
+   - Initial Axe violations detected & resolved during Sprint 5:
+     - `/planner`: `button-name` (critical) on Add Task `+` icon button -> fixed with `aria-label="Add Planned Task"`
+     - `/reports`: `scrollable-region-focusable` (serious) on `<pre>` preview -> fixed with `tabIndex={0}` and focus ring
+6. 1,000-Publication Deterministic Scale Benchmark (`EVD-004`, `contentiq_lab_test`):
+   - `GET /api/v1/analytics/summary`: cold 84.524 ms, warm p50 49.349 ms, warm p95 82.970 ms (target <= 300 ms), 8 SQL queries
+   - `POST /api/v1/comparisons/cohort`: cold 81.192 ms, warm p50 74.802 ms, warm p95 109.911 ms (target <= 300 ms), 15 SQL queries

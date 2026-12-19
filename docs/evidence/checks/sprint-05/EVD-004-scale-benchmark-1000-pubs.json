@@ -1,0 +1,53 @@
+{
+  "evidence_id": "EVD-004",
+  "requirement_ids": [
+    "NFR-006",
+    "NFR-011",
+    "FR-013",
+    "FR-015"
+  ],
+  "target_db": "contentiq_lab_test (isolated disposable test database)",
+  "dataset": {
+    "seed": 20261219,
+    "total_publications": 1000,
+    "youtube_shorts_48h_eligible": 600,
+    "instagram_reels_48h_eligible": 300,
+    "cross_posted_shared_edits": 150,
+    "superseded_revisions": 45
+  },
+  "accuracy_verification": {
+    "analytics_yt_eligible_match": true,
+    "analytics_yt_views_match": true,
+    "analytics_yt_followers_match": true,
+    "cohort_raw_baseline_match": true
+  },
+  "nfr_006_target_p95_ms": 300.0,
+  "endpoints": {
+    "GET /api/v1/analytics/summary": {
+      "cold_ms": 84.524,
+      "cold_sql_queries": 8,
+      "warmup_runs": 2,
+      "measured_runs": 25,
+      "warm_p50_ms": 49.349,
+      "warm_p95_ms": 82.97,
+      "warm_max_ms": 83.891,
+      "warm_min_ms": 47.391,
+      "warm_sql_queries_median": 8,
+      "errors": 0,
+      "within_nfr_006_target": true
+    },
+    "POST /api/v1/comparisons/cohort": {
+      "cold_ms": 81.192,
+      "cold_sql_queries": 15,
+      "warmup_runs": 2,
+      "measured_runs": 25,
+      "warm_p50_ms": 74.802,
+      "warm_p95_ms": 109.911,
+      "warm_max_ms": 119.12,
+      "warm_min_ms": 71.651,
+      "warm_sql_queries_median": 15,
+      "errors": 0,
+      "within_nfr_006_target": true
+    }
+  }
+}

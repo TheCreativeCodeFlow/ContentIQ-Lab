@@ -229,7 +229,11 @@ export default function PortableReportsPage() {
 
       <Card className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-200">Report Output Preview</h2>
-        <pre className="max-h-[480px] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
+        <pre
+          tabIndex={0}
+          aria-label="Report output preview"
+          className="max-h-[480px] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap focus:outline-none focus:ring-2 focus:ring-sky-400"
+        >
           {previewText || "Click 'Generate Report' to render a portable sanitized preview."}
         </pre>
       </Card>
