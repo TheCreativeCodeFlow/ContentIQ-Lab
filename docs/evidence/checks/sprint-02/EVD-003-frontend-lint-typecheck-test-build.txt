@@ -1,0 +1,64 @@
+
+> @contentiq/web@0.1.0 lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+✔ No ESLint warnings or errors
+
+> @contentiq/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @contentiq/web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <REPO>/apps/web
+
+ ✓ src/components/__tests__/ui.test.tsx (3 tests) 36ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  06:57:38
+   Duration  675ms (transform 33ms, setup 38ms, collect 148ms, tests 36ms, environment 206ms, prepare 28ms)
+
+
+> @contentiq/web@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1297ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/9) ...
+   Generating static pages (2/9) 
+   Generating static pages (4/9) 
+   Generating static pages (6/9) 
+ ✓ Generating static pages (9/9)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                     4.6 kB         120 kB
+├ ○ /_not-found                            996 B         104 kB
+├ ○ /library                             4.66 kB         120 kB
+├ ○ /media                               2.51 kB         124 kB
+├ ○ /profile                              4.3 kB         117 kB
+├ ƒ /projects/[id]                         11 kB         135 kB
+├ ○ /settings                            4.02 kB         116 kB
+└ ○ /time-tracker                        4.26 kB         122 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/493-d3099f0aa7768a9d.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

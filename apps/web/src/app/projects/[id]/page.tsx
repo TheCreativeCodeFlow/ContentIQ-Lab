@@ -15,6 +15,7 @@ import {
 import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MediaWorkspace } from "@/components/MediaWorkspace";
+import { TechnicalAnalysisPanel } from "@/components/TechnicalAnalysisPanel";
 import { TimeTrackerPanel } from "@/components/TimeTrackerPanel";
 
 export default function ProjectDetailPage() {
@@ -37,6 +38,8 @@ export default function ProjectDetailPage() {
   const [deletePreview, setDeletePreview] = useState<DeletePreviewResponse | null>(null);
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [playerTimeSec, setPlayerTimeSec] = useState(0);
+  const [seekSignal, setSeekSignal] = useState<{ sec: number; token: number } | null>(null);
 
   const loadProject = useCallback(async () => {
     setLoading(true);
@@ -300,7 +303,19 @@ export default function ProjectDetailPage() {
 
       {activeEdit && (
         <div className="space-y-6">
-          <MediaWorkspace edit={activeEdit} onMediaUpdated={handleEditMediaUpdated} />
+          <MediaWorkspace
+            edit={activeEdit}
+            onMediaUpdated={handleEditMediaUpdated}
+            seekSignal={seekSignal}
+            onTimeUpdateSeconds={setPlayerTimeSec}
+          />
+          <TechnicalAnalysisPanel
+            edit={activeEdit}
+            currentTimeSec={playerTimeSec}
+            onSeekToSeconds={(sec) =>
+              setSeekSignal((prev) => ({ sec, token: (prev?.token ?? 0) + 1 }))
+            }
+          />
           <TimeTrackerPanel
             edit={activeEdit}
             onEffortChanged={(mins) => handleEditEffortUpdated(activeEdit.id, mins)}
@@ -326,6 +341,7 @@ export default function ProjectDetailPage() {
           <ul className="mt-3 space-y-1 rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-300">
             <li>Edit versions: {deletePreview.impact.edit_versions}</li>
             <li>Time logs: {deletePreview.impact.time_logs}</li>
+            <li>Technical observations: {deletePreview.impact.observations}</li>
             <li>Managed cache bytes: {deletePreview.impact.derived_cache_bytes}</li>
           </ul>
         )}
