@@ -202,11 +202,35 @@ class AnalysisJob(TimestampMixin, Base):
             name="ck_analysis_jobs_status",
         ),
         CheckConstraint("attempt >= 1", name="ck_analysis_jobs_attempt_pos"),
+        CheckConstraint("max_attempts >= 1", name="ck_analysis_jobs_max_attempts_pos"),
+        CheckConstraint(
+            "progress_pct IS NULL OR (progress_pct >= 0 AND progress_pct <= 100)",
+            name="ck_analysis_jobs_progress_pct_range",
+        ),
+        CheckConstraint(
+            "execution_duration_ms IS NULL OR execution_duration_ms >= 0",
+            name="ck_analysis_jobs_exec_duration_nonneg",
+        ),
         Index(
             "idx_jobs_claimable",
             "status",
             "created_at",
             postgresql_where=text("status IN ('queued', 'failed_retryable')"),
+        ),
+        Index("idx_jobs_edit_created", "edit_version_id", "created_at"),
+        Index(
+            "idx_jobs_running_heartbeat",
+            "status",
+            "heartbeat_at",
+            postgresql_where=text("status = 'running'"),
+        ),
+        Index(
+            "uq_jobs_idempotency",
+            "edit_version_id",
+            "job_type",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL"),
         ),
     )
 
@@ -220,8 +244,18 @@ class AnalysisJob(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
     input_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     attempt: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    progress_pct: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    progress_stage: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    cancel_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     pid: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    worker_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    config_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    detector_versions_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    summary_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    execution_duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -239,14 +273,22 @@ class TechnicalObservation(TimestampMixin, Base):
     __tablename__ = "technical_observations"
     __table_args__ = (
         CheckConstraint(
-            "obs_type IN ('pause','loudness_integrated','loudness_dip',"
-            "'true_peak_clipping','black_frame','scene_cut')",
+            "obs_type IN ('pause','loudness_integrated','loudness_range',"
+            "'loudness_momentary','loudness_shortterm','loudness_dip',"
+            "'sample_peak','true_peak','true_peak_clipping','black_frame',"
+            "'scene_cut','audio_unavailable')",
             name="ck_tech_obs_type",
         ),
         CheckConstraint("start_ms >= 0", name="ck_tech_obs_start_nonneg"),
         CheckConstraint("end_ms >= start_ms", name="ck_tech_obs_end_ge_start"),
+        CheckConstraint(
+            "duration_ms IS NULL OR duration_ms >= 0",
+            name="ck_tech_obs_duration_nonneg",
+        ),
         CheckConstraint("severity IN ('info','warning','high')", name="ck_tech_obs_severity"),
+        UniqueConstraint("job_id", "observation_key", name="uq_tech_obs_job_key"),
         Index("idx_tech_obs_edit_start", "edit_version_id", "start_ms"),
+        Index("idx_tech_obs_job_start", "job_id", "start_ms"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -263,10 +305,16 @@ class TechnicalObservation(TimestampMixin, Base):
     obs_type: Mapped[str] = mapped_column(String(32), nullable=False)
     start_ms: Mapped[int] = mapped_column(Integer, nullable=False)
     end_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     metric_value: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
     unit: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    threshold_value: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
     severity: Mapped[str] = mapped_column(String(16), nullable=False)
     detector_source: Mapped[str] = mapped_column(String(32), nullable=False)
+    detector_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    observation_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    suggested_action: Mapped[str | None] = mapped_column(Text, nullable=True)
     details_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
     edit_version: Mapped[EditVersion] = relationship(back_populates="observations")

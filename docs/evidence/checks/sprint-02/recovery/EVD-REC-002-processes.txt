@@ -1,0 +1,31 @@
+=== TIMESTAMP ===
+2026-12-19T01:18:37Z
+=== PROJECT PROCESSES ===
+15234     1 Ss   03-21:08:17   0.0  0.0   7376 /Library/Framewo /Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python <REPO>/apps/api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+15239 12066 Ss   03-21:08:16   0.0  0.0    384 postgres: conten postgres: contentiq contentiq_lab 127.0.0.1(51108) idle    
+15240 12066 Ss   03-21:08:16   0.0  0.0    384 postgres: conten postgres: contentiq contentiq_lab 127.0.0.1(51113) idle    
+29417 12066 Ss   01-13:07:29   0.0  0.0    384 postgres: conten postgres: contentiq contentiq_lab_test 127.0.0.1(55622) idle in transaction    
+29455 12066 Ss   01-13:07:26   0.0  0.0    384 postgres: conten postgres: contentiq contentiq_lab_test 127.0.0.1(55632) UPDATE waiting    
+29456 12066 Ss   01-13:07:26   0.0  0.0    384 postgres: conten postgres: contentiq contentiq_lab_test 127.0.0.1(55633) idle in transaction    
+14543  5814 Ss+  03-21:10:15   0.0  0.0   4192 next-server (v15 next-server (v15.5.29)      
+29415  5814 Ss+  01-13:07:29   0.0  0.0    656 zsh              zsh -c (cd apps/api && .venv/bin/pytest -v && .venv/bin/ruff check app tests && .venv/bin/mypy app)
+29416 29415 S+   01-13:07:29   0.0  0.0   2736 /Library/Framewo /Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python .venv/bin/pytest -v
+=== LISTENING PORTS (5434, 8000, 3001) ===
+COMMAND    PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+postgres 12066 <USER>    6u  IPv4 0x561499684e246379      0t0  TCP 127.0.0.1:5434 (LISTEN)
+node     14543 <USER>   13u  IPv4  0xf60e5b7ab263486      0t0  TCP 127.0.0.1:3001 (LISTEN)
+Python   15234 <USER>   10u  IPv4 0xc56e6c07e430a74f      0t0  TCP 127.0.0.1:8000 (LISTEN)
+=== POSTGRES ACTIVITY ===
+  pid  |      datname       |        state        | wait_event_type |  wait_event   |          age           |                                                          query                                                           
+-------+--------------------+---------------------+-----------------+---------------+------------------------+--------------------------------------------------------------------------------------------------------------------------
+ 15239 | contentiq_lab      | idle                | Client          | ClientRead    | 3 days 21:08:16.285886 | ROLLBACK
+ 15240 | contentiq_lab      | idle                | Client          | ClientRead    | 3 days 21:08:16.111935 | ROLLBACK
+ 29417 | contentiq_lab_test | idle in transaction | Client          | ClientRead    | 1 day 13:07:25.765365  | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.inpu
+ 29455 | contentiq_lab_test | active              | Lock            | transactionid | 1 day 13:07:25.755889  | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$
+ 29456 | contentiq_lab_test | idle in transaction | Client          | ClientRead    | 1 day 13:07:25.756242  | SELECT analysis_jobs.id                                                                                                 +
+       |                    |                     |                 |               |                        | FROM analysis_jobs                                                                                                      +
+       |                    |                     |                 |               |                        | WHERE analysis_jobs.status = $1::VARCHAR                                                                                +
+       |                    |                     |                 |               |                        |  LIMIT $2::INTEGER
+ 72418 | contentiq_lab_test | active              |                 |               | -00:00:00.000001       | SELECT pid, datname, state, wait_event_type, wait_event, now() - state_change AS age, left(query, 120) AS query FROM pg_
+(6 rows)
+

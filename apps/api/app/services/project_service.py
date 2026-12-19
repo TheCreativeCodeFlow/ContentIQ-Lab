@@ -3,14 +3,16 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import time
 import uuid
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.models import (
+    AnalysisJob,
     ContentProject,
     CreatorProfile,
     EditVersion,
@@ -31,9 +33,7 @@ def make_unique_slug(db: Session, title: str) -> str:
 
 
 def get_or_create_default_profile(db: Session) -> CreatorProfile:
-    profile = db.scalar(
-        select(CreatorProfile).order_by(CreatorProfile.created_at.asc()).limit(1)
-    )
+    profile = db.scalar(select(CreatorProfile).order_by(CreatorProfile.created_at.asc()).limit(1))
     if profile is not None:
         return profile
     profile = CreatorProfile(
@@ -50,9 +50,7 @@ def get_or_create_default_profile(db: Session) -> CreatorProfile:
 
 
 def project_to_out(db: Session, project: ContentProject) -> ProjectOut:
-    edits = list(
-        db.scalars(select(EditVersion).where(EditVersion.project_id == project.id)).all()
-    )
+    edits = list(db.scalars(select(EditVersion).where(EditVersion.project_id == project.id)).all())
     edit_count = len(edits)
     imported_count = sum(1 for e in edits if e.file_sha256 is not None)
     total_minutes = sum(e.logged_production_minutes for e in edits)
@@ -100,8 +98,7 @@ def compute_delete_impact(db: Session, settings: Settings, project: ContentProje
         )
 
     time_log_count = int(
-        db.scalar(select(func.count(TimeLog.id)).where(TimeLog.edit_version_id.in_(edit_ids)))
-        or 0
+        db.scalar(select(func.count(TimeLog.id)).where(TimeLog.edit_version_id.in_(edit_ids))) or 0
     )
     obs_count = int(
         db.scalar(
@@ -148,6 +145,35 @@ def execute_project_delete(
     edit_ids: list[uuid.UUID] = list(
         db.scalars(select(EditVersion.id).where(EditVersion.project_id == project.id)).all()
     )
+    if edit_ids:
+        active_running = list(
+            db.scalars(
+                select(AnalysisJob.id).where(
+                    AnalysisJob.edit_version_id.in_(edit_ids),
+                    AnalysisJob.status.in_(["queued", "running", "failed_retryable"]),
+                )
+            ).all()
+        )
+        if active_running:
+            db.execute(
+                update(AnalysisJob)
+                .where(AnalysisJob.id.in_(active_running))
+                .values(cancel_requested=True)
+            )
+            db.commit()
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline:
+                still_running = db.scalar(
+                    select(AnalysisJob.id).where(
+                        AnalysisJob.id.in_(active_running),
+                        AnalysisJob.status == "running",
+                    )
+                )
+                if still_running is None:
+                    break
+                db.expire_all()
+                time.sleep(0.1)
+
     db.delete(project)
     db.commit()
 

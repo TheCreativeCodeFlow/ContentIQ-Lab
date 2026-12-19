@@ -1,0 +1,45 @@
+=== TIMESTAMP ===
+2026-12-19T01:18:34Z
+=== GIT STATUS ===
+## feature/tsk-006-ffmpeg-worker
+ M apps/api/app/core/config.py
+ M apps/api/app/db/models.py
+ M apps/api/app/main.py
+ M apps/api/app/services/project_service.py
+ M scripts/start_dev.sh
+ M scripts/stop_dev.sh
+?? apps/api/alembic/versions/20261217_0002_sprint2_technical_analysis.py
+?? apps/api/app/api/routes/analysis.py
+?? apps/api/app/schemas/analysis.py
+?? apps/api/app/services/analyzers/
+?? apps/api/app/worker/
+?? apps/api/tests/test_analyzers_unit.py
+?? apps/api/tests/test_worker_and_analysis.py
+?? docs/evidence/checks/sprint-02/
+=== GIT BRANCH -VV ===
+  develop                       dfecb04 docs(git): persist permanent Git policy, changelog, and release v0.1.0
+* feature/tsk-006-ffmpeg-worker dfecb04 docs(git): persist permanent Git policy, changelog, and release v0.1.0
+  main                          dfecb04 [origin/main] docs(git): persist permanent Git policy, changelog, and release v0.1.0
+=== GIT LOG ===
+dfecb04 docs(git): persist permanent Git policy, changelog, and release v0.1.0
+eb7b9fd feat(sprint-01): add ContentIQ Lab docs and M1 foundation slice
+=== GIT DIFF STAT ===
+ apps/api/app/core/config.py              |  6 ++++
+ apps/api/app/db/models.py                | 52 ++++++++++++++++++++++++++++++--
+ apps/api/app/main.py                     |  3 +-
+ apps/api/app/services/project_service.py | 33 +++++++++++++++++++-
+ scripts/start_dev.sh                     | 14 ++++++++-
+ scripts/stop_dev.sh                      |  8 ++++-
+ 6 files changed, 110 insertions(+), 6 deletions(-)
+=== GIT DIFF CACHED STAT ===
+=== GIT STASH LIST ===
+=== GIT FETCH ORIGIN TAGS ===
+=== GIT LS-REMOTE ===
+dfecb042b84405528942efb5ba2354895772ecd6	HEAD
+dfecb042b84405528942efb5ba2354895772ecd6	refs/heads/develop
+dfecb042b84405528942efb5ba2354895772ecd6	refs/heads/main
+fedd2da6432fba625af32952877eee9ed9b98bf7	refs/tags/v0.1.0
+dfecb042b84405528942efb5ba2354895772ecd6	refs/tags/v0.1.0^{}
+=== ALEMBIC CURRENT HEADS ===
+20261217_0002 (head)
+20261217_0002 (head)
