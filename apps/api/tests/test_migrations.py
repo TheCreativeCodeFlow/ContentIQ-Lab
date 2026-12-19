@@ -35,6 +35,24 @@ def test_alembic_upgrade_downgrade_cycle() -> None:
             "alembic_version",
         }
         assert expected.issubset(tables)
+        job_cols = {c["name"] for c in inspect(engine).get_columns("analysis_jobs")}
+        assert {
+            "progress_pct",
+            "progress_stage",
+            "cancel_requested",
+            "summary_json",
+            "execution_duration_ms",
+            "idempotency_key",
+        }.issubset(job_cols)
+        obs_cols = {c["name"] for c in inspect(engine).get_columns("technical_observations")}
+        assert {
+            "duration_ms",
+            "threshold_value",
+            "detector_version",
+            "observation_key",
+            "explanation",
+            "suggested_action",
+        }.issubset(obs_cols)
     finally:
         engine.dispose()
 

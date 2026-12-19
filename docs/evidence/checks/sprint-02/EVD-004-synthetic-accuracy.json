@@ -1,0 +1,1139 @@
+{
+  "all_passed": true,
+  "fixtures": [
+    {
+      "id": "FX-01",
+      "name": "01_normal_continuous.mp4",
+      "expected": {
+        "silence_count": 0,
+        "black_count": 0,
+        "cuts_max": 0,
+        "audio_present": true
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 4000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 4000,
+          "median_shot_ms": 4000,
+          "longest_shot_ms": 4000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": -21.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-02",
+      "name": "02_known_silence.mp4",
+      "expected": {
+        "silence_count": 1,
+        "pause_start_ms": 1500,
+        "pause_end_ms": 3000,
+        "tolerance_ms": 150
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 5000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 1,
+          "detected_silence_ms": 1500,
+          "detected_silence_pct": 30.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 5000,
+          "median_shot_ms": 5000,
+          "longest_shot_ms": 5000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -22.2,
+          "loudness_range_lu": 1.0,
+          "lra_low_lufs": -24.8,
+          "lra_high_lufs": -23.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -23.5,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 2,
+        "pauses": [
+          [
+            1500,
+            3000
+          ]
+        ],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-03",
+      "name": "03_known_black.mp4",
+      "expected": {
+        "black_count": 1,
+        "black_start_ms": 1500,
+        "black_end_ms": 2500,
+        "tolerance_ms": 150
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 5000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 1,
+          "detected_black_ms": 1000,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 2,
+          "estimated_shot_count": 3,
+          "estimated_avg_shot_ms": 1667,
+          "median_shot_ms": 1500,
+          "longest_shot_ms": 2500,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": -21.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 4,
+        "pauses": [],
+        "blacks": [
+          [
+            1500,
+            2500
+          ]
+        ],
+        "cuts": [
+          1500,
+          2500
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-04",
+      "name": "04_known_hard_cuts.mp4",
+      "expected": {
+        "scene_transition_count": 2,
+        "cut_times_ms": [
+          2000,
+          4000
+        ],
+        "median_shot_ms": 2000,
+        "tolerance_ms": 100
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 6000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 2,
+          "estimated_shot_count": 3,
+          "estimated_avg_shot_ms": 2000,
+          "median_shot_ms": 2000,
+          "longest_shot_ms": 2000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": -21.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 3,
+        "pauses": [],
+        "blacks": [],
+        "cuts": [
+          2000,
+          4000
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-05",
+      "name": "05_no_audio_stream.mp4",
+      "expected": {
+        "audio_present": false,
+        "integrated_lufs": null
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 3000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": false,
+          "audio_stream_count": 0,
+          "selected_audio_index": null,
+          "selected_audio_codec": null,
+          "audio_streams": []
+        },
+        "silence": {
+          "audio_stream_index": null,
+          "silence_count": 0,
+          "detected_silence_ms": null,
+          "detected_silence_pct": null,
+          "entirely_silent": null,
+          "unavailable_reason": "no_audio_stream"
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 3000,
+          "median_shot_ms": 3000,
+          "longest_shot_ms": 3000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": null,
+          "integrated_lufs": null,
+          "loudness_range_lu": null,
+          "momentary_max_lufs": null,
+          "short_term_max_lufs": null,
+          "sample_peak_dbfs": null,
+          "true_peak_dbtp": null,
+          "measurement_status": "unavailable",
+          "unavailable_reason": "no_audio_stream"
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-06",
+      "name": "06_entirely_silent.mp4",
+      "expected": {
+        "entirely_silent": true,
+        "integrated_lufs": null
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 3000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 2,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 1,
+          "detected_silence_ms": 3000,
+          "detected_silence_pct": 100.0,
+          "entirely_silent": true
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 3000,
+          "median_shot_ms": 3000,
+          "longest_shot_ms": 3000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": null,
+          "loudness_range_lu": null,
+          "lra_low_lufs": null,
+          "lra_high_lufs": null,
+          "momentary_max_lufs": null,
+          "short_term_max_lufs": null,
+          "sample_peak_dbfs": null,
+          "true_peak_dbtp": null,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "unavailable",
+          "unavailable_reason": "digital_silence_floor"
+        },
+        "obs_count": 1,
+        "pauses": [
+          [
+            0,
+            3000
+          ]
+        ],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-07",
+      "name": "07_entirely_black.mp4",
+      "expected": {
+        "entirely_black": true,
+        "black_count": 1
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 3000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 1,
+          "detected_black_ms": 2967,
+          "entirely_black": true
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 3000,
+          "median_shot_ms": 3000,
+          "longest_shot_ms": 3000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 20.0,
+          "lra_low_lufs": -41.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 2,
+        "pauses": [],
+        "blacks": [
+          [
+            0,
+            2967
+          ]
+        ],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-08",
+      "name": "08_portrait_9_16.mp4",
+      "expected": {
+        "orientation": "portrait",
+        "width_px": 720,
+        "height_px": 1280
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 2000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 720,
+          "height_px": 1280,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "portrait",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 2000,
+          "median_shot_ms": 2000,
+          "longest_shot_ms": 2000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": 0.0,
+          "lra_high_lufs": 0.0,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": null,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-09",
+      "name": "09_landscape_16_9.mp4",
+      "expected": {
+        "orientation": "landscape",
+        "width_px": 1280,
+        "height_px": 720
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 2000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 1280,
+          "height_px": 720,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 2000,
+          "median_shot_ms": 2000,
+          "longest_shot_ms": 2000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": 0.0,
+          "lra_high_lufs": 0.0,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": null,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-10",
+      "name": "10_variable_fps.mp4",
+      "expected": {
+        "duration_min_ms": 2800,
+        "completed": true
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 3055,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 37.253,
+          "is_vfr": true,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 1,
+          "estimated_shot_count": 2,
+          "estimated_avg_shot_ms": 1528,
+          "median_shot_ms": 1528,
+          "longest_shot_ms": 1554,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 20.0,
+          "lra_low_lufs": -41.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 2,
+        "pauses": [],
+        "blacks": [],
+        "cuts": [
+          1554
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-11",
+      "name": "11_very_short.mp4",
+      "expected": {
+        "completed": true,
+        "duration_max_ms": 650
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 500,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 500,
+          "median_shot_ms": 500,
+          "longest_shot_ms": 500,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": 0.0,
+          "lra_high_lufs": 0.0,
+          "momentary_max_lufs": -21.8,
+          "short_term_max_lufs": null,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-12",
+      "name": "12_malformed.mp4",
+      "expected": {
+        "error_code": "CORRUPTED_MEDIA"
+      },
+      "actual": {
+        "completed": false,
+        "error_code": "CORRUPTED_MEDIA",
+        "message": "ffprobe could not parse media container or stream headers."
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-13",
+      "name": "13_multi_observation.mp4",
+      "expected": {
+        "silence_count": 1,
+        "black_count": 1,
+        "scene_cuts_min": 2
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 4500,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 640,
+          "height_px": 360,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 2,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 1,
+          "detected_silence_ms": 1200,
+          "detected_silence_pct": 26.67,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 1,
+          "detected_black_ms": 1200,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 2,
+          "estimated_shot_count": 3,
+          "estimated_avg_shot_ms": 1500,
+          "median_shot_ms": 1500,
+          "longest_shot_ms": 1800,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.9,
+          "loudness_range_lu": 2.0,
+          "lra_low_lufs": -23.7,
+          "lra_high_lufs": -21.7,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.7,
+          "sample_peak_dbfs": -20.4,
+          "true_peak_dbtp": -20.4,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 5,
+        "pauses": [
+          [
+            0,
+            1200
+          ]
+        ],
+        "blacks": [
+          [
+            0,
+            1200
+          ]
+        ],
+        "cuts": [
+          1200,
+          3000
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "FX-14",
+      "name": "14_longer_benchmark_ref.mp4",
+      "expected": {
+        "completed": true,
+        "duration_min_ms": 14800
+      },
+      "actual": {
+        "completed": true,
+        "sha256_unchanged": true,
+        "media": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration_ms": 15000,
+          "has_video": true,
+          "video_codec": "h264",
+          "width_px": 1280,
+          "height_px": 720,
+          "fps": 30.0,
+          "is_vfr": false,
+          "rotation_deg": 0,
+          "orientation": "landscape",
+          "audio_present": true,
+          "audio_stream_count": 1,
+          "selected_audio_index": 0,
+          "selected_audio_codec": "aac",
+          "audio_streams": [
+            {
+              "audio_index": 0,
+              "stream_index": 1,
+              "codec_name": "aac",
+              "channels": 1,
+              "sample_rate": "48000",
+              "language": "und"
+            }
+          ]
+        },
+        "silence": {
+          "audio_stream_index": 0,
+          "silence_threshold_db": -35.0,
+          "silence_min_duration_sec": 0.4,
+          "silence_count": 0,
+          "detected_silence_ms": 0,
+          "detected_silence_pct": 0.0,
+          "entirely_silent": false
+        },
+        "black_frames": {
+          "black_min_duration_sec": 0.25,
+          "black_pic_th": 0.98,
+          "black_pix_th": 0.1,
+          "black_count": 0,
+          "detected_black_ms": 0,
+          "entirely_black": false
+        },
+        "scenes": {
+          "scene_threshold": 10.0,
+          "scene_transition_count": 0,
+          "estimated_shot_count": 1,
+          "estimated_avg_shot_ms": 15000,
+          "median_shot_ms": 15000,
+          "longest_shot_ms": 15000,
+          "note": "Structural shot timing only; not a predictor of viewer retention or quality."
+        },
+        "loudness": {
+          "audio_stream_index": 0,
+          "integrated_lufs": -21.8,
+          "loudness_range_lu": 0.0,
+          "lra_low_lufs": -21.8,
+          "lra_high_lufs": -21.8,
+          "momentary_max_lufs": -21.7,
+          "short_term_max_lufs": -21.8,
+          "sample_peak_dbfs": -16.1,
+          "true_peak_dbtp": -16.1,
+          "true_peak_review_threshold_dbtp": -1.0,
+          "measurement_status": "available",
+          "unavailable_reason": null
+        },
+        "obs_count": 1,
+        "pauses": [],
+        "blacks": [],
+        "cuts": []
+      },
+      "passed": true
+    }
+  ]
+}

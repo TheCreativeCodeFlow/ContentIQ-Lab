@@ -120,6 +120,182 @@ export interface MediaIngestResponse {
   matching_edit_ids: string[];
 }
 
+export type JobStatus =
+  | "queued"
+  | "running"
+  | "succeeded"
+  | "failed_retryable"
+  | "failed_terminal"
+  | "cancelled";
+
+export type ObservationType =
+  | "pause"
+  | "loudness_integrated"
+  | "loudness_range"
+  | "loudness_momentary"
+  | "loudness_shortterm"
+  | "loudness_dip"
+  | "sample_peak"
+  | "true_peak"
+  | "true_peak_clipping"
+  | "black_frame"
+  | "scene_cut"
+  | "audio_unavailable";
+
+export interface TechnicalAnalysisConfig {
+  silence_threshold_db?: number;
+  silence_min_duration_sec?: number;
+  black_min_duration_sec?: number;
+  black_pic_th?: number;
+  black_pix_th?: number;
+  scene_threshold?: number;
+  audio_stream_index?: number;
+  true_peak_review_threshold_dbtp?: number;
+}
+
+export interface AnalysisSummaryPayload {
+  media?: {
+    format_name?: string;
+    duration_ms?: number | null;
+    has_video?: boolean;
+    video_codec?: string | null;
+    width_px?: number | null;
+    height_px?: number | null;
+    fps?: number | null;
+    is_vfr?: boolean;
+    rotation_deg?: number;
+    orientation?: string | null;
+    audio_present?: boolean;
+    audio_stream_count?: number;
+    selected_audio_index?: number | null;
+    selected_audio_codec?: string | null;
+  };
+  silence?: {
+    audio_stream_index?: number | null;
+    silence_count?: number;
+    detected_silence_ms?: number | null;
+    detected_silence_pct?: number | null;
+    entirely_silent?: boolean | null;
+    unavailable_reason?: string | null;
+  };
+  loudness?: {
+    audio_stream_index?: number | null;
+    integrated_lufs?: number | null;
+    loudness_range_lu?: number | null;
+    momentary_max_lufs?: number | null;
+    short_term_max_lufs?: number | null;
+    sample_peak_dbfs?: number | null;
+    true_peak_dbtp?: number | null;
+    measurement_status?: string;
+    unavailable_reason?: string | null;
+  };
+  black_frames?: {
+    black_count?: number;
+    detected_black_ms?: number | null;
+    entirely_black?: boolean | null;
+    unavailable_reason?: string | null;
+  };
+  scenes?: {
+    scene_transition_count?: number | null;
+    estimated_shot_count?: number | null;
+    estimated_avg_shot_ms?: number | null;
+    median_shot_ms?: number | null;
+    longest_shot_ms?: number | null;
+    unavailable_reason?: string | null;
+  };
+  integrity?: {
+    input_sha256_before?: string;
+    input_sha256_after?: string;
+    sha256_unchanged?: boolean;
+  };
+  runtime?: {
+    peak_rss_mb?: number | null;
+    temp_bytes_peak?: number;
+  };
+}
+
+export interface AnalysisJob {
+  id: string;
+  edit_version_id: string;
+  job_type: "technical" | "transcribe" | "hook" | "embed";
+  status: JobStatus;
+  input_hash: string | null;
+  attempt: number;
+  max_attempts: number;
+  progress_pct: number | null;
+  progress_stage: string | null;
+  cancel_requested: boolean;
+  worker_id: string | null;
+  config_json: TechnicalAnalysisConfig | null;
+  detector_versions_json: Record<string, string> | null;
+  summary_json: AnalysisSummaryPayload | null;
+  execution_duration_ms: number | null;
+  error_code: string | null;
+  error_message: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deduplicated?: boolean;
+}
+
+export interface JobProgress {
+  job_id: string;
+  edit_version_id: string;
+  status: JobStatus;
+  progress_pct: number | null;
+  progress_stage: string | null;
+  cancel_requested: boolean;
+  attempt: number;
+  max_attempts: number;
+  execution_duration_ms: number | null;
+  error_code: string | null;
+  error_message: string | null;
+  heartbeat_at: string | null;
+  updated_at: string;
+}
+
+export interface TechnicalObservation {
+  id: string;
+  edit_version_id: string;
+  job_id: string;
+  obs_type: ObservationType;
+  start_ms: number;
+  end_ms: number;
+  duration_ms: number | null;
+  metric_value: number | null;
+  unit: string | null;
+  threshold_value: number | null;
+  severity: "info" | "warning" | "high";
+  detector_source: string;
+  detector_version: string | null;
+  explanation: string | null;
+  suggested_action: string | null;
+  details_json: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface ObservationsResponse {
+  edit_version_id: string;
+  analysis_job_id: string | null;
+  analysis_status: string;
+  items: TechnicalObservation[];
+  total: number;
+  limit: number;
+  offset: number;
+  counts_by_type: Record<string, number>;
+}
+
+export interface AnalysisSummaryResponse {
+  edit_version_id: string;
+  overall_state: "no_analysis" | "queued" | "processing" | "completed" | "cancelled" | "failed";
+  latest_job: AnalysisJob | null;
+  completed_job: AnalysisJob | null;
+  summary: AnalysisSummaryPayload | null;
+  observation_count: number;
+  counts_by_type: Record<string, number>;
+}
+
 export interface DeletePreviewResponse {
   project_id: string;
   slug: string;
@@ -254,4 +430,40 @@ export const api = {
       `/time-logs/${logId}`,
       { method: "DELETE" },
     ),
+
+  startTechnicalAnalysis: (
+    editId: string,
+    config?: TechnicalAnalysisConfig,
+    idempotencyKey?: string,
+  ) =>
+    request<AnalysisJob>(`/edits/${editId}/jobs/technical`, {
+      method: "POST",
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+      body: JSON.stringify(config ? { config } : {}),
+    }),
+
+  listEditJobs: (editId: string, limit = 20, offset = 0) =>
+    request<{ edit_version_id: string; items: AnalysisJob[]; total: number; limit: number; offset: number }>(
+      `/edits/${editId}/jobs?limit=${limit}&offset=${offset}`,
+    ),
+
+  getJob: (jobId: string) => request<AnalysisJob>(`/jobs/${jobId}`),
+  getJobProgress: (jobId: string) => request<JobProgress>(`/jobs/${jobId}/progress`),
+  cancelJob: (jobId: string) => request<AnalysisJob>(`/jobs/${jobId}/cancel`, { method: "POST" }),
+  retryJob: (jobId: string) => request<AnalysisJob>(`/jobs/${jobId}/retry`, { method: "POST" }),
+
+  getEditObservations: (
+    editId: string,
+    params?: { obs_type?: string; severity?: string; limit?: number; offset?: number },
+  ) => {
+    const qs = new URLSearchParams();
+    if (params?.obs_type) qs.set("obs_type", params.obs_type);
+    if (params?.severity) qs.set("severity", params.severity);
+    qs.set("limit", String(params?.limit ?? 200));
+    qs.set("offset", String(params?.offset ?? 0));
+    return request<ObservationsResponse>(`/edits/${editId}/observations?${qs.toString()}`);
+  },
+
+  getEditAnalysisSummary: (editId: string) =>
+    request<AnalysisSummaryResponse>(`/edits/${editId}/analysis-summary`),
 };

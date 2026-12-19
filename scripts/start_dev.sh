@@ -22,7 +22,19 @@ else
   )
 fi
 
-echo "4. Starting Next.js frontend on http://127.0.0.1:3001 ..."
+echo "4. Starting background technical analysis worker..."
+if [ -f "$ROOT_DIR/data/logs/worker.pid" ] && kill -0 "$(cat "$ROOT_DIR/data/logs/worker.pid")" 2>/dev/null; then
+  echo "   Worker already running (PID $(cat "$ROOT_DIR/data/logs/worker.pid"))"
+else
+  (
+    cd "$ROOT_DIR/apps/api"
+    nohup .venv/bin/python -m app.worker \
+      >> "$ROOT_DIR/data/logs/worker_stdout.log" 2>&1 &
+    echo $! > "$ROOT_DIR/data/logs/worker.pid"
+  )
+fi
+
+echo "5. Starting Next.js frontend on http://127.0.0.1:3001 ..."
 if [ -f "$ROOT_DIR/data/logs/web.pid" ] && kill -0 "$(cat "$ROOT_DIR/data/logs/web.pid")" 2>/dev/null; then
   echo "   Next.js already running (PID $(cat "$ROOT_DIR/data/logs/web.pid"))"
 else

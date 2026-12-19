@@ -1,0 +1,172 @@
+=== PG LOCKS & BLOCKING PIDS ===
+  pid  |        state        | wait_event_type |  wait_event   | blocked_by |   locktype    |       mode       | granted |          relname           |                                                                    query                                                                     
+-------+---------------------+-----------------+---------------+------------+---------------+------------------+---------+----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_running_heartbeat | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | uq_jobs_idempotency        | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | virtualxid    | ExclusiveLock    | t       |                            | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | analysis_jobs              | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | analysis_jobs_pkey         | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_claimable         | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29417 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_edit_created      | SELECT analysis_jobs.id, analysis_jobs.edit_version_id, analysis_jobs.job_type, analysis_jobs.status, analysis_jobs.input_hash, analysis_job
+ 29455 | active              | Lock            | transactionid | {29456}    | transactionid | ShareLock        | f       |                            | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | idx_jobs_claimable         | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | uq_jobs_idempotency        | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | uq_jobs_idempotency        | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | idx_jobs_running_heartbeat | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | idx_jobs_running_heartbeat | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | idx_jobs_edit_created      | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | idx_jobs_edit_created      | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | idx_jobs_claimable         | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | analysis_jobs_pkey         | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | analysis_jobs_pkey         | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | AccessShareLock  | t       | analysis_jobs              | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | relation      | RowExclusiveLock | t       | analysis_jobs              | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | virtualxid    | ExclusiveLock    | t       |                            | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | tuple         | ExclusiveLock    | t       | analysis_jobs              | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29455 | active              | Lock            | transactionid | {29456}    | transactionid | ExclusiveLock    | t       |                            | UPDATE analysis_jobs SET pid=$1::INTEGER, worker_id=$2::VARCHAR, heartbeat_at=$3::TIMESTAMP WITH TIME ZONE, updated_at=$4::TIMESTAMP WITH TI
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | uq_jobs_idempotency        | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | analysis_jobs_pkey         | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | analysis_jobs              | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | analysis_jobs              | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | virtualxid    | ExclusiveLock    | t       |                            | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | transactionid | ExclusiveLock    | t       |                            | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | advisory      | ExclusiveLock    | t       |                            | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | analysis_jobs_pkey         | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | idx_jobs_claimable         | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_claimable         | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | idx_jobs_edit_created      | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | uq_jobs_idempotency        | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_edit_created      | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | RowShareLock     | t       | idx_jobs_running_heartbeat | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+ 29456 | idle in transaction | Client          | ClientRead    | {}         | relation      | AccessShareLock  | t       | idx_jobs_running_heartbeat | SELECT analysis_jobs.id                                                                                                                     +
+       |                     |                 |               |            |               |                  |         |                            | FROM analysis_jobs                                                                                                                          +
+       |                     |                 |               |            |               |                  |         |                            | WHERE analysis_jobs.status = $1::VARCHAR                                                                                                    +
+       |                     |                 |               |            |               |                  |         |                            |  LIMIT $2::INTEGER
+(38 rows)
+
+=== MACOS SAMPLE OF PYTEST THREADS (1s) ===
+Sampling process 29416 for 1 second with 1 millisecond of run time between samples
+Sampling completed, processing symbols...
+Sample analysis of process 29416 written to file /tmp/pytest_sample.txt
+Analysis of sampling Python (pid 29416) every 1 millisecond
+Process:         Python [29416]
+Path:            /Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python
+Load Address:    0x104258000
+Identifier:      org.python.python
+Version:         3.14.6 (3.14.6)
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  zsh [29415]
+Target Type:     live task
+
+Date/Time:       2026-12-19 06:48:52.844 +0530
+Launch Time:     2026-12-17 17:41:08.076 +0530
+OS Version:      macOS 27.2.1 (26B131)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         131.5M
+Physical footprint (peak):  141.0M
+Idle exit:                  untracked
+----
+
+Call graph:
+    844 Thread_483404   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 844 start  (in dyld) + 6652  [0x18dafcd7c]
+    +   844 Py_BytesMain  (in Python) + 44  [0x1057623f0]
+    +     844 pymain_main  (in Python) + 480  [0x10576226c]
+    +       844 Py_RunMain  (in Python) + 1612  [0x105761048]
+    +         844 pymain_run_file  (in Python) + 72  [0x105761820]
+    +           844 pymain_run_file_obj  (in Python) + 164  [0x105761f94]
+    +             844 _PyRun_AnyFileObject  (in Python) + 80  [0x10572fd30]
+    +               844 _PyRun_SimpleFileObject  (in Python) + 256  [0x1057303b8]
+    +                 844 pyrun_file  (in Python) + 144  [0x105730958]
+    +                   844 run_mod  (in Python) + 292  [0x105730ba8]
+    +                     844 PyEval_EvalCode  (in Python) + 160  [0x1056128a0]
+    +                       844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                         844 _PyEval_EvalFrameDefault  (in Python) + 151528  [0x10563a638]
+    +                           844 slot_tp_call  (in Python) + 572  [0x10555485c]
+    +                             844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                               844 _PyEval_EvalFrameDefault  (in Python) + 151528  [0x10563a638]
+    +                                 844 slot_tp_call  (in Python) + 572  [0x10555485c]
+    +                                   844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                                     844 _PyEval_EvalFrameDefault  (in Python) + 158172  [0x10563c02c]
+    +                                       844 slot_tp_call  (in Python) + 572  [0x10555485c]
+    +                                         844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                                           844 _PyEval_EvalFrameDefault  (in Python) + 134888  [0x105636538]
+    +                                             844 slot_tp_call  (in Python) + 572  [0x10555485c]
+    +                                               844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                                                 844 _PyEval_EvalFrameDefault  (in Python) + 158172  [0x10563c02c]
+    +                                                   844 slot_tp_call  (in Python) + 572  [0x10555485c]
+    +                                                     844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                                                       844 _PyEval_EvalFrameDefault  (in Python) + 156268  [0x10563b8bc]
+    +                                                         844 __pyx_pw_14psycopg_binary_8_psycopg_30wait_c  (in _psycopg.cpython-314-darwin.so) + 3476  [0x10ddb562c]
+    +                                                           844 wait_c_nogil  (in _psycopg.cpython-314-darwin.so) + 112  [0x10ddb7170]
+    +                                                             844 poll  (in libsystem_kernel.dylib) + 8  [0x18db94760]
+    844 Thread_483956: asyncio-portal-10f794a50
+    + 844 thread_start  (in libsystem_pthread.dylib) + 8  [0x18dbcbcd0]
+    +   844 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x18dbd0ce4]
+    +     844 pythread_wrapper  (in Python) + 48  [0x10574dc48]
+    +       844 thread_run  (in Python) + 124  [0x1057d4d64]
+    +         844 method_vectorcall  (in Python) + 296  [0x10549f3a0]
+    +           844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +             844 _PyEval_EvalFrameDefault  (in Python) + 185704  [0x105642bb8]
+    +               844 context_run  (in Python) + 132  [0x1056bab70]
+    +                 844 method_vectorcall  (in Python) + 296  [0x10549f3a0]
+    +                   844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+    +                     844 _PyEval_EvalFrameDefault  (in Python) + 183464  [0x1056422f8]
+    +                       844 select_kqueue_control_impl  (in select.cpython-314-darwin.so) + 476  [0x109c81554]
+    +                         844 kevent  (in libsystem_kernel.dylib) + 8  [0x18db91fcc]
+    844 Thread_483957: AnyIO worker thread
+      844 thread_start  (in libsystem_pthread.dylib) + 8  [0x18dbcbcd0]
+        844 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x18dbd0ce4]
+          844 pythread_wrapper  (in Python) + 48  [0x10574dc48]
+            844 thread_run  (in Python) + 124  [0x1057d4d64]
+              844 method_vectorcall  (in Python) + 296  [0x10549f3a0]
+                844 _PyEval_Vector  (in Python) + 576  [0x105612b84]
+                  844 _PyEval_EvalFrameDefault  (in Python) + 185704  [0x105642bb8]
+                    844 context_run  (in Python) + 132  [0x1056bab70]
+                      844 method_vectorcall  (in Python) + 296  [0x10549f3a0]
+                        844 _PyEval_Vector  (in Python) + 576  [0x105612b84]

@@ -371,10 +371,19 @@ paths:
       - $ref: "#/components/parameters/IdempotencyKeyParam"
     post:
       tags: [Technical & Speech Analysis]
-      summary: Enqueue local FFmpeg/OpenCV/Librosa technical analysis job (M1)
+      summary: Enqueue local FFmpeg technical analysis job (M1)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                config:
+                  type: object
       responses:
         "202":
-          description: Job queued
+          description: Job queued or active job returned idempotently
           content:
             application/json:
               schema:
@@ -382,28 +391,68 @@ paths:
         "503":
           $ref: "#/components/responses/DependencyUnavailable"
 
-  /edits/{edit_id}/observations:
+  /edits/{edit_id}/jobs:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - $ref: "#/components/parameters/LimitParam"
+      - $ref: "#/components/parameters/OffsetParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: List paginated technical analysis job history for an edit version
+      responses:
+        "200":
+          description: Paginated analysis job list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedAnalysisJobs"
+
+  /edits/{edit_id}/analysis-summary:
     parameters:
       - $ref: "#/components/parameters/EditIdParam"
     get:
       tags: [Technical & Speech Analysis]
-      summary: Get timestamped technical observations (pauses, loudness, black frames, scene cuts)
+      summary: Get latest technical analysis status, observation counts, and verified measurements summary
+      responses:
+        "200":
+          description: Technical analysis summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisSummaryResponse"
+
+  /edits/{edit_id}/observations:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - name: obs_type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: severity
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [info, warning, high]
+      - name: job_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - $ref: "#/components/parameters/LimitParam"
+      - $ref: "#/components/parameters/OffsetParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Get paginated timestamped technical observations from latest succeeded analysis
       responses:
         "200":
           description: List of timestamped observations
           content:
             application/json:
               schema:
-                type: object
-                required: [edit_version_id, items]
-                properties:
-                  edit_version_id:
-                    type: string
-                    format: uuid
-                  items:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/TechnicalObservation"
+                $ref: "#/components/schemas/ObservationsResponse"
 
   /edits/{edit_id}/jobs/transcribe:
     parameters:
@@ -510,6 +559,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/AnalysisJob"
 
+  /jobs/{job_id}/progress:
+    parameters:
+      - $ref: "#/components/parameters/JobIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Poll lightweight job progress and execution heartbeat
+      responses:
+        "200":
+          description: Job progress payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobProgress"
+
   /jobs/{job_id}/cancel:
     parameters:
       - $ref: "#/components/parameters/JobIdParam"
@@ -519,6 +582,20 @@ paths:
       responses:
         "200":
           description: Job cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisJob"
+
+  /jobs/{job_id}/retry:
+    parameters:
+      - $ref: "#/components/parameters/JobIdParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Re-queue a failed or cancelled analysis job cleanly
+      responses:
+        "202":
+          description: Job re-queued
           content:
             application/json:
               schema:
@@ -1306,7 +1383,7 @@ components:
 
     AnalysisJob:
       type: object
-      required: [id, edit_version_id, job_type, status, attempt]
+      required: [id, edit_version_id, job_type, status, attempt, max_attempts, cancel_requested, created_at, updated_at]
       properties:
         id:
           type: string
@@ -1320,42 +1397,227 @@ components:
         status:
           type: string
           enum: [queued, running, succeeded, failed_retryable, failed_terminal, cancelled]
+        input_hash:
+          type: string
+          nullable: true
         attempt:
           type: integer
+        max_attempts:
+          type: integer
+        progress_pct:
+          type: integer
+          nullable: true
+        progress_stage:
+          type: string
+          nullable: true
+        cancel_requested:
+          type: boolean
+        worker_id:
+          type: string
+          nullable: true
+        config_json:
+          type: object
+          nullable: true
+        detector_versions_json:
+          type: object
+          nullable: true
+        summary_json:
+          type: object
+          nullable: true
+        execution_duration_ms:
+          type: integer
+          nullable: true
         error_code:
           type: string
           nullable: true
         error_message:
           type: string
           nullable: true
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deduplicated:
+          type: boolean
+
+    JobProgress:
+      type: object
+      required: [job_id, edit_version_id, status, cancel_requested, attempt, max_attempts, updated_at]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed_retryable, failed_terminal, cancelled]
+        progress_pct:
+          type: integer
+          nullable: true
+        progress_stage:
+          type: string
+          nullable: true
+        cancel_requested:
+          type: boolean
+        attempt:
+          type: integer
+        max_attempts:
+          type: integer
+        execution_duration_ms:
+          type: integer
+          nullable: true
+        error_code:
+          type: string
+          nullable: true
+        error_message:
+          type: string
+          nullable: true
+        heartbeat_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+
+    PaginatedAnalysisJobs:
+      type: object
+      required: [edit_version_id, items, total, limit, offset]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalysisJob"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
 
     TechnicalObservation:
       type: object
-      required: [id, obs_type, start_ms, end_ms, severity, detector_source]
+      required: [id, edit_version_id, job_id, obs_type, start_ms, end_ms, severity, detector_source, created_at]
       properties:
         id:
           type: string
           format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        job_id:
+          type: string
+          format: uuid
         obs_type:
           type: string
-          enum: [pause, loudness_integrated, loudness_dip, true_peak_clipping, black_frame, scene_cut]
+          enum: [pause, loudness_integrated, loudness_range, loudness_momentary, loudness_shortterm, loudness_dip, sample_peak, true_peak, true_peak_clipping, black_frame, scene_cut, audio_unavailable]
         start_ms:
           type: integer
           minimum: 0
         end_ms:
           type: integer
           minimum: 0
+        duration_ms:
+          type: integer
+          nullable: true
         metric_value:
           type: number
           nullable: true
         unit:
           type: string
           nullable: true
+        threshold_value:
+          type: number
+          nullable: true
         severity:
           type: string
           enum: [info, warning, high]
         detector_source:
           type: string
+        detector_version:
+          type: string
+          nullable: true
+        explanation:
+          type: string
+          nullable: true
+        suggested_action:
+          type: string
+          nullable: true
+        details_json:
+          type: object
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    ObservationsResponse:
+      type: object
+      required: [edit_version_id, analysis_status, items, total, limit, offset]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        analysis_job_id:
+          type: string
+          format: uuid
+          nullable: true
+        analysis_status:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TechnicalObservation"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        counts_by_type:
+          type: object
+          additionalProperties:
+            type: integer
+
+    AnalysisSummaryResponse:
+      type: object
+      required: [edit_version_id, overall_state, observation_count, counts_by_type]
+      properties:
+        edit_version_id:
+          type: string
+          format: uuid
+        overall_state:
+          type: string
+          enum: [no_analysis, queued, processing, completed, cancelled, failed]
+        latest_job:
+          $ref: "#/components/schemas/AnalysisJob"
+          nullable: true
+        completed_job:
+          $ref: "#/components/schemas/AnalysisJob"
+          nullable: true
+        summary:
+          type: object
+          nullable: true
+        observation_count:
+          type: integer
+        counts_by_type:
+          type: object
+          additionalProperties:
+            type: integer
 
     TranscriptSegment:
       type: object
