@@ -1,0 +1,21 @@
+{
+  "upstream_repo": "https://github.com/ggml-org/whisper.cpp.git",
+  "requested_tag": "v1.7.6",
+  "resolved_commit": "a8d002cfd879315632a579e73f0148d06959de36",
+  "license": "MIT",
+  "cmake_version": "cmake version 4.5.1",
+  "build_duration_sec": 18.94,
+  "binary_relpath": "data/tools/whisper.cpp/build/bin/whisper-cli",
+  "binary_arch": "<REPO>/data/tools/whisper.cpp/build/bin/whisper-cli: Mach-O 64-bit executable arm64",
+  "metal_framework_linked": false,
+  "help_flags_present": {
+    "--language": true,
+    "--output-json": true,
+    "--no-gpu": true,
+    "--prompt": true
+  },
+  "cmake_configure_metal_lines": [
+    "-- Metal framework found",
+    "-- Including METAL backend"
+  ]
+}
