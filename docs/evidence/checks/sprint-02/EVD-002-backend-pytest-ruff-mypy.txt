@@ -1,36 +1,38 @@
-PYTEST rc=0 to=False elapsed=7.99s
+All checks passed!
+Success: no issues found in 42 source files
 ============================= test session starts ==============================
-platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- <REPO>/apps/api/.venv/bin/python
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- <REPO>/apps/api/.venv/bin/python3.14
 cachedir: .pytest_cache
 rootdir: <REPO>/apps/api
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0
-collecting ... collected 24 items
+collecting ... collected 25 items
 
 tests/test_analyzers_unit.py::test_silence_parser_handles_eof_and_thresholds PASSED [  4%]
 tests/test_analyzers_unit.py::test_black_parser_distinguishes_intervals_without_false_defect_claims PASSED [  8%]
 tests/test_analyzers_unit.py::test_ebur128_parser_preserves_units_and_handles_digital_silence PASSED [ 12%]
 tests/test_analyzers_unit.py::test_scene_parser_computes_shot_statistics_accurately PASSED [ 16%]
 tests/test_api_contracts.py::test_health_and_overview_empty_state PASSED [ 20%]
-tests/test_api_contracts.py::test_profile_project_edit_and_time_log_crud PASSED [ 25%]
-tests/test_api_contracts.py::test_sprint1_routes_match_openapi_doc PASSED [ 29%]
-tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream PASSED [ 33%]
-tests/test_media_ingestion_and_integrity.py::test_reject_unsupported_empty_and_malformed_files PASSED [ 37%]
-tests/test_migrations.py::test_alembic_upgrade_downgrade_cycle PASSED    [ 41%]
-tests/test_privacy_and_security.py::test_non_loopback_api_host_rejected PASSED [ 45%]
-tests/test_privacy_and_security.py::test_tst_priv_004_origin_and_host_guard PASSED [ 50%]
-tests/test_unit_time_and_media.py::test_sanitize_filename PASSED         [ 54%]
-tests/test_unit_time_and_media.py::test_validate_extension PASSED        [ 58%]
-tests/test_unit_time_and_media.py::test_parse_byte_range PASSED          [ 62%]
-tests/test_unit_time_and_media.py::test_compute_sha256_readonly_preserves_file PASSED [ 66%]
-tests/test_worker_and_analysis.py::test_end_to_end_worker_analysis_and_idempotency PASSED [ 70%]
-tests/test_worker_and_analysis.py::test_silent_and_no_audio_edge_cases PASSED [ 75%]
-tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery PASSED [ 79%]
-tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed PASSED [ 83%]
-tests/test_worker_and_analysis.py::test_claim_and_recover_release_row_locks_across_reused_sessions PASSED [ 87%]
-tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes PASSED [ 91%]
-tests/test_worker_and_analysis.py::test_corrupted_media_and_project_delete_during_active_processing PASSED [ 95%]
+tests/test_api_contracts.py::test_profile_project_edit_and_time_log_crud PASSED [ 24%]
+tests/test_api_contracts.py::test_sprint1_routes_match_openapi_doc PASSED [ 28%]
+tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream PASSED [ 32%]
+tests/test_media_ingestion_and_integrity.py::test_reject_unsupported_empty_and_malformed_files PASSED [ 36%]
+tests/test_migrations.py::test_alembic_upgrade_downgrade_cycle PASSED    [ 40%]
+tests/test_privacy_and_security.py::test_non_loopback_api_host_rejected PASSED [ 44%]
+tests/test_privacy_and_security.py::test_tst_priv_004_origin_and_host_guard PASSED [ 48%]
+tests/test_unit_time_and_media.py::test_sanitize_filename PASSED         [ 52%]
+tests/test_unit_time_and_media.py::test_validate_extension PASSED        [ 56%]
+tests/test_unit_time_and_media.py::test_parse_byte_range PASSED          [ 60%]
+tests/test_unit_time_and_media.py::test_compute_sha256_readonly_preserves_file PASSED [ 64%]
+tests/test_worker_and_analysis.py::test_end_to_end_worker_analysis_and_idempotency PASSED [ 68%]
+tests/test_worker_and_analysis.py::test_silent_and_no_audio_edge_cases PASSED [ 72%]
+tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery PASSED [ 76%]
+tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed PASSED [ 80%]
+tests/test_worker_and_analysis.py::test_claim_and_recover_release_row_locks_across_reused_sessions PASSED [ 84%]
+tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes PASSED [ 88%]
+tests/test_worker_and_analysis.py::test_corrupted_media_and_project_delete_during_active_processing PASSED [ 92%]
+tests/test_worker_and_analysis.py::test_real_subprocess_worker_sigkill_crash_recovery_and_db_resilience PASSED [ 96%]
 tests/test_worker_and_analysis.py::test_reanalysis_edge_cases_and_job_history PASSED [100%]
 
 =============================== warnings summary ===============================
@@ -39,44 +41,4 @@ tests/test_worker_and_analysis.py::test_reanalysis_edge_cases_and_job_history PA
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-============================= slowest 20 durations =============================
-1.28s call     tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes
-1.16s call     tests/test_migrations.py::test_alembic_upgrade_downgrade_cycle
-1.00s call     tests/test_worker_and_analysis.py::test_corrupted_media_and_project_delete_during_active_processing
-0.89s call     tests/test_worker_and_analysis.py::test_reanalysis_edge_cases_and_job_history
-0.80s call     tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery
-0.50s call     tests/test_worker_and_analysis.py::test_end_to_end_worker_analysis_and_idempotency
-0.42s call     tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed
-0.41s setup    tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream
-0.29s call     tests/test_worker_and_analysis.py::test_silent_and_no_audio_edge_cases
-0.08s call     tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream
-0.07s call     tests/test_api_contracts.py::test_sprint1_routes_match_openapi_doc
-0.05s call     tests/test_api_contracts.py::test_profile_project_edit_and_time_log_crud
-0.05s call     tests/test_worker_and_analysis.py::test_claim_and_recover_release_row_locks_across_reused_sessions
-0.05s call     tests/test_api_contracts.py::test_health_and_overview_empty_state
-0.04s setup    tests/test_api_contracts.py::test_health_and_overview_empty_state
-0.03s call     tests/test_media_ingestion_and_integrity.py::test_reject_unsupported_empty_and_malformed_files
-0.01s call     tests/test_privacy_and_security.py::test_tst_priv_004_origin_and_host_guard
-0.01s setup    tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery
-0.01s setup    tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed
-0.01s setup    tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes
-======================== 24 passed, 1 warning in 7.32s =========================
-
-
-RUFF rc=0
-All checks passed!
-
-MYPY rc=0
-Success: no issues found in 42 source files
-
-DOCS rc=0
-Markdown files checked: 38
-Sources cataloged: 30
-Claims tracked: 38
-Requirements traced: 36 (FR/NFR parity OK: True)
-Valid CSV rows checked: 6
-Invalid CSV rows rejected as expected: 5
-Worked-example & edge-case KPI checks: 6
-Failures found: 0
-ALL DOCUMENTATION & EXAMPLE VALIDATION CHECKS PASSED.
-
+======================== 25 passed, 1 warning in 9.42s =========================

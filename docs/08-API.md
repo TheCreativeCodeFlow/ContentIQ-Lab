@@ -59,9 +59,9 @@ Key HTTP status codes: `400` malformed request, `403` loopback origin violation,
 - `GET /edits/{edit_id}/media/stream`: HTTP `206 Partial Content` byte-range stream for instant `<video>` timeline seeking (`FR-006`).
 
 ### 3.3 Technical Analysis, Jobs, Transcripts & Hooks (M1–M2)
-- `POST /edits/{edit_id}/jobs/technical` (M1): Enqueues FFmpeg/OpenCV/Librosa pass; accepts optional `Idempotency-Key`.
-- `GET /jobs/{job_id}` & `POST /jobs/{job_id}/cancel` (M1): Inspect status/progress (`queued`, `running`, `succeeded`, `failed_retryable`, `failed_terminal`, `cancelled`) or cancel cleanly (`FR-007`).
-- `GET /edits/{edit_id}/observations` (M1): Returns timestamped technical observations (`start_ms`, `end_ms`, `obs_type`, `metric_value`, `unit`, `severity`).
+- `POST /edits/{edit_id}/jobs/technical` (M1): Enqueues local FFmpeg single-pass audio+video technical analysis job; accepts optional `Idempotency-Key` & `config`, deduplicates concurrent active jobs.
+- `GET /edits/{edit_id}/jobs`, `GET /jobs/{job_id}`, `GET /jobs/{job_id}/progress`, `POST /jobs/{job_id}/cancel`, `POST /jobs/{job_id}/retry` (M1): Poll job history/status/genuine progress, cancel cleanly (`<3s`), or retry failed/cancelled jobs (`FR-007`).
+- `GET /edits/{edit_id}/observations` & `GET /edits/{edit_id}/analysis-summary` (M1): Return paginated/filtered timestamped technical observations (`start_ms`, `end_ms`, `obs_type`, `metric_value`, `unit`, `severity`, `explanation`, `suggested_action`) and verified summary measurements from the latest `succeeded` job only.
 - `POST /edits/{edit_id}/jobs/transcribe` (M2): Queues local Whisper pass (`language_mode`: `en` | `hi` | `hinglish` | `auto`).
 - `GET /edits/{edit_id}/transcript` & `PATCH /transcript-segments/{segment_id}` (M2): Returns `raw_asr_text` + `edited_text`; `PATCH` updates `edited_text` and sets `is_human_verified=true` (`FR-009`).
 - `POST /edits/{edit_id}/hooks/analyze` & `GET /edits/{edit_id}/hooks` (M2): Classifies opening window (`0–3000ms`) and returns grounded alternatives citing observed telemetry (`FR-010`).

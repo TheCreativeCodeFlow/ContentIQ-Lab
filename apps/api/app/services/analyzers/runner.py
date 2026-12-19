@@ -32,21 +32,21 @@ class SubprocessResult:
 
 
 def terminate_process_group(pgid: int) -> None:
-    """Terminate and reap an entire subprocess process group safely."""
+    """Terminate and reap an entire subprocess process group safely (macOS zombie-safe)."""
     try:
         os.killpg(pgid, signal.SIGTERM)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         return
     deadline = time.monotonic() + 1.5
     while time.monotonic() < deadline:
         try:
             os.killpg(pgid, 0)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             return
         time.sleep(0.05)
     try:
         os.killpg(pgid, signal.SIGKILL)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         return
 
 

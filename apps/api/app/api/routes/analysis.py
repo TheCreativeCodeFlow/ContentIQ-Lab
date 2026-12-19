@@ -315,9 +315,7 @@ def retry_analysis_job(
         raise AppError(
             status_code=409,
             code="JOB_NOT_RETRYABLE",
-            message=(
-                f"Only failed or cancelled jobs can be retried (status: '{job.status}')."
-            ),
+            message=(f"Only failed or cancelled jobs can be retried (status: '{job.status}')."),
         )
 
     other_active = db.scalar(

@@ -5,6 +5,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [v0.2.0] — 2026-12-19 — Video & Audio Intelligence Engine (Phase 1, Sprint 2 / Complete M1)
+
+### Added
+- **PostgreSQL Background Worker (`TSK-006`):** Single-concurrency `FOR UPDATE SKIP LOCKED` worker (`apps/api/app/worker/runner.py`, `python -m app.worker`) integrated into `./scripts/start_dev.sh` and `./scripts/stop_dev.sh`, featuring advisory claim locking, heartbeats, stale job recovery, crash-safe observation purging, `max_attempts=3` retry caps, process-group subprocess cleanup (`SIGTERM` -> `SIGKILL`), and graceful shutdown.
+- **Modular FFmpeg Analysers (`FR-005`):** Single-pass audio (`asplit=2`: `silencedetect`, `ebur128=peak=sample+true`) and single-pass video (`split=2`: `blackdetect`, `scdet`) preserving `LUFS`, `LU`, `dBFS`, `dBTP`, EOF pause clamping, audio-less streams, digital silence floors, portrait/rotated/VFR/multi-audio handling, `-protocol_whitelist file,pipe` isolation, and pre/post SHA-256 integrity verification.
+- **Sprint 2 REST APIs (`FR-005`, `FR-007`):** `POST /edits/{edit_id}/jobs/technical` (with `Idempotency-Key` & active-job deduplication), `GET /edits/{edit_id}/jobs`, `GET /jobs/{job_id}`, `GET /jobs/{job_id}/progress`, `POST /jobs/{job_id}/cancel`, `POST /jobs/{job_id}/retry`, paginated/filtered `GET /edits/{edit_id}/observations`, and `GET /edits/{edit_id}/analysis-summary`, synchronized in `docs/openapi.yaml`.
+- **Interactive Video Analysis UI (`TSK-007`):** Upgraded `MediaWorkspace.tsx` (playback speed, volume/mute, total duration, keyboard shortcuts `Space`/`J`/`K`/`L`, unsupported codec banner), `InteractiveTimeline.tsx` (symbol+color markers, hover/focus tooltips, arrow-key navigation, playhead sync), and `TechnicalAnalysisPanel.tsx` (9 UI states, genuine polling progress, clickable jump-to-timestamp observation cards, factual measurements grid).
+- **Synthetic Accuracy, Benchmarks & E2E (`TSK-008`):** 14-category synthetic fixture verifier (`scripts/generate_and_verify_fixtures.py` -> `14/14` pass), Apple M5 benchmark suite (`scripts/benchmark_analysis.py` -> `0.891s` mean on 60s 1080p vs `15.0s` `NFR-004` target), `SIGKILL` subprocess crash recovery test, and 16-step Playwright + Axe Sprint 2 E2E journey with 5 sanitized screenshots.
+
+### Improvements
+- Released row/advisory locks deterministically across all early-return polling paths in `recover_stale_jobs()` and `claim_next_job()`.
+- Cleared ingested local file path input state automatically upon successful video registration for clean UI privacy hygiene.
+- Prioritized `z-index` layering on point markers (`scene_cut`) above overlapping interval bars (`pause`/`black_frame`).
+
+### Bug Fixes
+- Fixed PostgreSQL `FOR UPDATE` self-deadlock during worker claim/recovery polling uncovered under interrupted execution recovery (`3f5197f`).
+- Fixed `Decimal` JSONB serialization error on `fps` (`probe.py`) and `VARCHAR(64)` banner truncation in `detector_version` (`pipeline.py`).
+- Fixed macOS `os.killpg` `PermissionError` when terminating zombie child session groups on live cancellation (`runner.py`).
+
+### Database Changes
+- Applied additive Alembic revision `20261217_0002_sprint2_technical_analysis.py` extending `analysis_jobs` (`max_attempts`, `progress_pct`, `progress_stage`, `cancel_requested`, `worker_id`, `idempotency_key`, `config_json`, `detector_versions_json`, `summary_json`, `execution_duration_ms`, partial indexes `uq_jobs_idempotency` and `idx_jobs_running_heartbeat`) and `technical_observations` (`duration_ms`, `threshold_value`, `detector_version`, `observation_key`, `explanation`, `suggested_action`, unique `uq_tech_obs_job_key`, expanded `obs_type` check).
+
+### Breaking Changes
+- None (additive M1 schema and REST contracts).
+
+### Known Limitations
+- Browser `<video>` inline playback support depends on host Chromium codecs; FFmpeg backend QC still runs cleanly when preview codecs fail.
+- Short `<3s` audio clips return `null` (`unavailable`) for EBU R128 sliding-window metrics per specification.
+- M2–M4 capabilities (Whisper ASR, Hook suggestions, CSV analytics, Cohorts, Experiments, Ollama, Forecasting, OAuth) remain disabled until Sprint 3+.
+
+---
+
 ## [v0.1.0] — 2026-12-15 — Application Foundation (Phase 1, Sprint 1)
 
 ### Added

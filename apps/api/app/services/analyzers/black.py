@@ -67,8 +67,7 @@ def parse_black_stderr(
             "vs accidental export gap."
             if is_sustained
             else (
-                "Brief black interval detected; confirm intentional dip-to-black "
-                "transition vs gap."
+                "Brief black interval detected; confirm intentional dip-to-black transition vs gap."
             )
         )
         observations.append(

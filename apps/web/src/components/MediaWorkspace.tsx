@@ -93,6 +93,7 @@ export function MediaWorkspace({
           : `Video ingested successfully (${res.edit_version.media_storage_mode}). Original file preserved.`,
       );
       setSelectedFile(null);
+      setLocalPath("");
     } catch (err) {
       if (err instanceof ApiError) {
         setError(`${err.code}: ${err.message}`);
@@ -390,7 +391,12 @@ export function MediaWorkspace({
             )}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
-              <Button variant="secondary" size="sm" onClick={togglePlayPause}>
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Play / Pause"
+                onClick={togglePlayPause}
+              >
                 {isPlaying ? (
                   <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (

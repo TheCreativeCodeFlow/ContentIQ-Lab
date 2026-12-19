@@ -19,12 +19,12 @@ npx @next/codemod@canary next-lint-to-eslint-cli .
 
  RUN  v3.2.7 <REPO>/apps/web
 
- ✓ src/components/__tests__/ui.test.tsx (3 tests) 36ms
+ ✓ src/components/__tests__/ui.test.tsx (3 tests) 33ms
 
  Test Files  1 passed (1)
       Tests  3 passed (3)
-   Start at  06:57:38
-   Duration  675ms (transform 33ms, setup 38ms, collect 148ms, tests 36ms, environment 206ms, prepare 28ms)
+   Start at  07:06:24
+   Duration  478ms (transform 31ms, setup 34ms, collect 61ms, tests 33ms, environment 177ms, prepare 31ms)
 
 
 > @contentiq/web@0.1.0 build
@@ -33,7 +33,7 @@ npx @next/codemod@canary next-lint-to-eslint-cli .
    ▲ Next.js 15.5.29
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 1297ms
+ ✓ Compiled successfully in 729ms
    Linting and checking validity of types ...
    Collecting page data ...
    Generating static pages (0/9) ...
