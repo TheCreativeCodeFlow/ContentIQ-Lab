@@ -8,10 +8,11 @@
 | **1** | Baseline Audit & Scope Map | **DONE** | `3c19862` — Baseline `38/38` `pytest`; audited S4 follow-ups & missing `TSK-011/012` register rows |
 | **2** | Sprint 4 Follow-Ups (`HK-10`, `A->B->A`, Gain Overlap, Preview Purge) + Alembic `0005` | **DONE** | `41/41` `pytest` + `8/8` `vitest` + `EVD-001`/`EVD-002` + Alembic `0005` cycle (`upgrade/downgrade/upgrade`) |
 | **3** | `TSK-013` Same-Age Cohort Comparator (`/compare`) | **DONE** | `629c159` — `5/5 pytest` (`test_sprint5_cohorts` + OpenAPI), `ruff` + `mypy` clean |
-| **4** | `TSK-014` Recommendations & Experiment Lab (`/experiments`) | **DONE (Backend)** | `5/5 pytest` (`test_sprint5_experiments` + OpenAPI), `ruff` + `mypy` clean |
-| **5** | `TSK-015` Weekly 6h Planner (`/planner`) & Portable Reports (`/reports`) | **IN_PROGRESS** | Implementing planner/report schemas, services, routes, OpenAPI & tests |
-| **6** | 1,000-Publication Scale Benchmark (`NFR-006`, `NFR-011`), Regression & E2E | **PENDING** | — |
-| **7** | Sprint 5 Docs, Traceability, `validate_docs.py` & `v0.5.0` Release | **PENDING** | — |
+| **4** | `TSK-014` Recommendations & Experiment Lab (`/experiments`) | **DONE (Backend)** | `46395e4` — `5/5 pytest` (`test_sprint5_experiments` + OpenAPI), `ruff` + `mypy` clean |
+| **5** | `TSK-015` Weekly 6h Planner (`/planner`) & Portable Reports (`/reports`) | **DONE (Backend)** | `5/5 pytest` (`test_sprint5_planner_and_reports` + OpenAPI), `ruff` + `mypy` (`70 files`) clean |
+| **6** | Sprint 5 Frontend UI (`/compare`, `/experiments`, `/planner`, `/reports`, Nav Promotion) | **IN_PROGRESS** | Adding TypeScript API types and building the 4 Sprint 5 workspace pages + Vitest tests |
+| **7** | 1,000-Publication Scale Benchmark (`NFR-006`, `NFR-011`), Regression & E2E | **PENDING** | — |
+| **8** | Sprint 5 Docs, Traceability, `validate_docs.py` & `v0.5.0` Release | **PENDING** | — |
 
-**Active Work:** Completing `TSK-014` backend GitHub push, then implementing `TSK-015` Weekly 6h Planner and Portable Reports backend.  
+**Active Work:** Pushing `TSK-015` planner & reports backend, then building Sprint 5 frontend pages (`/compare`, `/experiments`, `/planner`, `/reports`).  
 **Current Blockers:** None.  
