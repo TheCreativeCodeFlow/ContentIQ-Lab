@@ -796,9 +796,43 @@ paths:
                 $ref: "#/components/schemas/AnalysisJob"
 
   /publications:
+    get:
+      tags: [Publications & Metrics]
+      summary: List publications filtered by workspace, edit, platform, or archive status
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: edit_version_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: platform
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, instagram_reels, youtube_shorts]
+            default: all
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, archived, all]
+            default: active
+      responses:
+        "200":
+          description: Publication list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Publication"
     post:
       tags: [Publications & Metrics]
-      summary: Register a platform publication for an edit version (M2)
+      summary: Register a platform publication linked to an edit version
       requestBody:
         required: true
         content:
@@ -815,6 +849,41 @@ paths:
         "409":
           $ref: "#/components/responses/ConflictError"
 
+  /publications/{publication_id}:
+    parameters:
+      - name: publication_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Publications & Metrics]
+      summary: Retrieve publication details with revision history and all snapshots
+      responses:
+        "200":
+          description: Publication detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Publication"
+    patch:
+      tags: [Publications & Metrics]
+      summary: Correct or archive a publication while preserving immutable revision history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Updated publication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Publication"
+
   /publications/{publication_id}/snapshots:
     parameters:
       - name: publication_id
@@ -825,7 +894,7 @@ paths:
           format: uuid
     post:
       tags: [Publications & Metrics]
-      summary: Record a manual fixed-age metric snapshot with deduplication and late-update superseding (M2)
+      summary: Record a manual fixed-age metric snapshot with deduplication and late-update superseding
       requestBody:
         required: true
         content:
@@ -834,7 +903,7 @@ paths:
               $ref: "#/components/schemas/SnapshotCreate"
       responses:
         "200":
-          description: Snapshot recorded or deduplicated
+          description: Snapshot recorded, deduplicated, or superseded
           content:
             application/json:
               schema:
@@ -842,27 +911,42 @@ paths:
         "422":
           $ref: "#/components/responses/ValidationError"
 
+  /imports/csv/template:
+    get:
+      tags: [Publications & Metrics]
+      summary: Download neutral canonical CSV metrics template
+      responses:
+        "200":
+          description: CSV template file
+          content:
+            text/csv:
+              schema:
+                type: string
+
   /imports/csv/validate:
     post:
       tags: [Publications & Metrics]
-      summary: Dry-run validate a CSV analytics import (Canonical, YouTube Studio, or Meta Suite) (M2)
+      summary: Dry-run validate a CSV analytics import (Canonical, Generic, YouTube Studio, or Meta Suite)
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
               type: object
-              required: [file, source_format]
               properties:
                 file:
                   type: string
                   format: binary
+                csv_text:
+                  type: string
                 source_format:
                   type: string
-                  enum: [canonical_csv, youtube_studio_csv, meta_business_csv]
+                  enum: [canonical_csv, generic_csv, youtube_studio_csv, meta_business_csv]
+                column_mapping:
+                  type: string
       responses:
         "200":
-          description: Validation preview
+          description: Dry-run validation preview
           content:
             application/json:
               schema:
@@ -871,7 +955,7 @@ paths:
   /imports/csv/commit:
     post:
       tags: [Publications & Metrics]
-      summary: Commit a previously validated CSV import batch idempotently (M2)
+      summary: Commit a previously validated CSV import batch idempotently and atomically
       parameters:
         - $ref: "#/components/parameters/IdempotencyKeyParam"
       requestBody:
@@ -884,18 +968,52 @@ paths:
               properties:
                 validation_token:
                   type: string
+                expected_file_sha256:
+                  type: string
+                  nullable: true
+                expected_mapping_sha256:
+                  type: string
+                  nullable: true
       responses:
         "200":
-          description: Commit summary
+          description: Commit receipt
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CsvCommitResponse"
 
+  /imports/csv/preview/{validation_token}:
+    parameters:
+      - name: validation_token
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      tags: [Publications & Metrics]
+      summary: Cancel a CSV dry-run preview and discard temporary staged rows
+      responses:
+        "200":
+          description: Preview cancelled
+
+  /imports:
+    get:
+      tags: [Publications & Metrics]
+      summary: List recent CSV import batch receipts and statuses
+      responses:
+        "200":
+          description: Import batch list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
   /analytics/summary:
     get:
       tags: [Publications & Metrics]
-      summary: Goal-specific deterministic KPIs separated by platform and effort-normalized (M2)
+      summary: Goal-specific deterministic KPIs separated by platform and effort-normalized
       parameters:
         - $ref: "#/components/parameters/WorkspaceParam"
         - name: platform
@@ -909,6 +1027,19 @@ paths:
           schema:
             type: integer
             default: 48
+        - name: tolerance_hours
+          in: query
+          schema:
+            type: number
+            default: 12.0
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: Platform-separated KPI summary
@@ -2222,16 +2353,36 @@ components:
 
     AnalyticsSummaryResponse:
       type: object
-      required: [workspace, total_unique_production_hours, platforms]
+      required: [workspace, goal, age_bucket_hours, tolerance_hours, effort_dedup_summary, platforms, post_rows, excluded_rows, trend_series]
       properties:
         workspace:
           type: string
-        total_unique_production_hours:
+        goal:
+          type: string
+        age_bucket_hours:
+          type: integer
+        tolerance_hours:
           type: number
+        date_from:
+          type: string
+          nullable: true
+        date_to:
+          type: string
+          nullable: true
+        effort_dedup_summary:
+          type: object
         platforms:
+          type: object
+        post_rows:
           type: array
           items:
-            $ref: "#/components/schemas/DerivedKpis"
+            type: object
+        excluded_rows:
+          type: array
+          items:
+            type: object
+        trend_series:
+          type: object
 
     CohortComparisonRequest:
       type: object

@@ -16,6 +16,8 @@ from app.db.models import (
     ContentProject,
     CreatorProfile,
     EditVersion,
+    MetricSnapshot,
+    Publication,
     TechnicalObservation,
     TimeLog,
 )
@@ -108,14 +110,29 @@ def compute_delete_impact(db: Session, settings: Settings, project: ContentProje
         )
         or 0
     )
+    pub_ids = list(
+        db.scalars(select(Publication.id).where(Publication.edit_version_id.in_(edit_ids))).all()
+    )
+    snap_count = (
+        int(
+            db.scalar(
+                select(func.count(MetricSnapshot.id)).where(
+                    MetricSnapshot.publication_id.in_(pub_ids)
+                )
+            )
+            or 0
+        )
+        if pub_ids
+        else 0
+    )
     derived_root = settings.resolve_path(settings.DERIVED_CACHE_DIR)
     derived_bytes = sum(_dir_size_bytes(derived_root / str(eid)) for eid in edit_ids)
     return DeleteImpact(
         edit_versions=len(edit_ids),
         time_logs=time_log_count,
         observations=obs_count,
-        publications=0,
-        metric_snapshots=0,
+        publications=len(pub_ids),
+        metric_snapshots=snap_count,
         derived_cache_bytes=derived_bytes,
     )
 

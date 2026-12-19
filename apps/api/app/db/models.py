@@ -723,8 +723,7 @@ class MetricSnapshot(Base):
         CheckConstraint("ig_reach IS NULL OR ig_reach >= 0", name="ck_ms_ig_reach_nonneg"),
         CheckConstraint("ig_saved IS NULL OR ig_saved >= 0", name="ck_ms_ig_saved_nonneg"),
         CheckConstraint(
-            "ig_reels_skip_rate IS NULL "
-            "OR (ig_reels_skip_rate >= 0 AND ig_reels_skip_rate <= 1)",
+            "ig_reels_skip_rate IS NULL OR (ig_reels_skip_rate >= 0 AND ig_reels_skip_rate <= 1)",
             name="ck_ms_ig_skip_range",
         ),
         CheckConstraint(
