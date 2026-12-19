@@ -14,6 +14,7 @@ from app.api.routes import (
     analysis,
     cohorts,
     edits,
+    experiments,
     hooks,
     projects,
     publications,
@@ -142,6 +143,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.include_router(hooks.router, prefix="/api/v1")
     app.include_router(publications.router, prefix="/api/v1")
     app.include_router(cohorts.router, prefix="/api/v1")
+    app.include_router(experiments.router, prefix="/api/v1")
     return app
 
 

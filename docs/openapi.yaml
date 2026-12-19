@@ -1107,6 +1107,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/CohortComparisonResponse"
 
+  /recommendations/generate:
+    post:
+      tags: [Recommendations]
+      summary: Generate a rule-based recommendation from a saved cohort comparison run (M2)
+      responses:
+        "201":
+          description: Generated recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      summary: List persisted recommendations for workspace with optional decision status filter
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: decision_status
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Recommendations list
+          content:
+            application/json:
+              schema:
+                type: object
+
   /recommendations/{recommendation_id}/decision:
     parameters:
       - name: recommendation_id
@@ -1140,6 +1172,24 @@ paths:
                 $ref: "#/components/schemas/Recommendation"
 
   /experiments:
+    get:
+      tags: [Comparisons & Experiments]
+      summary: List experiments and their latest evaluation outcomes (M2)
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: status
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Experiment list
+          content:
+            application/json:
+              schema:
+                type: object
     post:
       tags: [Comparisons & Experiments]
       summary: Create an experiment linking recommendation, baseline edit, and actual changes (M2)
@@ -1152,6 +1202,73 @@ paths:
       responses:
         "201":
           description: Experiment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Comparisons & Experiments]
+      summary: Retrieve experiment detail and evaluation outcome history (M2)
+      responses:
+        "200":
+          description: Experiment detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+    patch:
+      tags: [Comparisons & Experiments]
+      summary: Update draft plan fields or post-launch execution adherence metadata (M2)
+      responses:
+        "200":
+          description: Updated experiment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}/launch:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Lock original experiment plan and transition to running or awaiting_data (M2)
+      responses:
+        "200":
+          description: Launched experiment with locked plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}/cancel:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Cancel an experiment without deleting locked plan history (M2)
+      responses:
+        "200":
+          description: Cancelled experiment
           content:
             application/json:
               schema:
