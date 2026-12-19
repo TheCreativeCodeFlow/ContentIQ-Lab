@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import (
     analysis,
+    cohorts,
     edits,
     hooks,
     projects,
@@ -140,6 +141,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.include_router(transcription.router, prefix="/api/v1")
     app.include_router(hooks.router, prefix="/api/v1")
     app.include_router(publications.router, prefix="/api/v1")
+    app.include_router(cohorts.router, prefix="/api/v1")
     return app
 
 
