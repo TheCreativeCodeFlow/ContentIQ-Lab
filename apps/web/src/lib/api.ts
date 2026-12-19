@@ -120,6 +120,171 @@ export interface MediaIngestResponse {
   matching_edit_ids: string[];
 }
 
+export type JobType = "technical" | "transcribe" | "hook" | "embed";
+export type WhisperLanguageMode = "auto" | "en" | "hi";
+export type WhisperModelName = "tiny" | "base" | "small";
+export type DetectedScript = "latin" | "devanagari" | "mixed" | "unknown";
+
+export interface TranscribeJobConfig {
+  language_mode?: WhisperLanguageMode;
+  model_name?: WhisperModelName;
+  audio_stream_index?: number;
+  domain_prompt?: string | null;
+}
+
+export interface TranscriptSegment {
+  id: string;
+  transcript_id: string;
+  segment_index: number;
+  start_ms: number;
+  end_ms: number;
+  raw_asr_text: string;
+  edited_text: string;
+  detected_script: DetectedScript;
+  is_human_verified: boolean;
+  revision_number: number;
+  updated_at: string;
+}
+
+export interface TranscriptRevision {
+  id: string;
+  transcript_id: string;
+  revision_number: number;
+  source: "asr_initial" | "manual_edit" | "restore" | "mark_reviewed";
+  note: string | null;
+  word_count: number;
+  segments_snapshot_json: Array<Record<string, unknown>>;
+  created_at: string;
+}
+
+export interface TranscriptResponse {
+  id: string;
+  edit_version_id: string;
+  job_id: string | null;
+  is_current: boolean;
+  language_mode: string;
+  detected_language: string | null;
+  asr_engine: string;
+  model_name: string;
+  model_version: string | null;
+  inference_config_json: Record<string, unknown> | null;
+  current_revision: number;
+  word_count: number;
+  needs_human_review: boolean;
+  review_status: "needs_review" | "reviewed" | "outdated";
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  speech_analytics_outdated: boolean;
+  hooks_outdated: boolean;
+  segments: TranscriptSegment[];
+}
+
+export interface SpeechMetricEntry {
+  label: string;
+  value: number | null;
+  unit: string;
+  available: boolean;
+  formula: string;
+  inputs: Record<string, unknown>;
+  limitations: string;
+  timestamp_ms?: number | null;
+  segment_id?: string | null;
+  text?: string | null;
+  items?: Array<Record<string, unknown>>;
+  pause_count?: number;
+  technical_silence_ms?: number;
+  inter_segment_gap_ms?: number;
+  merged_non_overlapping_pause_ms?: number;
+  longest_pause_ms?: number;
+  initial_silence_ms?: number | null;
+}
+
+export interface SpeechAnalyticsResponse {
+  id: string;
+  edit_version_id: string;
+  transcript_id: string;
+  transcript_revision: number;
+  is_outdated: boolean;
+  metrics: {
+    word_count: SpeechMetricEntry;
+    overall_wpm: SpeechMetricEntry;
+    active_wpm: SpeechMetricEntry;
+    first_speech: SpeechMetricEntry;
+    filler_summary: SpeechMetricEntry;
+    repetition_summary: SpeechMetricEntry;
+    pause_summary: SpeechMetricEntry;
+  };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HookSuggestion {
+  id?: string | null;
+  rank_order: number;
+  suggested_hook_text: string;
+  mechanism_reason: string;
+  evidence_refs: {
+    observed_behaviour?: string;
+    timestamp_ms?: number;
+    supporting_text?: string | null;
+    supporting_segment_ids?: string[];
+    rule_used?: string;
+    evidence_limitation?: string;
+  };
+}
+
+export interface HookAnalysisResponse {
+  id: string;
+  edit_version_id: string;
+  transcript_id: string | null;
+  transcript_revision: number | null;
+  is_outdated: boolean;
+  window_start_ms: number;
+  window_end_ms: number;
+  hook_label: string;
+  categories: string[];
+  opening_text: string | null;
+  initial_silence_ms: number | null;
+  opening_cuts_count: number;
+  has_timing_uncertainty: boolean;
+  rationale: string;
+  categories_json: {
+    supported_categories?: string[];
+    primary_categories?: string[];
+    windows?: Record<
+      string,
+      {
+        window_start_ms: number;
+        window_end_ms: number;
+        segment_ids: string[];
+        segment_indices: number[];
+        text: string;
+        word_count: number;
+        categories: string[];
+        rules: Array<{ category: string; rule: string; detail: string }>;
+        crosses_boundary: boolean;
+        timing_uncertainty_note: string | null;
+        scene_cuts_count: number;
+      }
+    >;
+    first_speech_ms?: number | null;
+    has_greeting_prefix?: boolean;
+    greeting_phrase?: string | null;
+    has_numerical_opening?: boolean;
+    repeated_opening_phrase?: string | null;
+    technical_inputs?: {
+      initial_silence_ms: number | null;
+      cuts_3s: number;
+      cuts_5s: number;
+      cuts_10s: number;
+    };
+  };
+  suggestions: HookSuggestion[];
+  created_at: string;
+  updated_at: string;
+}
+
 export type JobStatus =
   | "queued"
   | "running"
@@ -442,10 +607,90 @@ export const api = {
       body: JSON.stringify(config ? { config } : {}),
     }),
 
-  listEditJobs: (editId: string, limit = 20, offset = 0) =>
-    request<{ edit_version_id: string; items: AnalysisJob[]; total: number; limit: number; offset: number }>(
-      `/edits/${editId}/jobs?limit=${limit}&offset=${offset}`,
-    ),
+  listEditJobs: (editId: string, limit = 20, offset = 0, jobType?: JobType) => {
+    const qs = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (jobType) qs.set("job_type", jobType);
+    return request<{ edit_version_id: string; items: AnalysisJob[]; total: number; limit: number; offset: number }>(
+      `/edits/${editId}/jobs?${qs.toString()}`,
+    );
+  },
+
+  startTranscription: (
+    editId: string,
+    config?: TranscribeJobConfig,
+    idempotencyKey?: string,
+  ) =>
+    request<AnalysisJob>(`/edits/${editId}/jobs/transcribe`, {
+      method: "POST",
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+      body: JSON.stringify(config ?? {}),
+    }),
+
+  getTranscript: (editId: string) => request<TranscriptResponse>(`/edits/${editId}/transcript`),
+
+  searchTranscriptSegments: (editId: string, q?: string, limit = 200, offset = 0) => {
+    const qs = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (q && q.trim()) qs.set("q", q.trim());
+    return request<{
+      transcript_id: string;
+      edit_version_id: string;
+      items: TranscriptSegment[];
+      total: number;
+      limit: number;
+      offset: number;
+    }>(`/edits/${editId}/transcript/segments?${qs.toString()}`);
+  },
+
+  updateTranscriptSegment: (
+    segmentId: string,
+    data: { edited_text: string; is_human_verified?: boolean; expected_revision?: number; note?: string | null },
+  ) =>
+    request<TranscriptResponse>(`/transcript-segments/${segmentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  listTranscriptRevisions: (editId: string) =>
+    request<TranscriptRevision[]>(`/edits/${editId}/transcript/revisions`),
+
+  restoreTranscriptRevision: (editId: string, revisionNumber: number, note?: string | null) =>
+    request<TranscriptResponse>(`/edits/${editId}/transcript/revisions/${revisionNumber}/restore`, {
+      method: "POST",
+      body: JSON.stringify({ note: note ?? null }),
+    }),
+
+  markTranscriptReviewed: (editId: string, verifyAllSegments = true) =>
+    request<TranscriptResponse>(`/edits/${editId}/transcript/review`, {
+      method: "POST",
+      body: JSON.stringify({ verify_all_segments: verifyAllSegments }),
+    }),
+
+  exportTranscriptUrl: (editId: string, format: "txt" | "srt" | "vtt", raw = false) =>
+    `${API_BASE}/edits/${editId}/transcript/export?format=${format}&raw=${raw ? "true" : "false"}`,
+
+  fetchTranscriptExport: async (editId: string, format: "txt" | "srt" | "vtt", raw = false) => {
+    const res = await fetch(
+      `${API_BASE}/edits/${editId}/transcript/export?format=${format}&raw=${raw ? "true" : "false"}`,
+    );
+    if (!res.ok) {
+      throw new ApiError(res.status, "EXPORT_FAILED", `Failed to export ${format.toUpperCase()}.`);
+    }
+    return res.text();
+  },
+
+  getSpeechAnalytics: (editId: string) =>
+    request<SpeechAnalyticsResponse>(`/edits/${editId}/speech-analytics`),
+
+  computeSpeechAnalytics: (editId: string, customFillers?: string[]) =>
+    request<SpeechAnalyticsResponse>(`/edits/${editId}/speech-analytics`, {
+      method: "POST",
+      body: JSON.stringify(customFillers ? { custom_fillers: customFillers } : {}),
+    }),
+
+  getHookAnalysis: (editId: string) => request<HookAnalysisResponse>(`/edits/${editId}/hooks`),
+
+  analyzeHooks: (editId: string) =>
+    request<HookAnalysisResponse>(`/edits/${editId}/hooks/analyze`, { method: "POST" }),
 
   getJob: (jobId: string) => request<AnalysisJob>(`/jobs/${jobId}`),
   getJobProgress: (jobId: string) => request<JobProgress>(`/jobs/${jobId}/progress`),

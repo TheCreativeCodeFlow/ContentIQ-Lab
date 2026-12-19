@@ -20,6 +20,7 @@ from app.schemas.common import (
 from app.schemas.profile import CreatorProfileOut, CreatorProfileUpdate
 from app.services.media_service import resolve_ffmpeg_binaries
 from app.services.project_service import get_or_create_default_profile, project_to_out
+from app.services.transcription.whisper_runner import resolve_whisper_binary
 
 router = APIRouter()
 
@@ -49,7 +50,7 @@ def health_check(
         database="connected" if db_ok else "unreachable",
         ffmpeg_available=bool(ffmpeg_bin),
         ffprobe_available=bool(ffprobe_bin),
-        whisper_available=False,
+        whisper_available=bool(resolve_whisper_binary(settings)),
         ollama_available=False,
         free_disk_gb=free_gb,
         feature_flags=FeatureFlags(

@@ -19,6 +19,7 @@ from app.schemas.analysis import (
     AnalysisJobOut,
     AnalysisSummaryResponse,
     JobProgressOut,
+    JobType,
     ObservationsResponse,
     PaginatedAnalysisJobs,
     TechnicalJobStartRequest,
@@ -26,6 +27,7 @@ from app.schemas.analysis import (
 )
 from app.services.analyzers.config import TechnicalAnalysisConfig
 from app.services.media_service import resolve_ffmpeg_binaries
+from app.services.transcription.whisper_runner import resolve_whisper_binary
 
 router = APIRouter()
 
@@ -78,25 +80,21 @@ def _observation_counts(db: Session, job_id: UUID) -> dict[str, int]:
     return {str(obs_type): int(cnt) for obs_type, cnt in rows}
 
 
-@router.post(
-    "/edits/{edit_id}/jobs/technical",
-    tags=["Technical & Speech Analysis"],
-    status_code=202,
-    response_model=AnalysisJobOut,
-)
-def enqueue_technical_analysis(
+def enqueue_analysis_job(
+    *,
+    db: Session,
+    settings: Settings,
     edit_id: UUID,
-    payload: TechnicalJobStartRequest | None = Body(default=None),
-    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    job_type: JobType,
+    config_dict: dict[str, object],
+    idempotency_key: str | None,
 ) -> AnalysisJobOut:
     edit = _get_edit_or_404(db, edit_id)
     if not edit.media_path or not edit.file_sha256:
         raise AppError(
             status_code=422,
             code="MEDIA_NOT_INGESTED",
-            message="Ingest a local .mp4 or .mov video before starting technical analysis.",
+            message=f"Ingest a local .mp4 or .mov video before starting {job_type} analysis.",
         )
 
     media_file = Path(edit.media_path)
@@ -122,7 +120,7 @@ def enqueue_technical_analysis(
         existing_by_key = db.scalar(
             select(AnalysisJob).where(
                 AnalysisJob.edit_version_id == edit_id,
-                AnalysisJob.job_type == "technical",
+                AnalysisJob.job_type == job_type,
                 AnalysisJob.idempotency_key == cleaned_key,
             )
         )
@@ -131,12 +129,11 @@ def enqueue_technical_analysis(
             out.deduplicated = True
             return out
 
-    # Prevent duplicate concurrent active jobs for the same edit version.
     active_job = db.scalar(
         select(AnalysisJob)
         .where(
             AnalysisJob.edit_version_id == edit_id,
-            AnalysisJob.job_type == "technical",
+            AnalysisJob.job_type == job_type,
             AnalysisJob.status.in_(["queued", "running", "failed_retryable"]),
         )
         .order_by(AnalysisJob.created_at.desc())
@@ -147,10 +144,9 @@ def enqueue_technical_analysis(
         out.deduplicated = True
         return out
 
-    cfg = payload.config if payload else TechnicalAnalysisConfig()
     job = AnalysisJob(
         edit_version_id=edit_id,
-        job_type="technical",
+        job_type=job_type,
         status="queued",
         input_hash=edit.file_sha256,
         attempt=1,
@@ -159,7 +155,7 @@ def enqueue_technical_analysis(
         progress_stage="queued",
         cancel_requested=False,
         idempotency_key=cleaned_key,
-        config_json=cfg.model_dump(),
+        config_json=config_dict,
     )
     db.add(job)
     try:
@@ -170,7 +166,7 @@ def enqueue_technical_analysis(
             existing_by_key = db.scalar(
                 select(AnalysisJob).where(
                     AnalysisJob.edit_version_id == edit_id,
-                    AnalysisJob.job_type == "technical",
+                    AnalysisJob.job_type == job_type,
                     AnalysisJob.idempotency_key == cleaned_key,
                 )
             )
@@ -183,6 +179,30 @@ def enqueue_technical_analysis(
     return AnalysisJobOut.model_validate(job)
 
 
+@router.post(
+    "/edits/{edit_id}/jobs/technical",
+    tags=["Technical & Speech Analysis"],
+    status_code=202,
+    response_model=AnalysisJobOut,
+)
+def enqueue_technical_analysis(
+    edit_id: UUID,
+    payload: TechnicalJobStartRequest | None = Body(default=None),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> AnalysisJobOut:
+    cfg = payload.config if payload else TechnicalAnalysisConfig()
+    return enqueue_analysis_job(
+        db=db,
+        settings=settings,
+        edit_id=edit_id,
+        job_type="technical",
+        config_dict=cfg.model_dump(),
+        idempotency_key=idempotency_key,
+    )
+
+
 @router.get(
     "/edits/{edit_id}/jobs",
     tags=["Technical & Speech Analysis"],
@@ -190,27 +210,20 @@ def enqueue_technical_analysis(
 )
 def list_edit_analysis_jobs(
     edit_id: UUID,
+    job_type: JobType | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ) -> PaginatedAnalysisJobs:
     _get_edit_or_404(db, edit_id)
-    total = int(
-        db.scalar(
-            select(func.count(AnalysisJob.id)).where(
-                AnalysisJob.edit_version_id == edit_id,
-                AnalysisJob.job_type == "technical",
-            )
-        )
-        or 0
-    )
+    filters = [AnalysisJob.edit_version_id == edit_id]
+    if job_type is not None:
+        filters.append(AnalysisJob.job_type == job_type)
+    total = int(db.scalar(select(func.count(AnalysisJob.id)).where(*filters)) or 0)
     rows = list(
         db.scalars(
             select(AnalysisJob)
-            .where(
-                AnalysisJob.edit_version_id == edit_id,
-                AnalysisJob.job_type == "technical",
-            )
+            .where(*filters)
             .order_by(AnalysisJob.created_at.desc())
             .limit(limit)
             .offset(offset)
@@ -347,6 +360,12 @@ def retry_analysis_job(
             status_code=503,
             code="DEPENDENCY_UNAVAILABLE",
             message="FFmpeg/FFprobe binaries are not available on this workstation.",
+        )
+    if job.job_type == "transcribe" and not resolve_whisper_binary(settings):
+        raise AppError(
+            status_code=503,
+            code="DEPENDENCY_UNAVAILABLE",
+            message="whisper-cli binary is not installed; run scripts/install_whisper_cpp.py.",
         )
 
     db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job.id))
