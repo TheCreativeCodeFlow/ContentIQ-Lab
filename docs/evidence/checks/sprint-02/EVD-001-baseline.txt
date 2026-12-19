@@ -1,0 +1,56 @@
+=== DATE ===
+2026-12-17T12:05:57Z
+=== GIT STATUS ===
+## main...origin/main
+?? docs/evidence/checks/sprint-02/
+=== GIT BRANCHES & TAGS ===
+  develop
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/develop
+  remotes/origin/main
+v0.1.0
+=== GIT LS-REMOTE ===
+dfecb042b84405528942efb5ba2354895772ecd6	HEAD
+dfecb042b84405528942efb5ba2354895772ecd6	refs/heads/develop
+dfecb042b84405528942efb5ba2354895772ecd6	refs/heads/main
+fedd2da6432fba625af32952877eee9ed9b98bf7	refs/tags/v0.1.0
+dfecb042b84405528942efb5ba2354895772ecd6	refs/tags/v0.1.0^{}
+=== RUNNING PORTS ===
+COMMAND    PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+postgres 12066 <USER>    6u  IPv4 0x561499684e246379      0t0  TCP 127.0.0.1:5434 (LISTEN)
+node     14543 <USER>   13u  IPv4  0xf60e5b7ab263486      0t0  TCP 127.0.0.1:3001 (LISTEN)
+Python   15234 <USER>   10u  IPv4 0xc56e6c07e430a74f      0t0  TCP 127.0.0.1:8000 (LISTEN)
+=== FFMPEG FILTERS ===
+=== BASELINE PYTEST ===
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0
+rootdir: <WORKSPACE_ROOT>/apps/api
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 12 items
+
+tests/test_api_contracts.py ...                                          [ 25%]
+tests/test_media_ingestion_and_integrity.py ..                           [ 41%]
+tests/test_migrations.py .                                               [ 50%]
+tests/test_privacy_and_security.py ..                                    [ 66%]
+tests/test_unit_time_and_media.py ....                                   [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  <WORKSPACE_ROOT>/apps/api/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 12 passed, 1 warning in 2.09s =========================
+=== BASELINE DOCS ===
+Markdown files checked: 34
+Sources cataloged: 30
+Claims tracked: 38
+Requirements traced: 36 (FR/NFR parity OK: True)
+Valid CSV rows checked: 6
+Invalid CSV rows rejected as expected: 5
+Worked-example & edge-case KPI checks: 6
+Failures found: 0
+ALL DOCUMENTATION & EXAMPLE VALIDATION CHECKS PASSED.

@@ -3,14 +3,16 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import time
 import uuid
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.db.models import (
+    AnalysisJob,
     ContentProject,
     CreatorProfile,
     EditVersion,
@@ -148,6 +150,35 @@ def execute_project_delete(
     edit_ids: list[uuid.UUID] = list(
         db.scalars(select(EditVersion.id).where(EditVersion.project_id == project.id)).all()
     )
+    if edit_ids:
+        active_running = list(
+            db.scalars(
+                select(AnalysisJob.id).where(
+                    AnalysisJob.edit_version_id.in_(edit_ids),
+                    AnalysisJob.status.in_(["queued", "running", "failed_retryable"]),
+                )
+            ).all()
+        )
+        if active_running:
+            db.execute(
+                update(AnalysisJob)
+                .where(AnalysisJob.id.in_(active_running))
+                .values(cancel_requested=True)
+            )
+            db.commit()
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline:
+                still_running = db.scalar(
+                    select(AnalysisJob.id).where(
+                        AnalysisJob.id.in_(active_running),
+                        AnalysisJob.status == "running",
+                    )
+                )
+                if still_running is None:
+                    break
+                db.expire_all()
+                time.sleep(0.1)
+
     db.delete(project)
     db.commit()
 

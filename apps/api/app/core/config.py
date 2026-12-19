@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_BYTES: int = 524_288_000  # 500 MiB
     FFPROBE_TIMEOUT_SECONDS: int = 15
     FFMPEG_TIMEOUT_SECONDS: int = 60
+    ANALYSIS_TIMEOUT_SECONDS: int = 180
+    ANALYSIS_MAX_STDERR_BYTES: int = 1_048_576  # 1 MiB bounded stderr buffer
+    WORKER_POLL_INTERVAL_SEC: float = 1.0
+    WORKER_HEARTBEAT_INTERVAL_SEC: float = 2.0
+    WORKER_STALE_TIMEOUT_SEC: int = 30
+    JOB_MAX_ATTEMPTS: int = 3
     FFMPEG_BIN: str = ""
     FFPROBE_BIN: str = ""
 
