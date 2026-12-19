@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core.config import Settings
-from app.db.models import TechnicalObservation, Transcript, TranscriptSegment
+from app.db.models import TechnicalObservation, TranscriptSegment
 from app.services.analyzers.probe import MediaAnalysisError
 from app.services.hook_analyzer import analyze_opening_hook
 from app.services.media_service import compute_sha256_readonly, resolve_ffmpeg_binaries
@@ -301,7 +301,9 @@ def test_speech_analytics_calculations_fillers_and_pause_union() -> None:
 
     reps = m["repetition_summary"]["items"]
     assert any(r["phrase"] == "very very" and r["likely_meaningful_emphasis"] is True for r in reps)
-    assert any(r["phrase"] == "fast fast" and r["likely_meaningful_emphasis"] is False for r in reps)
+    assert any(
+        r["phrase"] == "fast fast" and r["likely_meaningful_emphasis"] is False for r in reps
+    )
 
     # Zero duration edge case must not raise ZeroDivisionError
     zero_out = compute_speech_analytics(
@@ -365,7 +367,11 @@ def test_hook_diagnostics_categories_timing_uncertainty_and_export() -> None:
     assert hook["opening_cuts_count"] == 1
     assert hook["categories_json"]["has_greeting_prefix"] is True
     rules = {s["evidence_refs"]["rule_used"] for s in hook["suggestions"]}
-    assert {"initial_silence_ge_500ms", "greeting_before_subject", "boundary_crossing_uncertainty"} <= rules
+    assert {
+        "initial_silence_ge_500ms",
+        "greeting_before_subject",
+        "boundary_crossing_uncertainty",
+    } <= rules
 
     # Empty transcript falls back cleanly to unclassified
     empty_hook = analyze_opening_hook(transcript=None, segments=[], observations=[])

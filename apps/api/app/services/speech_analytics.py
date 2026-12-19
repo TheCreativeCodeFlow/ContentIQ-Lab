@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import uuid
 from typing import Any
 
 from app.db.models import TechnicalObservation, Transcript, TranscriptSegment
@@ -98,7 +97,11 @@ def compute_speech_analytics(
     merged_silence = _merge_intervals(silence_intervals)
 
     speech_raw_intervals = _merge_intervals(
-        [(int(s.start_ms), int(s.end_ms)) for s, toks in segment_tokens if toks and s.end_ms > s.start_ms]
+        [
+            (int(s.start_ms), int(s.end_ms))
+            for s, toks in segment_tokens
+            if toks and s.end_ms > s.start_ms
+        ]
     )
     raw_speech_span_ms = _intervals_duration_ms(speech_raw_intervals)
     silence_inside_speech_ms = _overlap_duration_ms(speech_raw_intervals, merged_silence)
@@ -133,7 +136,9 @@ def compute_speech_analytics(
     custom_set = {w.strip().lower() for w in (custom_fillers or []) if w.strip()}
     filler_hits: dict[str, dict[str, Any]] = {}
 
-    def _record_filler(term: str, category: str, needs_context: bool, seg: TranscriptSegment) -> None:
+    def _record_filler(
+        term: str, category: str, needs_context: bool, seg: TranscriptSegment
+    ) -> None:
         entry = filler_hits.setdefault(
             term,
             {
@@ -144,7 +149,10 @@ def compute_speech_analytics(
                 "note": (
                     "Pure hesitation marker."
                     if not needs_context
-                    else "Contextual discourse/grammatical word; verify whether it is a filler before cutting."
+                    else (
+                        "Contextual discourse/grammatical word; verify whether it is a filler "
+                        "before cutting."
+                    )
                 ),
                 "occurrences": [],
             },
@@ -180,7 +188,7 @@ def compute_speech_analytics(
     filler_items = sorted(filler_hits.values(), key=lambda x: (-x["count"], x["term"]))
     total_filler_occurrences = sum(item["count"] for item in filler_items)
 
-    # Repetition detection (consecutive duplicate words or 2-3 word phrases, preserving meaningful emphasis)
+    # Repetition detection (consecutive duplicate words/phrases, preserving emphasis)
     repetitions: list[dict[str, Any]] = []
     for seg, tokens in segment_tokens:
         lower = [t.lower() for t in tokens]
@@ -217,7 +225,10 @@ def compute_speech_analytics(
                         "segment_id": str(seg.id),
                         "segment_index": seg.segment_index,
                         "start_ms": seg.start_ms,
-                        "note": "Repeated two-word phrase; check for false start or deliberate emphasis.",
+                        "note": (
+                            "Repeated two-word phrase; check for false start or deliberate "
+                            "emphasis."
+                        ),
                     }
                 )
                 i += 4
@@ -235,7 +246,10 @@ def compute_speech_analytics(
             "available": True,
             "formula": "Count of multilingual word tokens across edited transcript segments",
             "inputs": {"segment_count": len(ordered)},
-            "limitations": "Tokenizes contiguous Devanagari (U+0900-U+097F) and Latin alphanumeric words; hyphenated compounds count as 1 token.",
+            "limitations": (
+                "Tokenizes contiguous Devanagari (U+0900-U+097F) and Latin alphanumeric words; "
+                "hyphenated compounds count as 1 token."
+            ),
         },
         "overall_wpm": {
             "label": "Overall Speaking Rate",
@@ -247,7 +261,10 @@ def compute_speech_analytics(
             "limitations": (
                 "Video duration is missing or zero."
                 if overall_wpm is None
-                else "Includes silent intros, B-roll pauses, and non-speech gaps across total edit duration."
+                else (
+                    "Includes silent intros, B-roll pauses, and non-speech gaps across total "
+                    "edit duration."
+                )
             ),
         },
         "active_wpm": {
@@ -255,7 +272,10 @@ def compute_speech_analytics(
             "value": active_wpm,
             "unit": "WPM",
             "available": active_wpm is not None,
-            "formula": "Word count / (Active speech ms / 60,000), where Active speech ms = union(transcript spoken segments) - overlap(FFmpeg silencedetect intervals)",
+            "formula": (
+                "Word count / (Active speech ms / 60,000), where Active speech ms = "
+                "union(transcript spoken segments) - overlap(FFmpeg silencedetect intervals)"
+            ),
             "inputs": {
                 "word_count": total_words,
                 "raw_segment_span_ms": raw_speech_span_ms,
@@ -265,7 +285,11 @@ def compute_speech_analytics(
             "limitations": (
                 "No measurable active speech segments detected."
                 if active_wpm is None
-                else "Derived from whisper.cpp segment bounds minus FFmpeg silence intervals; assumes speech spans exist only where transcript segments exist (not every non-silent interval contains speech)."
+                else (
+                    "Derived from whisper.cpp segment bounds minus FFmpeg silence intervals; "
+                    "assumes speech spans exist only where transcript segments exist "
+                    "(not every non-silent interval contains speech)."
+                )
             ),
         },
         "first_speech": {
@@ -276,9 +300,14 @@ def compute_speech_analytics(
             "timestamp_ms": int(first_speech_seg.start_ms) if first_speech_seg else None,
             "segment_id": str(first_speech_seg.id) if first_speech_seg else None,
             "text": first_speech_seg.edited_text[:120] if first_speech_seg else None,
-            "formula": "Minimum segment.start_ms among transcript segments containing >= 1 word token",
+            "formula": (
+                "Minimum segment.start_ms among transcript segments containing >= 1 word token"
+            ),
             "inputs": {"segment_count": len(ordered)},
-            "limitations": "whisper.cpp outputs segment-level bounds without word timestamps, so exact onset inside segment 0 has segment-grain uncertainty.",
+            "limitations": (
+                "whisper.cpp outputs segment-level bounds without word timestamps, so exact "
+                "onset inside segment 0 has segment-grain uncertainty."
+            ),
         },
         "filler_summary": {
             "label": "Filler Word Review",
@@ -287,9 +316,14 @@ def compute_speech_analytics(
             "available": True,
             "items": filler_items,
             "configured_lists": {**DEFAULT_FILLER_LISTS, "custom": sorted(custom_set)},
-            "formula": "Case-insensitive whole-token & bigram match against EN/HI/Hinglish filler lists",
+            "formula": (
+                "Case-insensitive whole-token & bigram match against EN/HI/Hinglish filler lists"
+            ),
             "inputs": {"word_count": total_words},
-            "limitations": "Words such as 'like', 'actually', 'toh', and 'matlab' frequently carry valid grammatical meaning and must be reviewed in context.",
+            "limitations": (
+                "Words such as 'like', 'actually', 'toh', and 'matlab' frequently carry valid "
+                "grammatical meaning and must be reviewed in context."
+            ),
         },
         "repetition_summary": {
             "label": "Repeated Words & Phrases",
@@ -297,9 +331,14 @@ def compute_speech_analytics(
             "unit": "matches",
             "available": True,
             "items": repetitions,
-            "formula": "Consecutive duplicate unigrams or immediately repeated bigrams within a segment",
+            "formula": (
+                "Consecutive duplicate unigrams or immediately repeated bigrams within a segment"
+            ),
             "inputs": {"segment_count": len(ordered)},
-            "limitations": "Emphasis repetitions (e.g., 'very very') are preserved for human judgement and flagged as likely intentional emphasis.",
+            "limitations": (
+                "Emphasis repetitions (e.g., 'very very') are preserved for human judgement "
+                "and flagged as likely intentional emphasis."
+            ),
         },
         "pause_summary": {
             "label": "Pause & Silence Breakdown",
@@ -312,15 +351,19 @@ def compute_speech_analytics(
             "merged_non_overlapping_pause_ms": merged_pause_ms,
             "longest_pause_ms": longest_pause_ms,
             "initial_silence_ms": initial_silence_ms,
-            "formula": "Union duration of FFmpeg silencedetect pauses and >=250ms inter-segment transcript gaps",
+            "formula": (
+                "Union duration of FFmpeg silencedetect pauses and >=250ms inter-segment gaps"
+            ),
             "inputs": {
                 "silence_observation_count": len(merged_silence),
                 "inter_segment_gap_count": len(merged_gaps),
             },
             "limitations": (
-                "Overlapping intervals between FFmpeg silencedetect and transcript segment gaps are merged via interval union to prevent double-counting. "
+                "Overlapping intervals between FFmpeg silencedetect and transcript segment gaps "
+                "are merged via interval union to prevent double-counting. "
                 + (
-                    "No technical analysis silence observations found; using transcript inter-segment gaps >=250ms only."
+                    "No technical analysis silence observations found; using transcript "
+                    "inter-segment gaps >=250ms only."
                     if not merged_silence
                     else ""
                 )

@@ -95,7 +95,7 @@ def persist_transcription_result(
     job_id: uuid.UUID,
     result: TranscriptionPipelineResult,
 ) -> Transcript:
-    """Persist new current transcript + raw/edited segments + rev 1 snapshot + initial speech metrics."""
+    """Persist new current transcript + segments + rev 1 snapshot + initial speech metrics."""
     mark_dependent_analyses_outdated(db, edit_version_id)
     db.execute(
         update(Transcript)
@@ -148,7 +148,8 @@ def persist_transcription_result(
             revision_number=1,
             source="asr_initial",
             note=(
-                f"Initial local whisper.cpp ({result.model_name}, lang={result.language_mode}) output"
+                f"Initial local whisper.cpp ({result.model_name}, "
+                f"lang={result.language_mode}) output"
             ),
             word_count=result.word_count,
             segments_snapshot_json=build_segments_snapshot(created_segments),
@@ -156,7 +157,9 @@ def persist_transcription_result(
     )
 
     edit = db.get(EditVersion, edit_version_id)
-    duration_ms = (edit.duration_ms if edit and edit.duration_ms else None) or result.audio_duration_ms
+    duration_ms = (
+        edit.duration_ms if edit and edit.duration_ms else None
+    ) or result.audio_duration_ms
     tech_obs = latest_technical_observations_for_edit(db, edit_version_id)
     analytics_payload = compute_speech_analytics(
         transcript=transcript,

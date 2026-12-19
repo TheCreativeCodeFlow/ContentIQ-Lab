@@ -394,11 +394,17 @@ paths:
   /edits/{edit_id}/jobs:
     parameters:
       - $ref: "#/components/parameters/EditIdParam"
+      - name: job_type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [technical, transcribe, hook, embed]
       - $ref: "#/components/parameters/LimitParam"
       - $ref: "#/components/parameters/OffsetParam"
     get:
       tags: [Technical & Speech Analysis]
-      summary: List paginated technical analysis job history for an edit version
+      summary: List paginated analysis job history for an edit version (technical or transcribe)
       responses:
         "200":
           description: Paginated analysis job list
@@ -460,22 +466,31 @@ paths:
       - $ref: "#/components/parameters/IdempotencyKeyParam"
     post:
       tags: [Technical & Speech Analysis]
-      summary: Enqueue local Whisper transcription job (EN/HI/Hinglish) (M2)
+      summary: Enqueue local whisper.cpp transcription job (auto, en, hi; Hinglish via domain prompt)
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
               type: object
-              required: [language_mode]
               properties:
                 language_mode:
                   type: string
-                  enum: [en, hi, hinglish, auto]
-                model_tier:
+                  enum: [auto, en, hi]
+                  default: auto
+                model_name:
                   type: string
-                  enum: [small, large-v3-turbo-q5]
+                  enum: [tiny, base, small]
                   default: small
+                audio_stream_index:
+                  type: integer
+                  minimum: 0
+                  maximum: 16
+                  default: 0
+                domain_prompt:
+                  type: string
+                  maxLength: 500
+                  nullable: true
       responses:
         "202":
           description: Transcription job queued
@@ -483,20 +498,179 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnalysisJob"
+        "503":
+          $ref: "#/components/responses/DependencyUnavailable"
 
   /edits/{edit_id}/transcript:
     parameters:
       - $ref: "#/components/parameters/EditIdParam"
     get:
       tags: [Technical & Speech Analysis]
-      summary: Retrieve transcript segments preserving raw ASR and human edits (M2)
+      summary: Retrieve current transcript preserving raw ASR and human edits
       responses:
         "200":
-          description: Transcript with segments
+          description: Transcript with segments and staleness flags
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TranscriptResponse"
+
+  /edits/{edit_id}/transcript/segments:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - $ref: "#/components/parameters/LimitParam"
+      - $ref: "#/components/parameters/OffsetParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Search and paginate current transcript segments
+      responses:
+        "200":
+          description: Paginated transcript segments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedTranscriptSegments"
+
+  /edits/{edit_id}/transcript/revisions:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: List immutable transcript revision snapshots
+      responses:
+        "200":
+          description: Ordered list of transcript revisions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TranscriptRevision"
+
+  /edits/{edit_id}/transcript/revisions/{revision_number}/restore:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - name: revision_number
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Restore a historical transcript revision into a new revision without overwriting raw ASR
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Transcript restored into a new revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptResponse"
+
+  /edits/{edit_id}/transcript/review:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Mark transcript as human-reviewed
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                verify_all_segments:
+                  type: boolean
+                  default: true
+                note:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Reviewed transcript
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptResponse"
+
+  /edits/{edit_id}/transcript/export:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [txt, srt, vtt]
+          default: srt
+      - name: raw
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Export transcript as TXT, SRT, or WebVTT
+      responses:
+        "200":
+          description: Plain-text subtitle/transcript export
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /edits/{edit_id}/speech-analytics:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Retrieve latest reproducible speech analytics for an edit version
+      responses:
+        "200":
+          description: Speech analytics snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpeechAnalyticsResponse"
+    post:
+      tags: [Technical & Speech Analysis]
+      summary: Compute or recompute speech analytics from the current transcript revision
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                custom_fillers:
+                  type: array
+                  items:
+                    type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Computed speech analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpeechAnalyticsResponse"
 
   /transcript-segments/{segment_id}:
     parameters:
@@ -508,7 +682,7 @@ paths:
           format: uuid
     patch:
       tags: [Technical & Speech Analysis]
-      summary: Save human correction to a transcript segment (M2)
+      summary: Save human correction to a transcript segment preserving raw ASR and incrementing revision
       requestBody:
         required: true
         content:
@@ -520,26 +694,46 @@ paths:
                 edited_text:
                   type: string
                   minLength: 1
-                detected_script:
+                is_human_verified:
+                  type: boolean
+                  default: true
+                expected_revision:
+                  type: integer
+                  nullable: true
+                note:
                   type: string
-                  enum: [latin, devanagari, mixed, unknown]
+                  nullable: true
       responses:
         "200":
-          description: Updated transcript segment
+          description: Updated transcript with new revision
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranscriptSegment"
+                $ref: "#/components/schemas/TranscriptResponse"
+
+  /edits/{edit_id}/hooks:
+    parameters:
+      - $ref: "#/components/parameters/EditIdParam"
+    get:
+      tags: [Technical & Speech Analysis]
+      summary: Retrieve latest opening hook diagnostics for an edit version
+      responses:
+        "200":
+          description: Latest hook diagnostics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HookAnalysisResponse"
 
   /edits/{edit_id}/hooks/analyze:
     parameters:
       - $ref: "#/components/parameters/EditIdParam"
     post:
       tags: [Technical & Speech Analysis]
-      summary: Analyze opening hook window and generate grounded alternatives (M2)
+      summary: Analyze 3s/5s/10s opening hooks deterministically and generate grounded templates
       responses:
         "200":
-          description: Hook analysis and alternatives
+          description: Hook diagnostics and grounded templates
           content:
             application/json:
               schema:
@@ -1621,9 +1815,12 @@ components:
 
     TranscriptSegment:
       type: object
-      required: [id, segment_index, start_ms, end_ms, raw_asr_text, edited_text, detected_script, is_human_verified]
+      required: [id, transcript_id, segment_index, start_ms, end_ms, raw_asr_text, edited_text, detected_script, is_human_verified, revision_number]
       properties:
         id:
+          type: string
+          format: uuid
+        transcript_id:
           type: string
           format: uuid
         segment_index:
@@ -1641,53 +1838,194 @@ components:
           enum: [latin, devanagari, mixed, unknown]
         is_human_verified:
           type: boolean
+        revision_number:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+
+    TranscriptRevision:
+      type: object
+      required: [id, transcript_id, revision_number, source, word_count, segments_snapshot_json, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        transcript_id:
+          type: string
+          format: uuid
+        revision_number:
+          type: integer
+        source:
+          type: string
+          enum: [asr_initial, manual_edit, restore, mark_reviewed]
+        note:
+          type: string
+          nullable: true
+        word_count:
+          type: integer
+        segments_snapshot_json:
+          type: array
+          items:
+            type: object
+        created_at:
+          type: string
+          format: date-time
 
     TranscriptResponse:
       type: object
-      required: [edit_version_id, language_mode, asr_engine, segments]
+      required: [id, edit_version_id, language_mode, asr_engine, model_name, current_revision, word_count, needs_human_review, review_status, segments]
       properties:
+        id:
+          type: string
+          format: uuid
         edit_version_id:
           type: string
           format: uuid
+        job_id:
+          type: string
+          format: uuid
+          nullable: true
+        is_current:
+          type: boolean
         language_mode:
           type: string
+        detected_language:
+          type: string
+          nullable: true
         asr_engine:
           type: string
+        model_name:
+          type: string
+        model_version:
+          type: string
+          nullable: true
+        inference_config_json:
+          type: object
+          nullable: true
+        current_revision:
+          type: integer
+        word_count:
+          type: integer
+        needs_human_review:
+          type: boolean
+        review_status:
+          type: string
+          enum: [needs_review, reviewed, outdated]
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        speech_analytics_outdated:
+          type: boolean
+        hooks_outdated:
+          type: boolean
         segments:
           type: array
           items:
             $ref: "#/components/schemas/TranscriptSegment"
 
-    HookAnalysisResponse:
+    PaginatedTranscriptSegments:
       type: object
-      required: [edit_version_id, window_start_ms, window_end_ms, hook_label, rationale, suggestions]
+      required: [transcript_id, edit_version_id, items, total, limit, offset]
       properties:
+        transcript_id:
+          type: string
+          format: uuid
         edit_version_id:
           type: string
           format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptSegment"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    SpeechAnalyticsResponse:
+      type: object
+      required: [id, edit_version_id, transcript_id, transcript_revision, is_outdated, metrics]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        transcript_id:
+          type: string
+          format: uuid
+        transcript_revision:
+          type: integer
+        is_outdated:
+          type: boolean
+        metrics:
+          type: object
+
+    HookAnalysisResponse:
+      type: object
+      required: [id, edit_version_id, window_start_ms, window_end_ms, hook_label, categories, has_timing_uncertainty, rationale, categories_json, suggestions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        edit_version_id:
+          type: string
+          format: uuid
+        transcript_id:
+          type: string
+          format: uuid
+          nullable: true
+        transcript_revision:
+          type: integer
+          nullable: true
+        is_outdated:
+          type: boolean
         window_start_ms:
           type: integer
         window_end_ms:
           type: integer
         hook_label:
           type: string
+        categories:
+          type: array
+          items:
+            type: string
         opening_text:
           type: string
           nullable: true
+        initial_silence_ms:
+          type: integer
+          nullable: true
+        opening_cuts_count:
+          type: integer
+        has_timing_uncertainty:
+          type: boolean
         rationale:
           type: string
+        categories_json:
+          type: object
         suggestions:
           type: array
           items:
             type: object
-            required: [rank_order, suggested_hook_text, mechanism_reason]
+            required: [rank_order, suggested_hook_text, mechanism_reason, evidence_refs]
             properties:
+              id:
+                type: string
+                format: uuid
               rank_order:
                 type: integer
               suggested_hook_text:
                 type: string
               mechanism_reason:
                 type: string
+              evidence_refs:
+                type: object
 
     PublicationCreate:
       type: object

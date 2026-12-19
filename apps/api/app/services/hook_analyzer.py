@@ -176,7 +176,10 @@ def _classify_opening_text(text: str) -> tuple[list[str], list[dict[str, str]]]:
             {
                 "category": "unclassified",
                 "rule": "no_explicit_hook_rule_matched",
-                "detail": "Opening text did not match any explicit deterministic hook rule; avoided guessing semantic intent.",
+                "detail": (
+                    "Opening text did not match any explicit deterministic hook rule; "
+                    "avoided guessing semantic intent."
+                ),
             }
         )
     return matched, rules
@@ -229,7 +232,9 @@ def analyze_opening_hook(
             "rules": cat_rules,
             "crosses_boundary": crosses,
             "timing_uncertainty_note": (
-                f"Timing uncertainty: segment #{w_segs[-1].segment_index} starts before {w_sec}.0s and ends at {w_segs[-1].end_ms / 1000.0:.2f}s without word-level timestamps; not all words in this quote are verified inside 0-{w_sec}s."
+                f"Timing uncertainty: segment #{w_segs[-1].segment_index} starts before "
+                f"{w_sec}.0s and ends at {w_segs[-1].end_ms / 1000.0:.2f}s without word-level "
+                f"timestamps; not all words in this quote are verified inside 0-{w_sec}s."
                 if crosses and w_segs
                 else None
             ),
@@ -263,21 +268,25 @@ def analyze_opening_hook(
     rationale_parts: list[str] = []
     if transcript is None or not ordered:
         rationale_parts.append(
-            "No transcript segments are available yet; hook classification abstained as 'unclassified' using technical measurements only."
+            "No transcript segments are available yet; hook classification abstained "
+            "as 'unclassified' using technical measurements only."
         )
     else:
         rationale_parts.append(
-            f"Primary 0-3s pattern: {', '.join(primary_cats)} (from transcript revision {transcript.current_revision})."
+            f"Primary 0-3s pattern: {', '.join(primary_cats)} "
+            f"(from transcript revision {transcript.current_revision})."
         )
         if has_timing_uncertainty:
             rationale_parts.append(win3["timing_uncertainty_note"])
     if initial_silence_ms is not None and initial_silence_ms > 0:
         rationale_parts.append(
-            f"Initial non-speech/silence interval detected for {initial_silence_ms / 1000.0:.2f}s at the start."
+            "Initial non-speech/silence interval detected for "
+            f"{initial_silence_ms / 1000.0:.2f}s at the start."
         )
     if has_greeting_prefix and greeting_phrase:
         rationale_parts.append(
-            f"Opening begins with a greeting phrase ('{greeting_phrase}') before the main topic is introduced."
+            f"Opening begins with a greeting phrase ('{greeting_phrase}') "
+            "before the main topic is introduced."
         )
 
     suggestions: list[dict[str, Any]] = []
@@ -316,14 +325,25 @@ def analyze_opening_hook(
             supporting_text=None,
             supporting_segment_ids=[],
             rule_used="missing_transcript_abstention",
-            suggested_hook_text="[Generate a transcript first, or edit your opening script directly here]",
-            mechanism_reason="Generate and review a local transcript so opening speech diagnostics can cite actual timestamps and phrases.",
-            evidence_limitation="Without transcript text, technical silence and scene-cut counts alone cannot evaluate spoken clarity.",
+            suggested_hook_text=(
+                "[Generate a transcript first, or edit your opening script directly here]"
+            ),
+            mechanism_reason=(
+                "Generate and review a local transcript so opening speech diagnostics "
+                "can cite actual timestamps and phrases."
+            ),
+            evidence_limitation=(
+                "Without transcript text, technical silence and scene-cut counts alone "
+                "cannot evaluate spoken clarity."
+            ),
         )
 
     if initial_silence_ms is not None and initial_silence_ms >= 500:
         _add_suggestion(
-            observed_behaviour=f"Initial pause/silence measures {initial_silence_ms} ms ({initial_silence_ms / 1000.0:.2f}s) before spoken audio starts.",
+            observed_behaviour=(
+                f"Initial pause/silence measures {initial_silence_ms} ms "
+                f"({initial_silence_ms / 1000.0:.2f}s) before spoken audio starts."
+            ),
             timestamp_ms=0,
             supporting_text=first_speech_seg.edited_text[:140] if first_speech_seg else None,
             supporting_segment_ids=[str(first_speech_seg.id)] if first_speech_seg else [],
@@ -333,39 +353,70 @@ def analyze_opening_hook(
                 if first_speech_seg
                 else "[Trim opening silence before your first spoken line]"
             ),
-            mechanism_reason="Consider trimming dead air before the first spoken word unless the opening visual intentionally holds tension.",
-            evidence_limitation="Measured from FFmpeg silence/segment bounds; does not evaluate silent visual action.",
+            mechanism_reason=(
+                "Consider trimming dead air before the first spoken word unless the "
+                "opening visual intentionally holds tension."
+            ),
+            evidence_limitation=(
+                "Measured from FFmpeg silence/segment bounds; does not evaluate "
+                "silent visual action."
+            ),
         )
 
     if has_greeting_prefix and greeting_phrase and win10["text"]:
         stripped_core = win10["text"][len(greeting_phrase) :].lstrip(" ,.!?-")
-        core_preview = stripped_core[:140] if stripped_core else "[State the core subject or problem immediately]"
+        core_preview = (
+            stripped_core[:140]
+            if stripped_core
+            else "[State the core subject or problem immediately]"
+        )
         _add_suggestion(
-            observed_behaviour=f"Opening contains a greeting ('{greeting_phrase}') before introducing the main subject.",
+            observed_behaviour=(
+                f"Opening contains a greeting ('{greeting_phrase}') "
+                "before introducing the main subject."
+            ),
             timestamp_ms=first_speech_ms or 0,
             supporting_text=win10["text"][:180],
             supporting_segment_ids=win10["segment_ids"][:2],
             rule_used="greeting_before_subject",
             suggested_hook_text=core_preview,
-            mechanism_reason="Consider testing a variant that leads directly with your main subject/outcome and omits the warm-up greeting.",
-            evidence_limitation="Heuristic text pattern match; greetings can still work for returning subscribers depending on audience context.",
+            mechanism_reason=(
+                "Consider testing a variant that leads directly with your main "
+                "subject/outcome and omits the warm-up greeting."
+            ),
+            evidence_limitation=(
+                "Heuristic text pattern match; greetings can still work for returning "
+                "subscribers depending on audience context."
+            ),
         )
 
     if has_timing_uncertainty and win3["segment_ids"]:
         _add_suggestion(
-            observed_behaviour="Opening transcript segment crosses the 3.00s boundary without word-level timestamps.",
+            observed_behaviour=(
+                "Opening transcript segment crosses the 3.00s boundary without "
+                "word-level timestamps."
+            ),
             timestamp_ms=0,
             supporting_text=win3["text"][:180],
             supporting_segment_ids=win3["segment_ids"],
             rule_used="boundary_crossing_uncertainty",
             suggested_hook_text=f"[Verify 0-3s cutoff] {win3['text'][:140]}",
-            mechanism_reason="Play the 0:00–0:03 clip directly to confirm which exact phrase finishes before the 3-second mark.",
-            evidence_limitation="whisper.cpp is running in segment-only timestamp mode to preserve multilingual UTF-8 integrity.",
+            mechanism_reason=(
+                "Play the 0:00-0:03 clip directly to confirm which exact phrase "
+                "finishes before the 3-second mark."
+            ),
+            evidence_limitation=(
+                "whisper.cpp is running in segment-only timestamp mode to preserve "
+                "multilingual UTF-8 integrity."
+            ),
         )
 
     if primary_label == "unclassified" and transcript is not None and ordered:
         _add_suggestion(
-            observed_behaviour="Opening words in 0-3s did not match an explicit question, problem, result, curiosity, or challenge pattern.",
+            observed_behaviour=(
+                "Opening words in 0-3s did not match an explicit question, problem, "
+                "result, curiosity, or challenge pattern."
+            ),
             timestamp_ms=first_speech_ms or 0,
             supporting_text=(opening_text_3s or opening_text_5s or "")[:180] or None,
             supporting_segment_ids=win3["segment_ids"] or win5["segment_ids"],
@@ -373,35 +424,53 @@ def analyze_opening_hook(
             suggested_hook_text=(
                 f"[Question template] Why did {opening_text_5s[:80]}...?"
                 if opening_text_5s
-                else "[Problem-first template] Most creators struggle with [topic] — here is how we tested it:"
+                else "[Problem-first template] Most struggle with [topic]; here is how we tested:"
             ),
-            mechanism_reason="Review whether stating the core question or problem in the first 3 seconds clarifies the premise faster.",
-            evidence_limitation="Rule-based matching does not interpret implicit visual context or sarcasm.",
+            mechanism_reason=(
+                "Review whether stating the core question or problem in the first 3 "
+                "seconds clarifies the premise faster."
+            ),
+            evidence_limitation=(
+                "Rule-based matching does not interpret implicit visual context or sarcasm."
+            ),
         )
 
     if repeated_opening_phrase:
         _add_suggestion(
-            observed_behaviour=f"Repeated phrase '{repeated_opening_phrase}' detected inside the first 10 seconds.",
+            observed_behaviour=(
+                f"Repeated phrase '{repeated_opening_phrase}' detected inside the first 10 seconds."
+            ),
             timestamp_ms=first_speech_ms or 0,
             supporting_text=win10["text"][:180],
             supporting_segment_ids=win10["segment_ids"],
             rule_used="repeated_opening_phrase",
             suggested_hook_text=win10["text"][:160],
-            mechanism_reason="Verify whether this repetition in the opening is an unintended false start that can be tightened.",
+            mechanism_reason=(
+                "Verify whether this repetition in the opening is an unintended "
+                "false start that can be tightened."
+            ),
             evidence_limitation="Consecutive bigram repetition check without prosody awareness.",
         )
 
     if cuts_3s == 0 and (first_speech_ms is not None and first_speech_ms <= 400):
-        # Provide one optional visual/template note grounded in measurements
         _add_suggestion(
-            observed_behaviour=f"Speech begins promptly at {first_speech_ms} ms with 0 scene cuts in 0-3s ({cuts_5s} cuts in 0-5s).",
+            observed_behaviour=(
+                f"Speech begins promptly at {first_speech_ms} ms with 0 scene cuts "
+                f"in 0-3s ({cuts_5s} cuts in 0-5s)."
+            ),
             timestamp_ms=0,
             supporting_text=(opening_text_3s or "")[:160] or None,
             supporting_segment_ids=win3["segment_ids"],
             rule_used="single_shot_prompt_opening",
             suggested_hook_text=(opening_text_3s or "[Editable hook variation]")[:180],
-            mechanism_reason="Pacing measurement only: continuous opening shot detected cleanly with immediate speech onset.",
-            evidence_limitation="Zero cuts is a factual measurement from FFmpeg scdet; static framing is not inherently negative for talking-head hooks.",
+            mechanism_reason=(
+                "Pacing measurement only: continuous opening shot detected cleanly "
+                "with immediate speech onset."
+            ),
+            evidence_limitation=(
+                "Zero cuts is a factual measurement from FFmpeg scdet; static framing "
+                "is not inherently negative for talking-head hooks."
+            ),
         )
 
     return {
