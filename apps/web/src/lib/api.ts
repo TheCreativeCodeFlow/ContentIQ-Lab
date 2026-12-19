@@ -860,6 +860,215 @@ export const api = {
     if (params?.date_to) qs.set("date_to", params.date_to);
     return request<AnalyticsSummaryResponse>(`/analytics/summary?${qs.toString()}`);
   },
+
+  // Sprint 5: Cohort Comparisons, Recommendations, Experiment Lab, Weekly Planner & Reports
+  listCohortComparisons: (workspace: "personal" | "demo" = "personal", limit = 30, offset = 0) =>
+    request<{ items: ComparisonRun[]; total: number; limit: number; offset: number }>(
+      `/comparisons/cohort?workspace=${workspace}&limit=${limit}&offset=${offset}`,
+    ),
+
+  runCohortComparison: (data: CohortComparisonRequest) =>
+    request<ComparisonRun>("/comparisons/cohort", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getCohortComparison: (comparisonId: string) =>
+    request<ComparisonRun>(`/comparisons/cohort/${comparisonId}`),
+
+  listRecommendations: (
+    workspace: "personal" | "demo" = "personal",
+    decisionStatus?: string,
+    limit = 50,
+    offset = 0,
+  ) => {
+    const qs = new URLSearchParams({
+      workspace,
+      limit: String(limit),
+      offset: String(offset),
+    });
+    if (decisionStatus) qs.set("decision_status", decisionStatus);
+    return request<{ items: Recommendation[]; total: number; limit: number; offset: number }>(
+      `/recommendations?${qs.toString()}`,
+    );
+  },
+
+  generateRecommendation: (data: {
+    workspace: "personal" | "demo";
+    comparison_run_id: string;
+    edit_version_id?: string | null;
+    publication_id?: string | null;
+  }) =>
+    request<Recommendation>("/recommendations/generate", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  recordRecommendationDecision: (
+    recommendationId: string,
+    data: { decision_status: "accepted" | "modified" | "rejected" | "deferred"; decision_notes?: string | null },
+  ) =>
+    request<Recommendation>(`/recommendations/${recommendationId}/decision`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  listExperiments: (workspace: "personal" | "demo" = "personal", status?: string, limit = 50, offset = 0) => {
+    const qs = new URLSearchParams({
+      workspace,
+      limit: String(limit),
+      offset: String(offset),
+    });
+    if (status) qs.set("status", status);
+    return request<{ items: Experiment[]; total: number; limit: number; offset: number }>(
+      `/experiments?${qs.toString()}`,
+    );
+  },
+
+  createExperiment: (data: ExperimentCreateRequest) =>
+    request<Experiment>("/experiments", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateExperiment: (
+    experimentId: string,
+    data: {
+      title?: string;
+      hypothesis_statement?: string;
+      intended_change?: string;
+      revised_edit_id?: string | null;
+      actual_changes_made?: string | null;
+      linked_publication_ids?: string[] | null;
+      deviations_note?: string | null;
+      suggestion_implemented?: boolean | null;
+    },
+  ) =>
+    request<Experiment>(`/experiments/${experimentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  launchExperiment: (experimentId: string) =>
+    request<Experiment>(`/experiments/${experimentId}/launch`, { method: "POST" }),
+
+  cancelExperiment: (experimentId: string) =>
+    request<Experiment>(`/experiments/${experimentId}/cancel`, { method: "POST" }),
+
+  evaluateExperiment: (
+    experimentId: string,
+    data?: { override_verdict?: VerdictType | null; evaluator_note?: string | null },
+  ) =>
+    request<ExperimentOutcome>(`/experiments/${experimentId}/evaluate`, {
+      method: "POST",
+      body: JSON.stringify(data ?? {}),
+    }),
+
+  getWeeklyPlan: (weekStartDate: string, workspace: "personal" | "demo" = "personal", timezone = "UTC") =>
+    request<WeeklyPlanResponse>(
+      `/planner/tasks?week_start_date=${encodeURIComponent(weekStartDate)}&workspace=${workspace}&timezone=${encodeURIComponent(timezone)}`,
+    ),
+
+  updateWeeklyPlan: (data: {
+    workspace: "personal" | "demo";
+    week_start_date: string;
+    timezone: string;
+    budget_minutes: number;
+    notes?: string | null;
+  }) =>
+    request<WeeklyPlanResponse>("/planner/plan", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  createPlannedTask: (data: {
+    workspace: "personal" | "demo";
+    week_start_date: string;
+    timezone: string;
+    task_type: TaskType;
+    title: string;
+    scheduled_date?: string | null;
+    priority?: number;
+    estimated_minutes: number;
+    actual_minutes?: number | null;
+    status?: "scheduled" | "unscheduled" | "in_progress" | "completed";
+    project_id?: string | null;
+    edit_version_id?: string | null;
+    experiment_id?: string | null;
+    publication_id?: string | null;
+    notes?: string | null;
+  }) =>
+    request<WeeklyPlanResponse>("/planner/tasks", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updatePlannedTask: (
+    taskId: string,
+    data: {
+      title?: string;
+      task_type?: TaskType;
+      scheduled_date?: string | null;
+      clear_scheduled_date?: boolean;
+      priority?: number;
+      estimated_minutes?: number;
+      actual_minutes?: number | null;
+      status?: TaskStatus;
+      notes?: string | null;
+    },
+  ) =>
+    request<WeeklyPlanResponse>(`/planner/tasks/${taskId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  deletePlannedTask: (taskId: string) =>
+    request<WeeklyPlanResponse>(`/planner/tasks/${taskId}`, { method: "DELETE" }),
+
+  carryOverPlannedTask: (
+    taskId: string,
+    data: { target_week_start_date: string; target_scheduled_date?: string | null; target_timezone?: string | null },
+  ) =>
+    request<WeeklyPlanResponse>(`/planner/tasks/${taskId}/carry-over`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getProjectReportJson: (projectId: string, includeInternalPaths = false) =>
+    request<PortableProjectReport>(
+      `/reports/projects/${projectId}?format=json&include_internal_paths=${includeInternalPaths ? "true" : "false"}`,
+    ),
+
+  getProjectReportMarkdown: async (projectId: string, includeInternalPaths = false) => {
+    const res = await fetch(
+      `${API_BASE}/reports/projects/${projectId}?format=markdown&include_internal_paths=${includeInternalPaths ? "true" : "false"}`,
+    );
+    if (!res.ok) throw new ApiError(res.status, "REPORT_FAILED", "Failed to export Markdown report.");
+    return res.text();
+  },
+
+  getWeeklyReportJson: (
+    weekStartDate: string,
+    workspace: "personal" | "demo" = "personal",
+    timezone = "UTC",
+    includeInternalPaths = false,
+  ) =>
+    request<PortableWeeklyReport>(
+      `/reports/weekly?week_start_date=${encodeURIComponent(weekStartDate)}&workspace=${workspace}&timezone=${encodeURIComponent(timezone)}&format=json&include_internal_paths=${includeInternalPaths ? "true" : "false"}`,
+    ),
+
+  getWeeklyReportMarkdown: async (
+    weekStartDate: string,
+    workspace: "personal" | "demo" = "personal",
+    timezone = "UTC",
+    includeInternalPaths = false,
+  ) => {
+    const res = await fetch(
+      `${API_BASE}/reports/weekly?week_start_date=${encodeURIComponent(weekStartDate)}&workspace=${workspace}&timezone=${encodeURIComponent(timezone)}&format=markdown&include_internal_paths=${includeInternalPaths ? "true" : "false"}`,
+    );
+    if (!res.ok) throw new ApiError(res.status, "REPORT_FAILED", "Failed to export Weekly Markdown report.");
+    return res.text();
+  },
 };
 
 export type PlatformType = "instagram_reels" | "youtube_shorts";
@@ -1110,8 +1319,12 @@ export interface AnalyticsSummaryResponse {
     unique_edit_versions_published: number;
     unique_production_hours: number;
     platform_packaging_hours: number;
+    youtube_attributed_subscribers?: number | null;
+    instagram_attributed_follows?: number | null;
     combined_attributed_followers: number | null;
     combined_followers_per_unique_hour: number | null;
+    combined_gain_overlap_note?: string;
+    effort_inclusion_note?: string;
     rule_note: string;
   };
   platforms: Record<string, PlatformAnalyticsSection>;
@@ -1124,4 +1337,322 @@ export interface AnalyticsSummaryResponse {
     distinct_from_daily_account_growth: boolean;
     points: AnalyticsTrendPoint[];
   };
+}
+
+// Sprint 5 Types
+export type CohortMetricKey =
+  | "follower_conversion_rate_pct"
+  | "engagement_rate_by_views_pct"
+  | "avg_percentage_watched"
+  | "share_rate_pct"
+  | "followers_per_production_hour";
+
+export interface CohortComparisonRequest {
+  title?: string | null;
+  workspace: "personal" | "demo";
+  comparison_mode: "focal_post" | "two_groups";
+  focal_publication_id?: string | null;
+  group_a_publication_ids?: string[];
+  group_b_publication_ids?: string[];
+  goal?: GoalType | null;
+  primary_metric?: CohortMetricKey | null;
+  platform: PlatformType;
+  metric_regime?: string | null;
+  account_label?: string | null;
+  age_bucket_hours: number;
+  tolerance_hours?: number;
+  topic_tag?: string | null;
+  format_type?: "reel" | "short" | null;
+  min_duration_sec?: number | null;
+  max_duration_sec?: number | null;
+  hook_label?: string | null;
+  deduplicate_content_groups?: boolean;
+  save_run?: boolean;
+}
+
+export interface CohortPostItem {
+  publication_id: string;
+  edit_version_id: string;
+  project_id: string;
+  content_group_id: string;
+  project_title: string;
+  edit_version_number: number;
+  group_role: "focal" | "baseline" | "group_a" | "group_b";
+  platform: PlatformType;
+  account_label: string;
+  metric_regime: string;
+  topic_tag: string;
+  format_type: string;
+  hook_label: string | null;
+  snapshot_id: string;
+  snapshot_revision: number;
+  actual_age_hours: number;
+  video_duration_sec: number | null;
+  logged_production_hours: number;
+  views: number | null;
+  yt_engaged_views: number | null;
+  numerator: number | null;
+  denominator: number | null;
+  metric_value: number | null;
+  source_link: string;
+}
+
+export interface CohortExcludedItem {
+  publication_id: string;
+  project_id: string;
+  content_group_id: string;
+  project_title: string;
+  platform: string;
+  account_label: string;
+  metric_regime: string;
+  primary_exclusion_reason: string;
+  all_exclusion_reasons: string[];
+  detail: string;
+  source_link: string;
+}
+
+export interface CohortGroupStats {
+  group_name: string;
+  raw_post_count: number;
+  independent_group_count: number;
+  median: number | null;
+  q1: number | null;
+  q3: number | null;
+  iqr: number | null;
+  min_value: number | null;
+  max_value: number | null;
+  pooled_rate: number | null;
+  pooled_numerator: number | null;
+  pooled_denominator: number | null;
+  unit: string;
+}
+
+export interface ComparisonRun {
+  id: string;
+  workspace: "personal" | "demo";
+  title: string;
+  comparison_mode: "focal_post" | "two_groups";
+  goal: string;
+  primary_metric: CohortMetricKey;
+  metric_unit: string;
+  platform: PlatformType;
+  metric_regime: string;
+  account_label: string | null;
+  age_bucket_hours: number;
+  tolerance_hours: number;
+  insufficient_cohort: boolean;
+  group_a_stats: CohortGroupStats;
+  group_b_stats: CohortGroupStats;
+  absolute_diff: number | null;
+  absolute_diff_unit: string;
+  relative_change_pct: number | null;
+  relative_change_reason: string | null;
+  tie_breaking_rule: string;
+  tolerance_boundary_note: string;
+  causal_disclaimer: string;
+  warnings: string[];
+  definition: Record<string, unknown>;
+  included_posts: CohortPostItem[];
+  excluded_posts: CohortExcludedItem[];
+  input_snapshot_revisions: Record<string, unknown>;
+  created_at: string;
+}
+
+export type DecisionStatus = "proposed" | "accepted" | "modified" | "rejected" | "deferred";
+export type ExperimentStatus = "draft" | "running" | "awaiting_data" | "evaluated" | "cancelled";
+export type VerdictType = "supported" | "refuted" | "inconclusive";
+
+export interface Recommendation {
+  id: string;
+  workspace: "personal" | "demo";
+  comparison_run_id: string | null;
+  edit_version_id: string;
+  publication_id: string | null;
+  category: string;
+  title: string;
+  observation: string;
+  recommended_action: string;
+  target_metric: CohortMetricKey;
+  estimated_effort_minutes: number | null;
+  selection_rules: Record<string, unknown>;
+  evidence_links: Array<Record<string, unknown>>;
+  uncertainty_note: string;
+  decision_status: DecisionStatus;
+  decision_notes: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExperimentOutcome {
+  id: string;
+  experiment_id: string;
+  evaluation_version: number;
+  verdict: VerdictType;
+  observed_direction: "improved" | "worsened" | "no_change" | "unavailable";
+  evidence_strength: "insufficient" | "weak" | "moderate";
+  baseline_value: number | null;
+  revised_value: number | null;
+  absolute_delta: number | null;
+  relative_change_pct: number | null;
+  uncertainty_note: string;
+  confounders_detected: Array<{ code: string; detail: string }>;
+  input_snapshot_revisions: Record<string, unknown>;
+  is_stale: boolean;
+  stale_reason: string | null;
+  sample_size_baseline: number;
+  sample_size_revised: number;
+  evaluated_at: string;
+}
+
+export interface ExperimentCreateRequest {
+  workspace: "personal" | "demo";
+  recommendation_id?: string | null;
+  baseline_edit_id?: string | null;
+  revised_edit_id?: string | null;
+  baseline_comparison_id?: string | null;
+  title: string;
+  hypothesis_statement: string;
+  intended_change: string;
+  primary_metric?: CohortMetricKey;
+  expected_direction?: "increase" | "decrease";
+  baseline_value?: number | null;
+  platform?: PlatformType;
+  observation_window_hours?: number;
+  tolerance_hours?: number;
+  min_evidence_count?: number;
+  practical_effect_threshold?: number | null;
+  stopping_rule?: string;
+  launch_immediately?: boolean;
+}
+
+export interface Experiment {
+  id: string;
+  workspace: "personal" | "demo";
+  recommendation_id: string | null;
+  baseline_edit_id: string | null;
+  revised_edit_id: string | null;
+  baseline_comparison_id: string | null;
+  title: string;
+  hypothesis_statement: string;
+  intended_change: string;
+  primary_metric: CohortMetricKey;
+  expected_direction: "increase" | "decrease";
+  baseline_value: number | null;
+  eligibility_criteria: Record<string, unknown>;
+  observation_window_hours: number;
+  tolerance_hours: number;
+  min_evidence_count: number;
+  practical_effect_threshold: number | null;
+  stopping_rule: string;
+  plan_version: number;
+  locked_plan: Record<string, unknown> | null;
+  plan_locked_at: string | null;
+  actual_changes_made: string | null;
+  linked_publication_ids: string[];
+  deviations_note: string | null;
+  suggestion_implemented: boolean | null;
+  status: ExperimentStatus;
+  latest_outcome: ExperimentOutcome | null;
+  outcomes: ExperimentOutcome[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type TaskType = "production" | "packaging" | "experiment" | "review" | "other";
+export type TaskStatus = "scheduled" | "unscheduled" | "in_progress" | "completed" | "carried_over";
+
+export interface PlannedTask {
+  id: string;
+  weekly_plan_id: string;
+  project_id: string | null;
+  edit_version_id: string | null;
+  experiment_id: string | null;
+  publication_id: string | null;
+  resolved_edit_version_id: string | null;
+  task_type: TaskType;
+  title: string;
+  scheduled_date: string | null;
+  priority: number;
+  estimated_minutes: number;
+  actual_minutes: number | null;
+  status: TaskStatus;
+  carry_over_from_task_id: string | null;
+  notes: string | null;
+  sort_order: number;
+  is_dedup_shadowed: boolean;
+  dedup_note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BudgetCompliance {
+  budget_minutes: number;
+  zero_capacity_week: boolean;
+  raw_allocated_minutes: number;
+  dedup_allocated_minutes: number;
+  shared_edit_dedup_savings_minutes: number;
+  remaining_minutes: number;
+  over_budget: boolean;
+  excess_minutes: number;
+  actual_logged_minutes: number;
+  completed_tasks_count: number;
+  total_active_tasks_count: number;
+  scheduled_minutes: number;
+  unscheduled_minutes: number;
+  overrun_warning: string | null;
+  dedup_explanation: string;
+}
+
+export interface WeeklyPlanResponse {
+  id: string;
+  workspace: "personal" | "demo";
+  week_start_date: string;
+  week_end_date: string;
+  timezone: string;
+  budget_minutes: number;
+  availability_json: Record<string, unknown>;
+  notes: string | null;
+  compliance: BudgetCompliance;
+  tasks: PlannedTask[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PortableProjectReport {
+  report_schema_version: string;
+  generated_at: string;
+  workspace: "personal" | "demo";
+  privacy_mode: string;
+  outbound_network_calls: number;
+  project: {
+    project_id: string;
+    title: string;
+    topic_tag: string;
+    primary_language: string;
+    status: string;
+    edit_count: number;
+    total_logged_production_minutes: number;
+    edits: Array<Record<string, unknown>>;
+    publications: Array<Record<string, unknown>>;
+    experiments: Array<Record<string, unknown>>;
+  };
+  cohort_comparisons: Array<Record<string, unknown>>;
+  warnings: string[];
+}
+
+export interface PortableWeeklyReport {
+  report_schema_version: string;
+  generated_at: string;
+  workspace: "personal" | "demo";
+  week_start_date: string;
+  week_end_date: string;
+  timezone: string;
+  privacy_mode: string;
+  outbound_network_calls: number;
+  weekly_plan: WeeklyPlanResponse;
+  analytics_summary: Record<string, unknown>;
+  recent_comparisons: Array<Record<string, unknown>>;
+  experiments_summary: Array<Record<string, unknown>>;
+  warnings: string[];
 }

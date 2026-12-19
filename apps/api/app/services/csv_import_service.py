@@ -106,6 +106,7 @@ FIELD_ALIASES: dict[str, list[str]] = {
     "yt_engaged_views": ["yt_engaged_views", "engaged_views"],
     "yt_stayed_to_watch_pct": ["yt_stayed_to_watch_pct", "stayed_to_watch_pct"],
     "packaging_minutes": ["packaging_minutes"],
+    "correction_reason": ["correction_reason", "reason"],
 }
 
 _FORMULA_PREFIX_RE = re.compile(r"^[=+\-@\t\r]")
@@ -310,6 +311,27 @@ def _resolve_edit_for_row(
     return None
 
 
+def purge_expired_csv_previews(db: Session) -> int:
+    """Purge expired dry-run preview payloads cleanly without altering committed imports/data."""
+    now = utc_now()
+    expired = list(
+        db.scalars(
+            select(ImportBatch).where(
+                ImportBatch.status == "preview",
+                ImportBatch.expires_at.is_not(None),
+                ImportBatch.expires_at < now,
+            )
+        ).all()
+    )
+    if not expired:
+        return 0
+    for batch in expired:
+        batch.status = "expired"
+        batch.staged_rows_json = None
+    db.commit()
+    return len(expired)
+
+
 def validate_csv_dry_run(
     db: Session,
     *,
@@ -319,6 +341,7 @@ def validate_csv_dry_run(
     column_mapping: dict[str, str] | None = None,
 ) -> CsvValidationResponse:
     """Validate CSV bytes without writing analytical records; return bound preview token."""
+    purge_expired_csv_previews(db)
     if len(raw_bytes) == 0:
         raise AppError(status_code=422, code="EMPTY_CSV", message="CSV input is empty.")
     if len(raw_bytes) > MAX_CSV_BYTES:
@@ -624,6 +647,7 @@ def validate_csv_dry_run(
             post_age_hours=post_age_hours,
             age_bucket_hours=age_bucket,
             source="csv_import",
+            correction_reason=_val("correction_reason"),
             views=views,
             likes=likes,
             comments=comments,
@@ -646,13 +670,6 @@ def validate_csv_dry_run(
                 metric_regime=existing_pub.metric_regime,
                 snap=snap_create,
             )
-            dup_row = db.scalar(
-                select(MetricSnapshot).where(
-                    MetricSnapshot.publication_id == existing_pub.id,
-                    MetricSnapshot.age_bucket_hours == age_bucket,
-                    MetricSnapshot.row_payload_hash == payload_hash,
-                )
-            )
             prior_active = db.scalar(
                 select(MetricSnapshot).where(
                     MetricSnapshot.publication_id == existing_pub.id,
@@ -660,9 +677,30 @@ def validate_csv_dry_run(
                     MetricSnapshot.is_active.is_(True),
                 )
             )
-            if dup_row is not None:
+            prior_inactive = db.scalar(
+                select(MetricSnapshot).where(
+                    MetricSnapshot.publication_id == existing_pub.id,
+                    MetricSnapshot.age_bucket_hours == age_bucket,
+                    MetricSnapshot.row_payload_hash == payload_hash,
+                    MetricSnapshot.is_active.is_(False),
+                )
+            )
+            has_reason = bool(
+                snap_create.correction_reason and snap_create.correction_reason.strip()
+            )
+            is_newer_capture = prior_active is not None and cap_dt > ensure_aware_utc(
+                prior_active.captured_at
+            )
+            if prior_active is not None and prior_active.row_payload_hash == payload_hash:
                 row_status = "duplicate"
                 dup_count += 1
+            elif prior_inactive is not None and not has_reason and not is_newer_capture:
+                row_status = "duplicate"
+                dup_count += 1
+                warnings.append(
+                    f"Matches previously superseded revision #{prior_inactive.revision_number}; "
+                    "newer active revision retained cleanly."
+                )
             elif prior_active is not None:
                 row_status = "valid_supersede"
                 expected_prev_snap_id = str(prior_active.id)

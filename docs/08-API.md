@@ -73,16 +73,16 @@ Key HTTP status codes: `400` malformed request, `403` loopback origin violation,
 - `GET /imports/csv/template`, `POST /imports/csv/validate`, `POST /imports/csv/commit`, `DELETE /imports/csv/preview/{validation_token}`, `GET /imports`: Download neutral template, run checksum-bound dry-run preview (BOM, formula guard, slash-date rejection, `native_template_verified` flag for YT/Meta presets), commit atomically via `validation_token` + `Idempotency-Key`, discard preview, and inspect import batch history (`FR-012`).
 - `GET /analytics/summary`: Returns goal banner, cross-post deduplicated production effort (`unique_production_hours`), platform-separated KPIs (`engagement_rate_by_views_pct`, `follower_conversion_rate_pct`, `avg_percentage_watched`, `share_rate_pct`, `followers_per_production_hour`), explicit null reasons, trend points grouped by post publication date, and excluded publications ledger (`FR-014`).
 
-### 3.5 Same-Age Cohort Comparison, Experiments, Planner & Reports (M2)
-- `POST /comparisons/cohort`: Compares `publication_id` at `age_bucket_hours` against cohort; returns `included_posts`, `excluded_posts` (every archive post with reason code), spread/IQR, and confounder flags (`FR-015`).
-- `POST /recommendations/{recommendation_id}/decision`: Records `accepted`, `modified`, `rejected`, or `deferred` plus `decision_notes` (`FR-016`).
-- `POST /experiments` & `POST /experiments/{experiment_id}/evaluate`: Links baseline/revised edits, records `actual_changes_made`, evaluates fixed-age outcome, and records verdict (`supported`, `refuted`, `inconclusive`) (`FR-017`).
-- `GET /planner/tasks`, `POST /planner/tasks`: Lists/adds weekly tasks and returns `budget_status` (`planned_hours`, `weekly_budget_hours`, `over_budget`) (`FR-018`).
-- `GET /reports/projects/{project_id}?format=markdown|json`: Exports complete audit-linked report (`FR-019`).
+### 3.5 Same-Age Cohort Comparison, Experiments, Planner & Reports (M2 Sprint 5)
+- `POST /comparisons/cohort`, `GET /comparisons/cohort`, `GET /comparisons/cohort/{comparison_id}`: Runs/retrieves focal-post or two-group same-age comparisons strictly within platform, metric regime, and tolerance windows; returns R-7 quantiles + pooled rates and full `included_posts` / `excluded_posts` ledgers (`FR-015`).
+- `POST /recommendations/generate`, `GET /recommendations`, `POST /recommendations/{recommendation_id}/decision`: Generates rule-based recommendations from saved cohort runs and records creator `accepted`, `modified`, `rejected`, or `deferred` decisions with notes (`FR-016`).
+- `POST /experiments`, `GET /experiments`, `GET/PATCH /experiments/{experiment_id}`, `POST /experiments/{experiment_id}/launch`, `POST /experiments/{experiment_id}/cancel`, `POST /experiments/{experiment_id}/evaluate`: Supports rec-backed and manual cold-start experiments, pre-launch `locked_plan_json` (`409 PLAN_LOCKED`), adherence tracking separate from acceptance, versioned outcomes (`supported`, `refuted`, `inconclusive`), confounder flagging, and snapshot staleness invalidation (`FR-017`).
+- `GET/POST /planner/tasks`, `PUT /planner/plan`, `PATCH/DELETE /planner/tasks/{task_id}`, `POST /planner/tasks/{task_id}/carry-over`: Manages weekly capacity (`360m` default, supports `0` capacity), non-blocking overrun warnings, shared-edit production deduplication, and cross-week carry-over (`FR-018`).
+- `GET /reports/projects/{project_id}?format=markdown|json` & `GET /reports/weekly?week_start_date=...&format=markdown|json`: Exports HTML/Markdown-escaped, null-preserving offline reports with internal paths stripped by default and `outbound_network_calls: 0` (`FR-019`).
 
 ---
 
 ## 4. Machine-Readable Validation Status
 
 - **Contract File:** [openapi.yaml](./openapi.yaml)
-- **Checks Executed:** Verified valid YAML syntax, OpenAPI 3.1 structure via `docs/scripts/validate_docs.py`, and runtime FastAPI route-to-OpenAPI parity across all Sprint 1–3 endpoints via `tests/test_api_contracts.py`.
+- **Checks Executed:** Verified valid YAML syntax, OpenAPI 3.1 structure via `docs/scripts/validate_docs.py`, and runtime FastAPI route-to-OpenAPI parity across all Sprint 1–5 endpoints via `tests/test_api_contracts.py`.

@@ -1,10 +1,10 @@
 # ContentIQ Lab
 
-**Local-First Creator Analytics & Pre-Publish Video Workbench (Phase 2 — `v0.4.0`)**
+**Local-First Creator Analytics & Pre-Publish Video Workbench (Phase 2 — `v0.5.0`, M2 MVP Complete)**
 
-ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–4 delivers the **M1 Technical Core**, **offline multilingual speech recognition (`whisper.cpp` on Metal GPU), immutable transcript revisions & subtitle export, opening hook diagnostics**, plus **platform-separated publication tracking, immutable fixed-age metric snapshots, dry-run CSV import, and the interactive `/analytics` Performance & Imports dashboard**.
+ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. With Sprint 5 (`v0.5.0`), the full **5-Capability M2 MVP** is live: **non-destructive `.mp4`/`.mov` technical QC**, **offline multilingual speech transcription (`whisper.cpp` on Metal GPU) & opening hook diagnostics**, **platform-separated publications, immutable snapshots, dry-run CSV import & single KPI engine**, **same-age cohort comparison (`/compare`)**, **rule-based recommendations & locked experiment tracking (`/experiments`)**, **weekly 6-hour planner (`/planner`)**, and **sanitized Markdown/JSON reports (`/reports`)**.
 
-> **Current Stage:** Phase 2 — Sprint 4 (`TSK-001` through `TSK-012`, `v0.4.0`) implemented and verified. Remaining M2–M4 modules (Cohorts `FR-015`, Experiments `FR-016`/`FR-017`, Weekly Planner/Reports `FR-018`/`FR-019`, Ollama Assistant, OAuth & Gated Forecasting) remain deferred to Sprint 5+.
+> **Current Stage:** Phase 2 — M2 MVP Complete (`TSK-001` through `TSK-015`, `v0.5.0`). Deferred post-MVP milestones (`M3` Ollama/pgvector Assistant `FR-021`/`FR-022`; `M4` OAuth `FR-023` & Gated Forecasting `FR-024`) remain cleanly disabled behind feature flags.
 
 ---
 
@@ -77,15 +77,16 @@ ContentIQ-Lab/
   ```bash
   cd apps/api && .venv/bin/python -m app.worker
   ```
-- **Benchmarks & Accuracy Evaluations (`TSK-008`, `TSK-009`, `TSK-010`):**
+- **Benchmarks & Accuracy Evaluations (`TSK-008`, `TSK-009`, `TSK-010`, `NFR-006`):**
   ```bash
   apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py
   apps/api/.venv/bin/python scripts/benchmark_analysis.py
   apps/api/.venv/bin/python scripts/benchmark_whisper_models.py
   apps/api/.venv/bin/python scripts/evaluate_sprint3_accuracy.py
+  apps/api/.venv/bin/python scripts/benchmark_sprint5_1000_pubs.py
   ```
 - **Local URLs:**
-  - Frontend UI: `http://127.0.0.1:3001` (`Performance & Imports`: `/analytics`)
+  - Frontend UI: `http://127.0.0.1:3001` (`/analytics`, `/compare`, `/experiments`, `/planner`, `/reports`)
   - Backend API: `http://127.0.0.1:8000/api/v1`
   - Interactive Swagger Docs: `http://127.0.0.1:8000/docs`
   - Health Endpoint: `http://127.0.0.1:8000/api/v1/health`

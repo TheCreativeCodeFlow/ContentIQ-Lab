@@ -1,8 +1,8 @@
 # ContentIQ Lab — Validation Report & Verification Log
 
-**Document Version:** 1.3.0  
+**Document Version:** 1.5.0  
 **Date:** 2026-12-19  
-**Status:** Sprint 3 Verified (`v0.3.0`: Local Whisper ASR, Speech Analytics & Opening Hook Diagnostics)  
+**Status:** Sprint 5 Verified (`v0.5.0`: Full M2 5-Capability MVP Complete)  
 **Purpose:** Record exact reproducible validation commands, tool versions, raw outputs, failed checks found and fixed, and remaining gaps for Sprint 4+.  
 **Dependencies:** [scripts/validate_docs.py](./scripts/validate_docs.py), [doc_validation_report.txt](./evidence/checks/doc_validation_report.txt), [testing-report.md](./implementation/sprint-01/testing-report.md)  
 
@@ -39,6 +39,9 @@
 | **Sprint 4 Alembic Migration (`0004`)** | `.venv/bin/alembic upgrade head && downgrade 20261219_0003 && upgrade head` | **PASS (`20261219_0004` upgrade/downgrade clean on `contentiq_lab_test`)** | [EVD-002 (S4)](./evidence/checks/sprint-04/EVD-002-alembic-sprint4-migrations.txt) |
 | **Sprint 4 Canonical KPI Fixture Parity** | `compute_post_kpis` vs `docs/examples/expected-calculations.json` | **PASS (`5/5` cases + cross-post `2.00h` dedup matched)** | [EVD-004 (S4)](./evidence/checks/sprint-04/EVD-004-kpi-and-csv-verification.json) |
 | **Sprint 4 Full Backend, Web & E2E Regression (`v0.4.0`)** | `38 pytest + ruff + mypy`, `8 vitest + lint + tsc + build`, `4 Playwright + Axe`, `NFR-006` baseline | **PASS (`38/38` backend, `8/8` frontend, `4/4` E2E, `0` Axe violations, `1.59ms` p95 empty/small)** | [EVD-005 (S4)](./evidence/checks/sprint-04/EVD-005-full-regression-and-a11y.txt), [EVD-006 (S4)](./evidence/checks/sprint-04/EVD-006-e2e-summary.json), [EVD-007 (S4)](./evidence/checks/sprint-04/EVD-007-analytics-latency.json) |
+| **Sprint 5 Follow-Ups & Alembic `0005`** | `HK-10` Devanagari boundary fix (`0.7692->0.8333`), `A->B->A` partial index `0005` upgrade/downgrade/upgrade | **PASS (`41/41 pytest` checkpoint, `0005` clean on `contentiq_lab_test`)** | [EVD-001 (S5)](./evidence/checks/sprint-05/EVD-001-sprint4-followups.json), [EVD-002 (S5)](./evidence/checks/sprint-05/EVD-002-alembic-0005-migration.txt) |
+| **1,000-Publication Scale Benchmark (`NFR-006`)** | `./apps/api/.venv/bin/python scripts/benchmark_sprint5_1000_pubs.py` | **PASS (`82.97ms` `/analytics/summary` p95, `109.91ms` `/comparisons/cohort` p95, `<=300ms`)** | [EVD-004 (S5)](./evidence/checks/sprint-05/EVD-004-scale-benchmark-1000-pubs.json) |
+| **Sprint 5 Full Regression & Axe (`v0.5.0`)** | `47 pytest + ruff + mypy (70 files)`, `13 vitest + lint + tsc + build (14 routes)`, `5 Playwright + Axe` | **PASS (`47/47` backend, `13/13` frontend, `5/5` E2E, `0` Axe violations)** | [EVD-005 (S5)](./evidence/checks/sprint-05/EVD-005-full-regression-and-a11y.txt), [EVD-006 (S5)](./evidence/checks/sprint-05/EVD-006-e2e-summary.json) |
 
 ---
 
@@ -49,9 +52,11 @@
 
 - **Sprint 2 Recovery & Defect Fixes:** Diagnosed and fixed `FOR UPDATE` row-lock self-deadlock in `recover_stale_jobs()` / `claim_next_job()`, `Decimal` JSONB error on `fps`, `VARCHAR(64)` truncation on `detector_version`, macOS `killpg` zombie `PermissionError` in `runner.py`, z-order overlap on timeline point markers (`InteractiveTimeline.tsx`), and clearing ingested file path input (`MediaWorkspace.tsx`).
 
+- **Sprint 5 Defects Fixed:** Fixed Devanagari danda (`U+0964`/`U+0965`) leaking into `\w\u0900-\u097F` boundary class (`hook_analyzer.py`), relaxed table-wide snapshot hash constraint to active-only partial unique index (`20261219_0005`), fixed critical Axe `button-name` on `/planner` `+` task button (`aria-label="Add Planned Task"`), and fixed serious Axe `scrollable-region-focusable` on `/reports` preview `<pre>` (`tabIndex={0}`).
+
 ---
 
-## 4. Remaining Gaps (Queued for Sprint 4+)
+## 4. Remaining Gaps (Deferred M3/M4 Scope)
 
-1. Remaining M2–M4 modules (`CSV imports`, `Publications`, `Cohort comparator`, `Experiments`, `Weekly Planner`, `Ollama/RAG`, `OAuth`, `Forecasting`) — intentionally deferred to Sprint 4+.
-2. Real-world creator speech recordings in Hinglish/Hindi (natural mic acoustics beyond macOS TTS fixtures) — queued alongside CSV + cohort validation in Sprint 4.
+1. Grounded Assistant (`/assistant`, `pgvector`, Ollama sequential runtime, comment clustering — `FR-021`, `FR-022`) and OAuth / Predictive Forecasting (`FR-023`, `FR-024`) remain intentionally deferred to M3/M4 (`ENABLE_LIVE_API_SYNC=false`, `ENABLE_FORECASTING=false`).
+2. Real-world personal creator DaVinci exports, Hinglish mic recordings, and real YouTube/Meta locale CSV exports remain outside synthetic benchmark fixtures (`native_template_verified: false`).

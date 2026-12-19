@@ -1,9 +1,9 @@
 # ContentIQ Lab — Execution Progress Tracker
 
-**Document Version:** 1.4.0  
+**Document Version:** 1.5.0  
 **Date:** 2026-12-19  
-**Status:** Phase 2 — Sprint 4 (`v0.4.0`: Publications, Dry-Run CSV Importer & Analytics Dashboard) Implemented & Verified  
-**Purpose:** Track documentation, Sprint 1–4 implementation progress, validation checks, and next sprint readiness.  
+**Status:** Phase 2 — Sprint 5 (`v0.5.0`: Full M2 5-Capability MVP Complete) Implemented & Verified  
+**Purpose:** Track documentation, Sprint 1–5 implementation progress, validation checks, and M3+ readiness.  
 
 ## Starting Repository State (Pre-Sprint 1)
 
@@ -27,4 +27,7 @@
 | **TSK-010** | Explainable deterministic opening hook diagnostics (`3s`/`5s`/`10s` windows, 9 categories, boundary uncertainty flags, editable grounded templates) & `HookDiagnosticsPanel` integrated with `<video>` seek | **DONE** | [EVD-005 (S3)](./evidence/checks/sprint-03/EVD-005-accuracy-and-hook-evaluation.json), [EVD-006 (S3)](./evidence/checks/sprint-03/EVD-006-playwright-e2e-and-a11y.json), [hook-diagnostics.md](./implementation/sprint-03/hook-diagnostics.md) |
 | **TSK-011** | Publication CRUD (`publications`, `publication_revisions`, `metric_snapshots`), Alembic `0004`, immutable snapshot superseding, dry-run checksum-bound CSV importer + template & `PublicationsPanel` | **DONE** | [EVD-002 (S4)](./evidence/checks/sprint-04/EVD-002-alembic-sprint4-migrations.txt), [EVD-003 (S4)](./evidence/checks/sprint-04/EVD-003-backend-pytest-ruff-mypy.txt), [import-mapping-guide.md](./implementation/sprint-04/import-mapping-guide.md) |
 | **TSK-012** | Single backend KPI calculator (`7.5%`, `1.2%`, `60%`, `0.5%`, `6.0 /hr`, loops `>100%`, cross-post `2.00h` effort dedup), `/analytics/summary`, interactive `/analytics` dashboard + trend chart + accessible tables + `0` Axe violations | **DONE** | [EVD-004 (S4)](./evidence/checks/sprint-04/EVD-004-kpi-and-csv-verification.json), [EVD-005 (S4)](./evidence/checks/sprint-04/EVD-005-full-regression-and-a11y.txt), [EVD-006 (S4)](./evidence/checks/sprint-04/EVD-006-e2e-summary.json) |
-| **TSK-013+** | Sprint 5+ (`M2` same-age cohorts, recommendation decisions & experiment outcomes, weekly planner & reports; `M3` Ollama/pgvector; `M4` OAuth/Forecasting) | **PENDING (Sprint 5+)** | Deferred by scope (`ENABLE_LIVE_API_SYNC=false`, `ENABLE_FORECASTING=false`) |
+| **TSK-013** | Sprint 4 follow-up closures (`HK-10`, `A->B->A` partial unique `0005`, IG/YT gain overlap, preview purge), Same-Age Cohort Comparator (`cohort_service.py`, `/compare`) & 1,000-publication `NFR-006` scale benchmark (`82.97ms`/`109.91ms` p95) | **DONE** | [EVD-001 (S5)](./evidence/checks/sprint-05/EVD-001-sprint4-followups.json), [EVD-004 (S5)](./evidence/checks/sprint-05/EVD-004-scale-benchmark-1000-pubs.json), [comparison-methodology.md](./implementation/sprint-05/comparison-methodology.md) |
+| **TSK-014** | Rule-based Recommendations Queue, Creator Decision Log (`422` unaccepted guard), Cold-Start & Locked Plan Experiments (`409 PLAN_LOCKED`), adherence vs acceptance, confounder & snapshot staleness evaluation (`experiment_service.py`, `/experiments`) | **DONE** | [experiment-protocol.md](./implementation/sprint-05/experiment-protocol.md), [EVD-005 (S5)](./evidence/checks/sprint-05/EVD-005-full-regression-and-a11y.txt), [EVD-006 (S5)](./evidence/checks/sprint-05/EVD-006-e2e-summary.json) |
+| **TSK-015** | Weekly 6-Hour (`360m`) Planner (`/planner` non-blocking overrun warnings, shared-edit dedup, zero-capacity weeks, carry-over) & Sanitized Markdown/JSON Reports (`/reports`, HTML/MD XSS escaping, null preservation, `0` outbound calls) | **DONE** | [planner-rules.md](./implementation/sprint-05/planner-rules.md), [report-schemas.md](./implementation/sprint-05/report-schemas.md), [m2-release-checklist.md](./implementation/sprint-05/m2-release-checklist.md) |
+| **M3 / M4** | Deferred milestones (`M3` Ollama/pgvector RAG assistant `FR-021`/`FR-022`; `M4` OAuth `FR-023` & gated forecasting `FR-024`) | **PENDING (M3+)** | Properly gated behind `ENABLE_LIVE_API_SYNC=false` and `ENABLE_FORECASTING=false` |
