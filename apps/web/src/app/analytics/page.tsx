@@ -323,33 +323,48 @@ export default function AnalyticsDashboardPage() {
                 </p>
               </div>
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <p className="text-[11px] text-slate-400">Unique Production Hours</p>
+                <p className="text-[11px] text-slate-400">Unique Edit Production Hours</p>
                 <p className="mt-1 text-lg font-bold text-emerald-300" data-testid="unique-production-hours">
                   {summary.effort_dedup_summary.unique_production_hours.toFixed(2)}h
                 </p>
+                <p className="text-[10px] text-slate-400">Shared edit effort included</p>
               </div>
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <p className="text-[11px] text-slate-400">Packaging Hours</p>
+                <p className="text-[11px] text-slate-400">Platform Packaging Hours</p>
                 <p className="mt-1 text-lg font-bold text-slate-100">
                   {summary.effort_dedup_summary.platform_packaging_hours.toFixed(2)}h
                 </p>
+                <p className="text-[10px] text-slate-400">Tracked separately</p>
               </div>
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <p className="text-[11px] text-slate-400">Combined Attributed Followers</p>
+                <p className="text-[11px] text-slate-400">
+                  Gain Actions (Overlap Possible)
+                </p>
                 <p className="mt-1 text-lg font-bold text-slate-100" data-testid="combined-followers">
                   {summary.effort_dedup_summary.combined_attributed_followers ?? "Unavailable"}
                 </p>
+                <p className="text-[10px] text-slate-400">
+                  YT Subs:{" "}
+                  {summary.effort_dedup_summary.youtube_attributed_subscribers ?? "—"} • IG
+                  Follows: {summary.effort_dedup_summary.instagram_attributed_follows ?? "—"}
+                </p>
               </div>
               <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                <p className="text-[11px] text-slate-400">Followers / Unique Hour</p>
+                <p className="text-[11px] text-slate-400">Gain Actions / Unique Edit Hr</p>
                 <p className="mt-1 text-lg font-bold text-sky-300" data-testid="combined-fph">
                   {summary.effort_dedup_summary.combined_followers_per_unique_hour !== null
                     ? `${summary.effort_dedup_summary.combined_followers_per_unique_hour.toFixed(2)} /hr`
                     : "Unavailable"}
                 </p>
+                <p className="text-[10px] text-slate-400">Uses shared edit hours only</p>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400">{summary.effort_dedup_summary.rule_note}</p>
+            <p className="text-[11px] text-slate-400">
+              {summary.effort_dedup_summary.combined_gain_overlap_note ??
+                "Platform gain actions sum (Instagram Follows + YouTube Subscribers Gained); same person may follow across platforms (not unique people)."}{" "}
+              {summary.effort_dedup_summary.effort_inclusion_note ??
+                summary.effort_dedup_summary.rule_note}
+            </p>
           </Card>
 
           {/* Platform-Separated KPI Sections */}

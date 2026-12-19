@@ -1110,8 +1110,12 @@ export interface AnalyticsSummaryResponse {
     unique_edit_versions_published: number;
     unique_production_hours: number;
     platform_packaging_hours: number;
+    youtube_attributed_subscribers?: number | null;
+    instagram_attributed_follows?: number | null;
     combined_attributed_followers: number | null;
     combined_followers_per_unique_hour: number | null;
+    combined_gain_overlap_note?: string;
+    effort_inclusion_note?: string;
     rule_note: string;
   };
   platforms: Record<string, PlatformAnalyticsSection>;
