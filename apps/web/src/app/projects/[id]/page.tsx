@@ -16,6 +16,8 @@ import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MediaWorkspace } from "@/components/MediaWorkspace";
 import { TechnicalAnalysisPanel } from "@/components/TechnicalAnalysisPanel";
+import { TranscriptWorkspace } from "@/components/TranscriptWorkspace";
+import { HookDiagnosticsPanel } from "@/components/HookDiagnosticsPanel";
 import { TimeTrackerPanel } from "@/components/TimeTrackerPanel";
 
 export default function ProjectDetailPage() {
@@ -40,6 +42,7 @@ export default function ProjectDetailPage() {
   const [deleting, setDeleting] = useState(false);
   const [playerTimeSec, setPlayerTimeSec] = useState(0);
   const [seekSignal, setSeekSignal] = useState<{ sec: number; token: number } | null>(null);
+  const [hookRefreshToken, setHookRefreshToken] = useState(0);
 
   const loadProject = useCallback(async () => {
     setLoading(true);
@@ -303,15 +306,55 @@ export default function ProjectDetailPage() {
 
       {activeEdit && (
         <div className="space-y-6">
+          <nav
+            aria-label="Studio sections"
+            className="flex flex-wrap items-center gap-2 text-xs text-slate-300"
+          >
+            <a
+              href="#technical-qc"
+              className="rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 hover:border-sky-400/50 hover:text-sky-200"
+            >
+              Technical QC
+            </a>
+            <a
+              href="#transcript-workspace"
+              className="rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 hover:border-sky-400/50 hover:text-sky-200"
+            >
+              Transcript &amp; Speech
+            </a>
+            <a
+              href="#hook-diagnostics"
+              className="rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 hover:border-sky-400/50 hover:text-sky-200"
+            >
+              Opening Hooks
+            </a>
+          </nav>
           <MediaWorkspace
             edit={activeEdit}
             onMediaUpdated={handleEditMediaUpdated}
             seekSignal={seekSignal}
             onTimeUpdateSeconds={setPlayerTimeSec}
           />
-          <TechnicalAnalysisPanel
+          <div id="technical-qc">
+            <TechnicalAnalysisPanel
+              edit={activeEdit}
+              currentTimeSec={playerTimeSec}
+              onSeekToSeconds={(sec) =>
+                setSeekSignal((prev) => ({ sec, token: (prev?.token ?? 0) + 1 }))
+              }
+            />
+          </div>
+          <TranscriptWorkspace
             edit={activeEdit}
             currentTimeSec={playerTimeSec}
+            onSeekToSeconds={(sec) =>
+              setSeekSignal((prev) => ({ sec, token: (prev?.token ?? 0) + 1 }))
+            }
+            onTranscriptChanged={() => setHookRefreshToken((t) => t + 1)}
+          />
+          <HookDiagnosticsPanel
+            edit={activeEdit}
+            refreshToken={hookRefreshToken}
             onSeekToSeconds={(sec) =>
               setSeekSignal((prev) => ({ sec, token: (prev?.token ?? 0) + 1 }))
             }
