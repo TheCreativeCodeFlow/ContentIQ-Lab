@@ -300,6 +300,11 @@ def compute_platform_aggregate(
         and any(p.yt_engaged_views is not None for p in eligible_posts)
         else None
     )
+    total_reach = (
+        sum(p.ig_reach for p in eligible_posts if p.ig_reach is not None)
+        if platform == "instagram_reels" and any(p.ig_reach is not None for p in eligible_posts)
+        else None
+    )
     total_followers = sum(
         p.attributed_followers_gained
         for p in eligible_posts
@@ -321,6 +326,7 @@ def compute_platform_aggregate(
         "eligible_publications": len(eligible_posts),
         "total_views": total_views if views_count > 0 else None,
         "total_engaged_views": total_engaged_views,
+        "total_reach": total_reach,
         "total_attributed_followers": total_followers if followers_count > 0 else None,
         "kpis": [
             _metric_card(

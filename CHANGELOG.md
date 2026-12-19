@@ -5,6 +5,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [v0.4.0] — 2026-12-19 — Publication Tracking, Dry-Run CSV Importer & Performance Analytics (Phase 2, Sprint 4 / M2 Analytics Slice)
+
+### Added
+- **Sprint 3 Evaluation Reconciliation (`EVD-001`):** Documented `EVD-004` vs `EVD-005` `EVAL-EN-SIL-PAD` concatenation difference (`0.0` vs `0.3333` normalized EN WER), recorded forced vs auto Hinglish glossary recall, and identified the Devanagari `HK-10` `\b` word-boundary limitation cleanly without altering Sprint 3 benchmark outputs.
+- **Publications & Immutable Snapshots (`TSK-011`, `FR-011`, `FR-013`, `NFR-007`):**
+  - Alembic revision `20261219_0004` adding `publications` (with `account_label`, `external_post_id`, auto-generated `manual_identity_key`, `published_timezone`, `format_type`, `status`, `packaging_minutes`, `metric_regime`, `is_demo`), `publication_revisions`, `import_batches`, and `metric_snapshots` (partial unique `uq_active_snapshot_bucket` + `uq_ms_pub_bucket_payload_hash`).
+  - Integrated `PublicationsPanel` directly into `/projects/[id]` (`EditVersion` studio) with Create/Edit/Archive controls, manual snapshot entry/correction (`superseded_previous` vs `skipped_duplicate`), and immutable snapshot revision audit table.
+- **Dry-Run CSV Validation & Transactional Importer (`FR-012`, `FR-013`):**
+  - Downloadable neutral canonical template (`GET /api/v1/imports/csv/template`), interactive column mapping overrides (`CsvImporterCard.tsx`), UTF-8 BOM & quoted CSV parsing, formula-injection blocking (`=`, `+`, `-`, `@`, `\t`), ambiguous slash-date rejection, checksum-bound `STALE_PREVIEW` guard, `Idempotency-Key` commit deduplication, and explicit unverified warnings (`native_template_verified: false`) on `youtube_studio_csv` / `meta_business_csv` presets.
+- **KPI Calculator & Interactive `/analytics` Dashboard (`TSK-012`, `FR-014`, `NFR-006`, `NFR-008`, `NFR-011`):**
+  - Tested KPI engine (`metrics_calculator.py`) matching `docs/examples/expected-calculations.json` (`7.5%`, `1.2%`, `60.0%`, `0.5%`, `6.0 /hr`, loops `>100%`, missing-component `null` preservation), deduplicating cross-posted `EditVersion` production hours (`2.00h` for `28` combined followers -> `14.00 /hr`), and separating `youtube_shorts` (`Views` vs `Engaged Views`) from `instagram_reels` (`Views` vs `IG Reach`).
+  - Interactive `/analytics` page with isolated Personal/Demo workspace switch, Creator Goal banner, Platform & Age Bucket (`6h..720h`) filters, Post Publication Date SVG trend chart, accessible KPI Drill-Down Table (`responsive-table` guidance), and Excluded Publications ledger.
+  - Updated `DELETE /api/v1/projects/{id}?dry_run=true` (`FR-020`) to report cascading `publications` and `metric_snapshots` counts.
+
+### Testing & Evidence
+- `38/38` backend `pytest` tests (`0` `ruff` / `mypy` issues), `5/5` canonical fixture cases, `8/8` frontend Vitest component tests, `4/4` Playwright E2E journeys (`sprint1`, `sprint2`, `sprint3`, `sprint4`) with `0` Axe accessibility violations, and `1.59 ms` p95 empty/small-DB `/analytics/summary` latency.
+
+### Known Limitations
+- Native creator exports for `youtube_studio_csv` and `meta_business_csv` remain unverified against real account exports (`native_template_verified: false`).
+- `NFR-006` latency (`1.59 ms` p95) was measured on an empty/small database; 1,000-publication synthetic scale benchmarking and remaining M2 modules (`FR-015`–`FR-019`: cohorts, experiments, weekly planner, reports) remain deferred to Sprint 5.
+
+---
+
 ## [v0.3.0] — 2026-12-19 — Local Speech Recognition, Speech Analytics & Opening Hook Diagnostics (Phase 2, Sprint 3 / M2 Speech & Hook Slice)
 
 ### Added

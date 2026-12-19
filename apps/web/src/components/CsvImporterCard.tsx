@@ -47,7 +47,7 @@ export function CsvImporterCard({ onImported }: { onImported?: () => void }) {
   const loadBatches = useCallback(async () => {
     try {
       const res = await api.listImportBatches();
-      setBatches(res.items);
+      setBatches(Array.isArray(res) ? res : []);
     } catch {
       // Non-fatal history fetch
     }

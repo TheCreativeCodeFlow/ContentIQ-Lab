@@ -215,7 +215,7 @@ describe("Sprint 4 Analytics Dashboard, CSV Importer, and PublicationsPanel", ()
 
   it("renders separated platform KPIs, deduplicated production effort, replays badge, and dry-run CSV gating", async () => {
     vi.spyOn(api, "getAnalyticsSummary").mockResolvedValue(sampleSummary);
-    vi.spyOn(api, "listImportBatches").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "listImportBatches").mockResolvedValue([]);
     const badPreview: CsvValidationResponse = {
       validation_token: "tok-bad-1234567890",
       import_batch_id: "batch-bad",
@@ -277,7 +277,7 @@ describe("Sprint 4 Analytics Dashboard, CSV Importer, and PublicationsPanel", ()
   });
 
   it("renders PublicationsPanel and expands immutable snapshot history", async () => {
-    vi.spyOn(api, "listPublications").mockResolvedValue({ items: [samplePub], total: 1 });
+    vi.spyOn(api, "listPublications").mockResolvedValue([samplePub]);
     const detail: PublicationDetail = {
       ...samplePub,
       revisions: [
@@ -368,5 +368,31 @@ describe("Sprint 4 Analytics Dashboard, CSV Importer, and PublicationsPanel", ()
     expect(screen.getByText("Superseded")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText("Fixed like typo")).toBeInTheDocument();
+  });
+
+  it("handles empty platform metrics (total_views: null, total_reach omitted) cleanly", async () => {
+    const partialSummary: AnalyticsSummaryResponse = {
+      ...sampleSummary,
+      platforms: {
+        ...sampleSummary.platforms,
+        instagram_reels: {
+          platform: "instagram_reels",
+          metric_regime_note: "ig_unified_views_2025_04",
+          eligible_publications: 0,
+          total_views: null,
+          total_engaged_views: null,
+          kpis: [],
+        },
+      },
+    };
+    vi.spyOn(api, "getAnalyticsSummary").mockResolvedValue(partialSummary);
+    vi.spyOn(api, "listImportBatches").mockResolvedValue([]);
+
+    render(<AnalyticsDashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("platform-section-instagram_reels")).toBeInTheDocument();
+    });
+    expect(screen.getByText(/No eligible Instagram Reels publications/)).toBeInTheDocument();
   });
 });

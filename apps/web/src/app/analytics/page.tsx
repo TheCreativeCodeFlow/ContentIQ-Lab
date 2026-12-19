@@ -190,7 +190,7 @@ export default function AnalyticsDashboardPage() {
 
       {/* Filters Toolbar */}
       <Card>
-        <search>
+        <div role="search">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -282,13 +282,13 @@ export default function AnalyticsDashboardPage() {
                   onChange={(e) => setDateTo(e.target.value)}
                   className="min-h-[40px] w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-slate-100"
                 />
-                <Button type="submit" size="sm">
+                <Button type="submit" size="sm" aria-label="Apply analytics filters" title="Apply analytics filters">
                   <Filter className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
               </div>
             </div>
           </form>
-        </search>
+        </div>
       </Card>
 
       {error && (
@@ -373,11 +373,16 @@ export default function AnalyticsDashboardPage() {
 
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <Badge tone="neutral">Eligible posts: {platSection.eligible_publications}</Badge>
-                    <Badge tone="neutral">Views: {platSection.total_views.toLocaleString()}</Badge>
+                    <Badge tone="neutral">
+                      Views:{" "}
+                      {typeof platSection.total_views === "number"
+                        ? platSection.total_views.toLocaleString()
+                        : "—"}
+                    </Badge>
                     {platKey === "youtube_shorts" && (
                       <Badge tone="accent">
                         Engaged Views:{" "}
-                        {platSection.total_engaged_views !== null
+                        {typeof platSection.total_engaged_views === "number"
                           ? platSection.total_engaged_views.toLocaleString()
                           : "Not reported"}
                       </Badge>
@@ -385,7 +390,7 @@ export default function AnalyticsDashboardPage() {
                     {platKey === "instagram_reels" && (
                       <Badge tone="warn">
                         IG Reach:{" "}
-                        {platSection.total_reach !== null
+                        {typeof platSection.total_reach === "number"
                           ? platSection.total_reach.toLocaleString()
                           : "Not reported"}
                       </Badge>
@@ -412,7 +417,7 @@ export default function AnalyticsDashboardPage() {
                           <p className="text-[11px] font-medium text-slate-400">{kpi.label}</p>
                           <p
                             className={`mt-1 text-xl font-bold ${
-                              kpi.value === null ? "text-slate-500 text-sm" : "text-slate-50"
+                              kpi.value === null ? "text-slate-400 text-sm" : "text-slate-50"
                             }`}
                           >
                             {formatKpiValue(kpi.value, kpi.unit)}
@@ -429,7 +434,7 @@ export default function AnalyticsDashboardPage() {
                               </>
                             )}
                           </p>
-                          <p className="font-mono text-[10px] text-slate-500" title={kpi.formula}>
+                          <p className="font-mono text-[10px] text-slate-400" title={kpi.formula}>
                             {kpi.formula}
                           </p>
                           {kpi.value === null && kpi.unavailable_reason && (
@@ -483,7 +488,7 @@ export default function AnalyticsDashboardPage() {
               <div className="space-y-3">
                 <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/80 p-4">
                   <svg
-                    role="img"
+                    role="group"
                     aria-label={`${TREND_METRIC_LABELS[trendMetric].label} grouped by post publication date`}
                     viewBox="0 0 720 220"
                     className="h-52 w-full min-w-[520px]"
@@ -683,7 +688,7 @@ export default function AnalyticsDashboardPage() {
                         {row.engagement_rate_by_views_pct !== null ? (
                           `${row.engagement_rate_by_views_pct.toFixed(2)}%`
                         ) : (
-                          <span className="text-slate-500" title={row.null_reasons.engagement_rate_by_views}>
+                          <span className="text-slate-400" title={row.null_reasons.engagement_rate_by_views}>
                             —
                           </span>
                         )}

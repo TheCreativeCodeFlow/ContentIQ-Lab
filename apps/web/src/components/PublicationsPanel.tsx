@@ -87,7 +87,7 @@ export function PublicationsPanel({
         edit_version_id: edit.id,
         status: showArchived ? "all" : "active",
       });
-      setPublications(res.items);
+      setPublications(Array.isArray(res) ? res : []);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load publications.");
     } finally {
@@ -633,7 +633,11 @@ export function PublicationsPanel({
 
                 {expanded && (
                   <div className="mt-4 space-y-4 border-t border-slate-800 pt-4">
-                    <form
+                    {loadingDetail || !pubDetail || pubDetail.id !== pub.id ? (
+                      <p className="text-xs text-slate-400">Loading snapshots &amp; revision history...</p>
+                    ) : (
+                      <>
+                        <form
                       onSubmit={(e) => void handleSaveSnapshot(e, pub)}
                       aria-label={`Record or correct snapshot for ${pub.account_label}`}
                       className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-3"
@@ -874,10 +878,7 @@ export function PublicationsPanel({
                       </div>
                     </form>
 
-                    {loadingDetail ? (
-                      <p className="text-xs text-slate-400">Loading immutable revision history...</p>
-                    ) : pubDetail ? (
-                      <div className="space-y-3">
+                        <div className="space-y-3">
                         <div
                           tabIndex={0}
                           role="region"
@@ -952,7 +953,8 @@ export function PublicationsPanel({
                           </div>
                         )}
                       </div>
-                    ) : null}
+                      </>
+                    )}
                   </div>
                 )}
               </div>

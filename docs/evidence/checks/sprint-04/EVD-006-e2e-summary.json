@@ -1,0 +1,10 @@
+{
+  "evidence_id": "EVD-006",
+  "executed_at": "2026-12-19T03:07:54.347Z",
+  "analytics_axe_violations": 0,
+  "project_axe_violations": 0,
+  "persisted_unique_production_hours": 2,
+  "persisted_combined_followers": 28,
+  "persisted_combined_fph": 14,
+  "original_sha256_preserved": true
+}

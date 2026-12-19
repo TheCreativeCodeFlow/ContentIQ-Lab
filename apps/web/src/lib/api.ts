@@ -728,7 +728,7 @@ export const api = {
     if (params?.status) qs.set("status", params.status);
     qs.set("limit", String(params?.limit ?? 100));
     qs.set("offset", String(params?.offset ?? 0));
-    return request<{ items: Publication[]; total: number }>(`/publications?${qs.toString()}`);
+    return request<Publication[]>(`/publications?${qs.toString()}`);
   },
 
   createPublication: (data: {
@@ -841,8 +841,7 @@ export const api = {
       { method: "DELETE" },
     ),
 
-  listImportBatches: () =>
-    request<{ items: ImportBatchSummary[]; total: number }>("/imports"),
+  listImportBatches: () => request<ImportBatchSummary[]>("/imports"),
 
   getAnalyticsSummary: (params?: {
     workspace?: "personal" | "demo";
@@ -1035,10 +1034,11 @@ export interface PlatformAnalyticsSection {
   platform: PlatformType;
   metric_regime_note: string;
   eligible_publications: number;
-  total_views: number;
-  total_engaged_views: number | null;
-  total_reach: number | null;
-  views_vs_engaged_views_distinct: boolean;
+  total_views: number | null;
+  total_engaged_views?: number | null;
+  total_reach?: number | null;
+  total_attributed_followers?: number | null;
+  views_vs_engaged_views_distinct?: boolean;
   kpis: KpiMetricCard[];
 }
 
