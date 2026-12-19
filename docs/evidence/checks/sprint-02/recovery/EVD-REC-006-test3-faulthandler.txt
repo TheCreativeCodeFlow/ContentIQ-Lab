@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- <REPO>/apps/api/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <REPO>/apps/api
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery {"ts": "2026-12-19T01:21:27.526116+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_8656cfdd1589", "method": "POST", "path": "/api/v1/projects", "status_code": 201, "duration_ms": 18}
+{"ts": "2026-12-19T01:21:27.529545+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_165cc03bdd9c", "method": "GET", "path": "/api/v1/projects/ea1b7956-8f01-4265-9a82-503e22db38b9", "status_code": 200, "duration_ms": 2}
+{"ts": "2026-12-19T01:21:27.570408+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_1dda18ddb100", "method": "POST", "path": "/api/v1/edits/422e8bdc-e96e-46a1-9fc9-ccf77fd92a3d/media", "status_code": 200, "duration_ms": 39}
+{"ts": "2026-12-19T01:21:27.574242+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_f292cfb84057", "method": "POST", "path": "/api/v1/projects", "status_code": 201, "duration_ms": 2}
+{"ts": "2026-12-19T01:21:27.576203+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_db1eadd6fc9b", "method": "GET", "path": "/api/v1/projects/155bdb49-b99e-4946-89a1-871b75016e33", "status_code": 200, "duration_ms": 1}
+{"ts": "2026-12-19T01:21:27.592381+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_e5586e39819c", "method": "POST", "path": "/api/v1/edits/10005da6-3b99-42b4-8cbe-175a7cd119f4/media", "status_code": 200, "duration_ms": 15}
+{"ts": "2026-12-19T01:21:27.603263+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_d7337d928c6f", "method": "POST", "path": "/api/v1/edits/422e8bdc-e96e-46a1-9fc9-ccf77fd92a3d/jobs/technical", "status_code": 202, "duration_ms": 9}
+{"ts": "2026-12-19T01:21:27.606678+00:00", "level": "INFO", "logger": "contentiq", "message": "HTTP request handled", "request_id": "req_5e2f169693dc", "method": "POST", "path": "/api/v1/edits/10005da6-3b99-42b4-8cbe-175a7cd119f4/jobs/technical", "status_code": 202, "duration_ms": 2}
+Timeout (0:00:05)!
+Thread 0x000000016ff0f000 [AnyIO worker thread] (most recent call first):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 369 in wait
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/queue.py", line 199 in get
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1113 in run
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000000016ef03000 [asyncio-portal-10dd4c2f0] (most recent call first):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py", line 548 in select
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 2018 in _run_once
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 677 in run_forever
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 706 in run_until_complete
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2621 in run
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/anyio/_core/_eventloop.py", line 83 in run
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/anyio/from_thread.py", line 639 in run_blocking_portal
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1024 in run
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00000001fae79300 (most recent call first):
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/psycopg/connection.py", line 506 in wait
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 113 in execute
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 964 in do_execute
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2000 in _exec_single_context
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1891 in _execute_context
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1686 in _execute_clauseelement
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 526 in _execute_on_connection
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1464 in execute
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 913 in _emit_update_statements
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 86 in save_obj
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 641 in execute
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 465 in execute
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4456 in _flush
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4360 in flush
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1290 in _prepare_impl
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137 in _go
+  File "<string>", line 2 in _prepare_impl
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1316 in commit
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137 in _go
+  File "<string>", line 2 in commit
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2035 in commit
+  File "<REPO>/apps/api/tests/test_worker_and_analysis.py", line 267 in test_skip_locked_single_concurrency_and_stale_recovery
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/python.py", line 157 in pytest_pyfunc_call
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/python.py", line 1671 in runtest
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 178 in pytest_runtest_call
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 246 in <lambda>
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 344 in from_call
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 245 in call_and_report
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 136 in runtestprotocol
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/runner.py", line 117 in pytest_runtest_protocol
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/main.py", line 367 in pytest_runtestloop
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/main.py", line 343 in _main
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/main.py", line 289 in wrap_session
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/main.py", line 336 in pytest_cmdline_main
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "<REPO>/apps/api/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 175 in main
+  File "<string>", line 4 in <module>

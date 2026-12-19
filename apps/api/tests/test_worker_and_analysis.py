@@ -320,3 +320,29 @@ def test_cancel_retry_and_cancelled_never_exposed_as_completed(
     worker = BackgroundWorker(session_factory=worker_session_factory, settings=test_settings)
     assert worker.run_once() == "succeeded"
     assert client.get(f"/api/v1/edits/{edit_id}/analysis-summary").json()["overall_state"] == "completed"
+
+
+def test_claim_and_recover_release_row_locks_across_reused_sessions(
+    client: TestClient,
+    worker_session_factory: sessionmaker[Session],
+    sample_media_dir: Path,
+) -> None:
+    """Regression test: polling claim_next_job when single-concurrency blocks must never hold FOR UPDATE locks."""
+    mp4 = sample_media_dir / "sample_reel.mp4"
+    _, _, edit_id = _create_project_and_ingest(client, mp4, title="Lock Release Regression")
+    job_id = uuid.UUID(client.post(f"/api/v1/edits/{edit_id}/jobs/technical").json()["id"])
+
+    with worker_session_factory() as s1, worker_session_factory() as s2:
+        claimed = claim_next_job(s1, worker_id=f"worker-{os.getpid()}-reg", stale_timeout_sec=30)
+        assert claimed is not None and claimed.id == job_id
+
+        # Second worker session polls while job is running and healthy; must return None AND release all locks.
+        assert claim_next_job(s2, worker_id="worker-999997-reg", stale_timeout_sec=30) is None
+        assert recover_stale_jobs(s2, stale_timeout_sec=30) == 0
+
+        # Updating the running job row on s1 while s2 remains open must complete immediately without blocking.
+        row = s1.get(AnalysisJob, job_id)
+        assert row is not None
+        row.progress_pct = 55
+        s1.commit()
+

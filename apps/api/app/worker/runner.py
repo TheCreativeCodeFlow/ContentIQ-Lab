@@ -90,25 +90,51 @@ def recover_stale_jobs(
     heartbeat_cutoff = now - timedelta(seconds=stale_timeout_sec)
     dead_pid_cutoff = now - timedelta(seconds=2)
 
-    running_jobs = list(
+    # First scan read-only so healthy running jobs are never row-locked with FOR UPDATE.
+    running_snapshots = db.execute(
+        select(
+            AnalysisJob.id,
+            AnalysisJob.worker_id,
+            AnalysisJob.pid,
+            AnalysisJob.heartbeat_at,
+            AnalysisJob.started_at,
+            AnalysisJob.updated_at,
+        ).where(AnalysisJob.status == "running")
+    ).all()
+
+    stale_ids: list[uuid.UUID] = []
+    for jid, w_id, pid, heartbeat_at, started_at, updated_at in running_snapshots:
+        hb = heartbeat_at or started_at or updated_at
+        worker_pid = _parse_worker_pid(w_id)
+        worker_dead = bool(
+            worker_pid is not None
+            and worker_pid != os.getpid()
+            and not _is_pid_running(worker_pid)
+        )
+        pid_dead = bool(pid is not None and not _is_pid_running(pid) and hb <= dead_pid_cutoff)
+        stale_hb = hb <= heartbeat_cutoff
+        if stale_hb or pid_dead or worker_dead:
+            stale_ids.append(jid)
+
+    if not stale_ids:
+        db.rollback()
+        return 0
+
+    stale_jobs = list(
         db.scalars(
-            select(AnalysisJob).where(AnalysisJob.status == "running").with_for_update(skip_locked=True)
+            select(AnalysisJob)
+            .where(AnalysisJob.id.in_(stale_ids), AnalysisJob.status == "running")
+            .with_for_update(skip_locked=True)
         ).all()
     )
     recovered = 0
-    for job in running_jobs:
-        hb = job.heartbeat_at or job.started_at or job.updated_at
+    for job in stale_jobs:
         worker_pid = _parse_worker_pid(job.worker_id)
         worker_dead = bool(
             worker_pid is not None
             and worker_pid != os.getpid()
             and not _is_pid_running(worker_pid)
         )
-        pid_dead = bool(job.pid is not None and not _is_pid_running(job.pid) and hb <= dead_pid_cutoff)
-        stale_hb = hb <= heartbeat_cutoff
-        if not (stale_hb or pid_dead or worker_dead):
-            continue
-
         # If worker crashed abruptly leaving a subprocess PGID alive, terminate that PGID safely.
         if (
             worker_dead
@@ -155,8 +181,7 @@ def recover_stale_jobs(
                 "Recovered stale analysis job",
                 extra={"job_id": str(job.id), "status": job.status, "attempt": job.attempt},
             )
-    if recovered:
-        db.commit()
+    db.commit()
     return recovered
 
 
@@ -171,11 +196,14 @@ def claim_next_job(
     # Prevent concurrent claim races across processes with PostgreSQL xact advisory lock.
     db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _CONCURRENCY_LOCK_KEY})
     recover_stale_jobs(db, stale_timeout_sec=stale_timeout_sec, logger=logger)
+    # Re-acquire xact advisory lock after recover_stale_jobs committed/closed its transaction.
+    db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _CONCURRENCY_LOCK_KEY})
 
     active_running = db.scalar(
         select(AnalysisJob.id).where(AnalysisJob.status == "running").limit(1)
     )
     if active_running is not None:
+        db.commit()
         return None
 
     candidate = db.scalar(
@@ -189,6 +217,7 @@ def claim_next_job(
         .with_for_update(skip_locked=True)
     )
     if candidate is None:
+        db.commit()
         return None
 
     now = utc_now()

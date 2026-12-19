@@ -83,16 +83,31 @@ def run_technical_analysis_pipeline(
         timeout=settings.FFPROBE_TIMEOUT_SECONDS,
         check=False,
     )
-    ffmpeg_ver = (
+    ffmpeg_banner = (
         ver_proc.stdout.splitlines()[0].strip() if ver_proc.stdout else "ffmpeg-unknown"
     )
+    # Extract compact semver token so detector_version always fits String(64).
+    ff_parts = ffmpeg_banner.split()
+    ffmpeg_short = (
+        f"ffmpeg-{ff_parts[2]}"
+        if len(ff_parts) >= 3 and ff_parts[0] == "ffmpeg" and ff_parts[1] == "version"
+        else ffmpeg_banner[:32]
+    )
+    fp_parts = ffprobe_ver.split()
+    ffprobe_short = (
+        f"ffprobe-{fp_parts[2]}"
+        if len(fp_parts) >= 3 and fp_parts[0] == "ffprobe" and fp_parts[1] == "version"
+        else ffprobe_ver[:32]
+    )
     detector_versions = {
-        "ffmpeg": ffmpeg_ver,
-        "ffprobe": ffprobe_ver,
-        "silencedetect": f"{ffmpeg_ver}::silencedetect",
-        "blackdetect": f"{ffmpeg_ver}::blackdetect",
-        "ebur128": f"{ffmpeg_ver}::ebur128",
-        "scdet": f"{ffmpeg_ver}::scdet",
+        "ffmpeg": ffmpeg_short,
+        "ffprobe": ffprobe_short,
+        "ffmpeg_banner": ffmpeg_banner,
+        "ffprobe_banner": ffprobe_ver,
+        "silencedetect": f"{ffmpeg_short}::silencedetect",
+        "blackdetect": f"{ffmpeg_short}::blackdetect",
+        "ebur128": f"{ffmpeg_short}::ebur128",
+        "scdet": f"{ffmpeg_short}::scdet",
     }
 
     derived_root = settings.resolve_path(settings.DERIVED_CACHE_DIR)
@@ -197,7 +212,7 @@ def run_technical_analysis_pipeline(
                     threshold_value=None,
                     severity="info",
                     detector_source="ffprobe",
-                    detector_version=ffprobe_ver,
+                    detector_version=ffprobe_short,
                     observation_key="audio_unavailable:0",
                     explanation=(
                         "No audio stream detected in this file. Audio silence and EBU R128 loudness "
