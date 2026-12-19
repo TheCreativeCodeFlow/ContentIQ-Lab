@@ -12,7 +12,7 @@
 | **5** | `TSK-015` Weekly 6h Planner (`/planner`) & Portable Reports (`/reports`) | **DONE (Backend)** | `5/5 pytest` (`test_sprint5_planner_and_reports` + OpenAPI), `ruff` + `mypy` (`70 files`) clean |
 | **6** | Sprint 5 Frontend UI (`/compare`, `/experiments`, `/planner`, `/reports`, Nav Promotion) | **DONE** | `13/13 Vitest`, `next lint`, `tsc --noEmit`, `next build` (`14/14 routes`) clean |
 | **7** | 1,000-Publication Scale Benchmark (`NFR-006`, `NFR-011`), Regression & E2E | **DONE** | `EVD-004` (`82.97ms`/`109.91ms` p95), `47/47 pytest`, `5/5 Playwright`, `0` Axe violations |
-| **8** | Sprint 5 Docs, Traceability, `validate_docs.py` & `v0.5.0` Release | **IN_PROGRESS** | Authoring `docs/implementation/sprint-05/*`, updating traceability/CHANGELOG & validating |
+| **8** | Sprint 5 Docs, Traceability, `validate_docs.py` & `v0.5.0` Release | **DONE** | Complete Sprint 5 docs, traceability, `validate_docs.py`, `develop`/`main`/`v0.5.0` release |
 
-**Active Work:** Pushing Benchmark, Regression & Playwright E2E evidence checkpoint, then completing Sprint 5 documentation & `v0.5.0` release gate.  
+**Active Work:** Final documentation validation (`validate_docs.py`), `develop`/`main` integration, and `v0.5.0` annotated tag push.  
 **Current Blockers:** None.  
