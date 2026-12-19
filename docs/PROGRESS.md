@@ -1,23 +1,26 @@
 # ContentIQ Lab — Execution Progress Tracker
 
-**Document Version:** 1.1.0  
-**Date:** 2026-12-15  
-**Status:** Phase 1 Sprint 1 Complete (`TSK-001`–`TSK-005` Implemented & Verified)  
-**Purpose:** Track pre-implementation documentation, Sprint 1 implementation progress, validation checks, and next sprint readiness.  
+**Document Version:** 1.2.0  
+**Date:** 2026-12-19  
+**Status:** Phase 1 Complete (`M1 Technical Core` — `v0.2.0`, `TSK-001`–`TSK-008` Implemented & Verified)  
+**Purpose:** Track documentation, Sprint 1–2 implementation progress, validation checks, and next sprint readiness.  
 
 ## Starting Repository State (Pre-Sprint 1)
 
-- **Workspace Path:** `/Users/rahulseervi/Documents/GitHub/ContentIQ-Lab`
+- **Workspace Path:** `<WORKSPACE_ROOT>`
 - **Inspected Date:** 2026-12-15T09:09:52+05:30
-- **Initial State:** Empty Git repo (`main`, no commits) with only `.git/`; followed by pre-implementation `docs/` package.
+- **Initial State:** Empty Git repo (`main`, no commits) with only `.git/`; followed by pre-implementation `docs/` package and `v0.1.0` (`dfecb04`).
 
-## Sprint 1 Task Status (`TSK-001` through `TSK-005`)
+## Sprint 1 & Sprint 2 Task Status (`TSK-001` through `TSK-008`)
 
 | Task ID | Description | Status | Evidence |
 |---|---|---|---|
-| **TSK-001** | Hardware, binary, port & environment diagnostics (Apple M5, 16 GiB RAM, PostgreSQL 16.14, `static-ffmpeg` v7.0, occupied ports avoided) | **DONE** | [EVD-001](./evidence/checks/sprint-01/EVD-001-hardware-env.txt), [environment-report.md](./implementation/sprint-01/environment-report.md) |
-| **TSK-002** | Repo scaffolding (`apps/api`, `apps/web`, `packages/shared`, `infrastructure`, `scripts`, `tests`), lockfiles, `ruff`, `mypy`, `vitest`, `playwright` | **DONE** | [EVD-002](./evidence/checks/sprint-01/EVD-002-dependencies.txt), [EVD-005](./evidence/checks/sprint-01/EVD-005-web-build-vitest.txt) |
-| **TSK-003** | PostgreSQL M1 schema (`creator_profiles`, `content_projects`, `edit_versions`, `time_logs`, `analysis_jobs`, `technical_observations`) & Alembic upgrade/downgrade test | **DONE** | [EVD-003](./evidence/checks/sprint-01/EVD-003-alembic-migrations.txt), [database-implementation.md](./implementation/sprint-01/database-implementation.md) |
-| **TSK-004** | FastAPI core, `127.0.0.1` Host/Origin loopback guard, `/health`, `/overview`, `/profile` | **DONE** | [EVD-004](./evidence/checks/sprint-01/EVD-004-pytest-ruff-mypy.txt), [EVD-007](./evidence/checks/sprint-01/EVD-007-live-api-responses.txt) |
-| **TSK-005** | Project/Edit CRUD, 7-category Production Time Tracker, non-destructive `.mp4`/`.mov` ingestion, SHA-256 duplicate detection, byte-range streaming & Next.js 7-page dark UI | **DONE** | [EVD-004](./evidence/checks/sprint-01/EVD-004-pytest-ruff-mypy.txt), [EVD-006](./evidence/checks/sprint-01/EVD-006-playwright-e2e-a11y.txt) |
-| **TSK-006+** | Sprint 2+ (`SKIP LOCKED` FFmpeg technical worker, Whisper ASR, CSV import, Cohort, Experiments) | **PENDING (Sprint 2)** | Deferred by design |
+| **TSK-001** | Hardware, binary, port & environment diagnostics (Apple M5, 16 GiB RAM, PostgreSQL 16.14, `static-ffmpeg` v7.0, occupied ports avoided) | **DONE** | [EVD-001 (S1)](./evidence/checks/sprint-01/EVD-001-hardware-env.txt), [environment-report.md](./implementation/sprint-01/environment-report.md) |
+| **TSK-002** | Repo scaffolding (`apps/api`, `apps/web`, `packages/shared`, `infrastructure`, `scripts`, `tests`), lockfiles, `ruff`, `mypy`, `vitest`, `playwright` | **DONE** | [EVD-002 (S1)](./evidence/checks/sprint-01/EVD-002-dependencies.txt), [EVD-005 (S1)](./evidence/checks/sprint-01/EVD-005-web-build-vitest.txt) |
+| **TSK-003** | PostgreSQL M1 schema (`creator_profiles`, `content_projects`, `edit_versions`, `time_logs`, `analysis_jobs`, `technical_observations`) & Alembic upgrade/downgrade test | **DONE** | [EVD-003 (S1)](./evidence/checks/sprint-01/EVD-003-alembic-migrations.txt), [database-implementation.md](./implementation/sprint-01/database-implementation.md) |
+| **TSK-004** | FastAPI core, `127.0.0.1` Host/Origin loopback guard, `/health`, `/overview`, `/profile` | **DONE** | [EVD-004 (S1)](./evidence/checks/sprint-01/EVD-004-pytest-ruff-mypy.txt), [EVD-007 (S1)](./evidence/checks/sprint-01/EVD-007-live-api-responses.txt) |
+| **TSK-005** | Project/Edit CRUD, 7-category Production Time Tracker, non-destructive `.mp4`/`.mov` ingestion, SHA-256 duplicate detection, byte-range streaming & Next.js 7-page dark UI | **DONE** | [EVD-004 (S1)](./evidence/checks/sprint-01/EVD-004-pytest-ruff-mypy.txt), [EVD-006 (S1)](./evidence/checks/sprint-01/EVD-006-playwright-e2e-a11y.txt) |
+| **TSK-006** | PostgreSQL `FOR UPDATE SKIP LOCKED` single-concurrency worker, modular FFmpeg pipeline (`silencedetect`, `blackdetect`, `ebur128`, `scdet`), cancel/retry, Alembic `0002`, and OpenAPI endpoints | **DONE** | [EVD-002 (S2)](./evidence/checks/sprint-02/EVD-002-backend-pytest-ruff-mypy.txt), [worker-architecture.md](./implementation/sprint-02/worker-architecture.md) |
+| **TSK-007** | Interactive synchronized timeline (colors+symbols+filters+tooltips), clickable observation seek cards, upgraded `<video>` speed/volume/keyboard controls, 9 UI states | **DONE** | [EVD-003 (S2)](./evidence/checks/sprint-02/EVD-003-frontend-lint-typecheck-test-build.txt), [timeline-ui.md](./implementation/sprint-02/timeline-ui.md) |
+| **TSK-008** | 14-fixture synthetic accuracy suite (`14/14` pass), Apple M5 performance benchmarks (`0.891s` on 60s 1080p), `SIGKILL` crash recovery, derived cleanup, Playwright 16-step E2E + 0 Axe violations, M1 release gate (`v0.2.0`) | **DONE** | [EVD-004 (S2)](./evidence/checks/sprint-02/EVD-004-synthetic-accuracy.json), [EVD-005 (S2)](./evidence/checks/sprint-02/EVD-005-performance-benchmarks.json), [EVD-006 (S2)](./evidence/checks/sprint-02/EVD-006-playwright-e2e-and-a11y.txt) |
+| **TSK-009+** | Sprint 3+ (`M2` Whisper ASR, Hook AI, CSV import, Cohort, Experiments; `M3` Ollama/pgvector; `M4` OAuth/Forecasting) | **PENDING (Sprint 3+)** | Deferred by roadmap (`ENABLE_LIVE_API_SYNC=false`, `ENABLE_FORECASTING=false`) |

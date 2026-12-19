@@ -1,10 +1,10 @@
 # ContentIQ Lab
 
-**Local-First Creator Analytics & Pre-Publish Video Workbench (Sprint 1 Foundation)**
+**Local-First Creator Analytics & Pre-Publish Video Workbench (M1 Technical Core — `v0.2.0`)**
 
-ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1 delivers the M1 Foundation Slice: PostgreSQL persistence, creator profile & weekly budget configuration, content project & edit versioning, non-destructive `.mp4`/`.mov` ingestion with SHA-256 verification & byte-range streaming, and deduplicated production time tracking.
+ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–2 delivers the complete **M1 Technical Core**: PostgreSQL persistence, creator profile & weekly budget configuration, content project & edit versioning, non-destructive `.mp4`/`.mov` ingestion with SHA-256 verification & byte-range streaming, deduplicated production time tracking, PostgreSQL `FOR UPDATE SKIP LOCKED` local FFmpeg analysis worker (`silencedetect`, `blackdetect`, `ebur128`, `scdet`), and interactive click-to-seek timeline review UI.
 
-> **Current Stage:** Phase 1 — Sprint 1 (`TSK-001` through `TSK-005`) implemented and locally verified. Sprint 2+ modules (Whisper ASR, Hook Suggestions, CSV/Analytics, Experiments, Ollama Assistant, Gated Forecasting) are intentionally deferred and disabled.
+> **Current Stage:** Phase 1 — M1 Technical Core (`TSK-001` through `TSK-008`, `v0.2.0`) implemented and verified. M2–M4 modules (Whisper ASR, Hook Suggestions, CSV/Analytics, Experiments, Ollama Assistant, Gated Forecasting) remain deferred to Sprint 3+.
 
 ---
 
@@ -62,9 +62,18 @@ ContentIQ-Lab/
 
 ## Startup & Shutdown
 
-- **Start Isolated DB, Run Migrations, Start API & Web:**
+- **Start Isolated DB, Run Migrations, Start API, Background Worker & Web:**
   ```bash
   ./scripts/start_dev.sh
+  ```
+- **Run Single Background Worker Manually (optional for debugging):**
+  ```bash
+  cd apps/api && .venv/bin/python -m app.worker
+  ```
+- **Synthetic Accuracy & Performance Benchmarks (`TSK-008`):**
+  ```bash
+  apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py
+  apps/api/.venv/bin/python scripts/benchmark_analysis.py
   ```
 - **Local URLs:**
   - Frontend UI: `http://127.0.0.1:3001`
@@ -104,7 +113,7 @@ cd apps/api && .venv/bin/pytest -v && .venv/bin/ruff check app alembic tests && 
 cd apps/web && npm run lint && npm run typecheck && npm run test && npm run build
 
 # End-to-End Playwright + Axe accessibility suite (requires services started via ./scripts/start_dev.sh)
-cd tests && npx playwright test
+cd tests && NO_PROXY=127.0.0.1,localhost npx playwright test
 
 # Documentation & OpenAPI consistency check
 python3 docs/scripts/validate_docs.py

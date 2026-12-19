@@ -94,8 +94,6 @@ def parse_scene_stderr(
         "estimated_avg_shot_ms": avg_shot_ms,
         "median_shot_ms": median_shot_ms,
         "longest_shot_ms": longest_shot_ms,
-        "note": (
-            "Structural shot timing only; not a predictor of viewer retention or quality."
-        ),
+        "note": ("Structural shot timing only; not a predictor of viewer retention or quality."),
     }
     return observations, summary

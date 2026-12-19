@@ -517,6 +517,107 @@ def test_corrupted_media_and_project_delete_during_active_processing(
     assert valid_clip.exists()
 
 
+def test_real_subprocess_worker_sigkill_crash_recovery_and_db_resilience(
+    client: TestClient,
+    test_settings: Settings,
+    worker_session_factory: sessionmaker[Session],
+    tmp_path: Path,
+) -> None:
+    """Spawn a real worker subprocess, SIGKILL mid-analysis, and verify automatic crash recovery."""
+    import os as _os
+    import signal as _signal
+
+    ff, _ = resolve_ffmpeg_binaries(test_settings)
+    assert ff
+    clip = tmp_path / "sigkill_crash.mp4"
+    subprocess.run(
+        [
+            ff,
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=s=1920x1080:r=30:d=45.0",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=440:r=48000:d=45.0",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            str(clip),
+        ],
+        check=True,
+    )
+    _, _, edit_id = _create_project_and_ingest(client, clip, title="SIGKILL Crash Clip")
+    job_id = client.post(f"/api/v1/edits/{edit_id}/jobs/technical").json()["id"]
+
+    env = _os.environ.copy()
+    env["DATABASE_URL"] = TEST_DB_URL
+    env["DERIVED_CACHE_DIR"] = str(test_settings.resolve_path(test_settings.DERIVED_CACHE_DIR))
+    env["LOG_DIR"] = str(test_settings.resolve_path(test_settings.LOG_DIR))
+    env["WORKER_POLL_INTERVAL_SEC"] = "0.1"
+
+    api_dir = Path(__file__).resolve().parents[1]
+    proc = subprocess.Popen(
+        [str(api_dir / ".venv/bin/python"), "-m", "app.worker"],
+        cwd=str(api_dir),
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    try:
+        t_start = time.monotonic()
+        seen_running = False
+        while time.monotonic() - t_start < 10.0:
+            st = client.get(f"/api/v1/jobs/{job_id}").json()
+            if st["status"] == "running":
+                seen_running = True
+                break
+            time.sleep(0.05)
+        assert seen_running, "Subprocess worker did not claim job within 10s"
+
+        # Abruptly crash worker with SIGKILL mid-processing.
+        _os.kill(proc.pid, _signal.SIGKILL)
+        proc.wait(timeout=5)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+    # Recovery worker picks up dead-PID running job immediately, purges orphan PGID & temp dirs,
+    # and finishes cleanly on attempt 2.
+    recovery_worker = BackgroundWorker(
+        session_factory=worker_session_factory, settings=test_settings
+    )
+    outcome = recovery_worker.run_once()
+    assert outcome == "succeeded"
+    final = client.get(f"/api/v1/jobs/{job_id}").json()
+    assert final["status"] == "succeeded"
+    assert final["attempt"] == 2
+
+    # Transient DB connection error in claim loop raises cleanly.
+    from sqlalchemy.exc import OperationalError
+
+    def failing_factory() -> Session:
+        raise OperationalError("SELECT 1", {}, Exception("simulated DB blip"))
+
+    bad_worker = BackgroundWorker(
+        session_factory=failing_factory,  # type: ignore[arg-type]
+        settings=test_settings,
+    )
+    with pytest.raises(OperationalError):
+        bad_worker.run_once()
+
+
 def test_reanalysis_edge_cases_and_job_history(
     client: TestClient,
     test_settings: Settings,

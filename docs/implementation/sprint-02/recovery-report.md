@@ -1,7 +1,7 @@
 # Sprint 2 Interrupted Execution — Recovery Report
 
 **Recovery Timestamp (UTC):** 2026-12-19T01:18:37Z  
-**Repository:** `/Users/rahulseervi/Documents/GitHub/ContentIQ-Lab` (`https://github.com/TheCreativeCodeFlow/ContentIQ-Lab.git`)  
+**Repository:** `<WORKSPACE_ROOT>` (`https://github.com/TheCreativeCodeFlow/ContentIQ-Lab.git`)  
 **Previous Verified Release:** `v0.1.0` (`dfecb042b84405528942efb5ba2354895772ecd6`)
 
 ---

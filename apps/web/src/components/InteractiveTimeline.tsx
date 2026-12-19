@@ -196,7 +196,7 @@ export function InteractiveTimeline({
                 width: isPoint ? "14px" : `${spanPct}%`,
                 transform: isPoint ? "translateX(-50%)" : undefined,
               }}
-              className={`absolute top-2 bottom-2 flex items-center justify-center rounded border text-[10px] font-bold text-slate-950 shadow-sm transition-transform hover:z-20 hover:scale-y-110 focus:z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer ${meta.trackClass}`}
+              className={`absolute top-2 bottom-2 flex items-center justify-center rounded border text-[10px] font-bold text-slate-950 shadow-sm transition-transform ${isPoint ? "z-10" : "z-0"} hover:z-20 hover:scale-y-110 focus:z-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer ${meta.trackClass}`}
             >
               <span aria-hidden="true" className="truncate px-0.5">
                 {meta.symbol}

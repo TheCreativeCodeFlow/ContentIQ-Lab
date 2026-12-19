@@ -1,8 +1,8 @@
 # ContentIQ Lab — Validation Report & Verification Log
 
-**Document Version:** 1.1.0  
-**Date:** 2026-12-15  
-**Status:** Sprint 1 Verified (Documentation + Implementation + E2E + Accessibility)  
+**Document Version:** 1.2.0  
+**Date:** 2026-12-19  
+**Status:** Sprint 2 Verified — M1 Complete (`v0.2.0`: Technical Engine + Interactive Timeline + Reliability Gate)  
 **Purpose:** Record exact reproducible validation commands, tool versions, raw outputs, failed checks found and fixed, and remaining gaps for Sprint 2+.  
 **Dependencies:** [scripts/validate_docs.py](./scripts/validate_docs.py), [doc_validation_report.txt](./evidence/checks/doc_validation_report.txt), [testing-report.md](./implementation/sprint-01/testing-report.md)  
 
@@ -28,6 +28,11 @@
 | **Web Lint, Types, Vitest & Build** | `npm run lint && npm run typecheck && npm run test && npm run build` | **PASS (2/2 Vitest, 9/9 routes built)** | [EVD-005](./evidence/checks/sprint-01/EVD-005-web-build-vitest.txt) |
 | **Playwright 13-Step E2E & Axe A11y** | `NO_PROXY=127.0.0.1,localhost npx playwright test` | **PASS (1/1 journey, 0 Axe violations, 7 screenshots)** | [EVD-006](./evidence/checks/sprint-01/EVD-006-playwright-e2e-a11y.txt) |
 | **Live Loopback Verification** | `curl --noproxy '*' http://127.0.0.1:8000/api/v1/health` & `http://127.0.0.1:3001/` | **PASS (200 OK)** | [EVD-007](./evidence/checks/sprint-01/EVD-007-live-api-responses.txt) |
+| **Sprint 2 Pytest + Ruff + Mypy (`TSK-006`..`008`)** | `.venv/bin/pytest -vv && .venv/bin/ruff check app tests && .venv/bin/mypy app` | **PASS (25/25 tests, 0 lint, 0 mypy across 42 files)** | [EVD-002 (S2)](./evidence/checks/sprint-02/EVD-002-backend-pytest-ruff-mypy.txt) |
+| **Sprint 2 Web Lint, Types, Vitest & Build** | `npm run lint && typecheck && test && build` | **PASS (3/3 Vitest, 9/9 routes built)** | [EVD-003 (S2)](./evidence/checks/sprint-02/EVD-003-frontend-lint-typecheck-test-build.txt) |
+| **14-Fixture Accuracy Suite** | `apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py` | **PASS (`14/14` fixtures within tolerances)** | [EVD-004 (S2)](./evidence/checks/sprint-02/EVD-004-synthetic-accuracy.json) |
+| **Apple M5 Hardware Benchmarks** | `apps/api/.venv/bin/python scripts/benchmark_analysis.py` | **PASS (`0.891s` 60s 1080p, `0.21s` cancel, `0.21ms` queue claim)** | [EVD-005 (S2)](./evidence/checks/sprint-02/EVD-005-performance-benchmarks.json) |
+| **Sprint 1+2 Playwright E2E + Axe A11y** | `NO_PROXY=127.0.0.1,localhost npx playwright test` | **PASS (`2/2` journeys, 0 Axe violations, 5 Sprint 2 screenshots)** | [EVD-006 (S2)](./evidence/checks/sprint-02/EVD-006-playwright-e2e-and-a11y.txt) |
 
 ---
 
@@ -36,10 +41,11 @@
 - **Pre-Implementation Doc Checks:** Fixed 1 missing `./validation.md` link and 21 unquoted CSV fields; corrected Redis 8 `AGPLv3` tri-license, Instagram Login FB-Page rules, provisional 30-project ML threshold wording, and Sprint 1 API/DB schema consistency.
 - **Sprint 1 Implementation & E2E Checks:** Fixed `Badge` missing `...props` forwarding (`data-testid="edit-total-hours"`), fixed Playwright client-navigation race on `/library` -> `/projects/[id]`, added `--noproxy '*'` / `NO_PROXY=127.0.0.1,localhost` for loopback checks behind sandbox HTTP proxy, and resolved stale `api.pid` handling on server restart.
 
+- **Sprint 2 Recovery & Defect Fixes:** Diagnosed and fixed `FOR UPDATE` row-lock self-deadlock in `recover_stale_jobs()` / `claim_next_job()`, `Decimal` JSONB error on `fps`, `VARCHAR(64)` truncation on `detector_version`, macOS `killpg` zombie `PermissionError` in `runner.py`, z-order overlap on timeline point markers (`InteractiveTimeline.tsx`), and clearing ingested file path input (`MediaWorkspace.tsx`).
+
 ---
 
-## 4. Remaining Gaps (Queued for Sprint 2+)
+## 4. Remaining Gaps (Queued for Sprint 3+)
 
-1. Background FFmpeg technical analysis worker (`TSK-006`: `silencedetect`, `blackdetect`, `ebur128`, `scdet`) — schema provisioned, execution in Sprint 2.
-2. M2–M4 modules (`Whisper`, `Hook suggestions`, `CSV import`, `Cohort`, `Experiments`, `Ollama`, `Forecasting`) — intentionally disabled/deferred.
-3. Real creator DaVinci Resolve exports and live YouTube Studio / Meta Business Suite CSVs — still to be inspected in M2.
+1. M2–M4 modules (`Whisper` EN/HI/Hinglish transcription `TSK-009`, `Hook suggestions`, `CSV import`, `Cohort`, `Experiments`, `Ollama`, `Forecasting`) — intentionally disabled/deferred to Sprint 3+.
+2. Real creator DaVinci Resolve `.mov` exports and live YouTube Studio / Meta Business Suite CSVs — queued for M2 evaluation.

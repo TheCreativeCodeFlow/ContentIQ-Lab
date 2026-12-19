@@ -1,0 +1,106 @@
+{
+  "hardware": {
+    "machine_arch": "arm64",
+    "cpu_brand": "Apple M5",
+    "logical_cpus": 10,
+    "unified_memory_gb": 16.0,
+    "macos_version": "27.2.1",
+    "ffmpeg_binary": "static-ffmpeg-7.0-darwin_arm64"
+  },
+  "benchmarks": [
+    {
+      "case": "BM-15s-1080p",
+      "duration_sec": 15,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "file_size_mb": 27.85,
+      "runs_sec": [
+        0.38,
+        0.526
+      ],
+      "mean_sec": 0.453,
+      "real_time_factor": 0.0302,
+      "peak_rss_mb": 274.86,
+      "temp_bytes_peak": 0,
+      "observations_produced": 1,
+      "nfr004_target_sec": null,
+      "nfr004_pass": null
+    },
+    {
+      "case": "BM-30s-1080p",
+      "duration_sec": 30,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "file_size_mb": 55.74,
+      "runs_sec": [
+        0.538,
+        0.693
+      ],
+      "mean_sec": 0.615,
+      "real_time_factor": 0.0205,
+      "peak_rss_mb": 274.86,
+      "temp_bytes_peak": 0,
+      "observations_produced": 1,
+      "nfr004_target_sec": null,
+      "nfr004_pass": null
+    },
+    {
+      "case": "BM-60s-1080p",
+      "duration_sec": 60,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "file_size_mb": 111.48,
+      "runs_sec": [
+        0.891,
+        0.891
+      ],
+      "mean_sec": 0.891,
+      "real_time_factor": 0.0149,
+      "peak_rss_mb": 274.86,
+      "temp_bytes_peak": 0,
+      "observations_produced": 1,
+      "nfr004_target_sec": 15.0,
+      "nfr004_pass": true
+    },
+    {
+      "case": "BM-180s-1080p",
+      "duration_sec": 180,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "file_size_mb": 334.41,
+      "runs_sec": [
+        2.599
+      ],
+      "mean_sec": 2.599,
+      "real_time_factor": 0.0144,
+      "peak_rss_mb": 277.14,
+      "temp_bytes_peak": 0,
+      "observations_produced": 1,
+      "nfr004_target_sec": null,
+      "nfr004_pass": null
+    },
+    {
+      "case": "BM-60s-4K",
+      "duration_sec": 60,
+      "resolution": "3840x2160",
+      "fps": 30,
+      "file_size_mb": 434.87,
+      "runs_sec": [
+        2.667
+      ],
+      "mean_sec": 2.667,
+      "real_time_factor": 0.0444,
+      "peak_rss_mb": 824.58,
+      "temp_bytes_peak": 0,
+      "observations_produced": 1,
+      "nfr004_target_sec": null,
+      "nfr004_pass": null
+    }
+  ],
+  "worker_metrics": {
+    "worker_claim_status": "succeeded",
+    "queue_claim_delay_ms": 0.21,
+    "e2e_15s_1080p_worker_ms": 541.47,
+    "live_cancellation_latency_ms": 210.14
+  }
+}
