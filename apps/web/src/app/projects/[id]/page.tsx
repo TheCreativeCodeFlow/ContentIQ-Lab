@@ -18,6 +18,7 @@ import { MediaWorkspace } from "@/components/MediaWorkspace";
 import { TechnicalAnalysisPanel } from "@/components/TechnicalAnalysisPanel";
 import { TranscriptWorkspace } from "@/components/TranscriptWorkspace";
 import { HookDiagnosticsPanel } from "@/components/HookDiagnosticsPanel";
+import { PublicationsPanel } from "@/components/PublicationsPanel";
 import { TimeTrackerPanel } from "@/components/TimeTrackerPanel";
 
 export default function ProjectDetailPage() {
@@ -328,6 +329,12 @@ export default function ProjectDetailPage() {
             >
               Opening Hooks
             </a>
+            <a
+              href="#publications-panel"
+              className="rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 hover:border-sky-400/50 hover:text-sky-200"
+            >
+              Publications &amp; Snapshots
+            </a>
           </nav>
           <MediaWorkspace
             edit={activeEdit}
@@ -359,6 +366,7 @@ export default function ProjectDetailPage() {
               setSeekSignal((prev) => ({ sec, token: (prev?.token ?? 0) + 1 }))
             }
           />
+          <PublicationsPanel edit={activeEdit} />
           <TimeTrackerPanel
             edit={activeEdit}
             onEffortChanged={(mins) => handleEditEffortUpdated(activeEdit.id, mins)}
@@ -385,6 +393,8 @@ export default function ProjectDetailPage() {
             <li>Edit versions: {deletePreview.impact.edit_versions}</li>
             <li>Time logs: {deletePreview.impact.time_logs}</li>
             <li>Technical observations: {deletePreview.impact.observations}</li>
+            <li>Publications: {deletePreview.impact.publications ?? 0}</li>
+            <li>Metric snapshots: {deletePreview.impact.metric_snapshots ?? 0}</li>
             <li>Managed cache bytes: {deletePreview.impact.derived_cache_bytes}</li>
           </ul>
         )}

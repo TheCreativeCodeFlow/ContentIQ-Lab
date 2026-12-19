@@ -1,0 +1,483 @@
+{
+  "evidence_id": "EVD-001 (S4 Reconciliation)",
+  "reconciled_sources": [
+    "docs/evidence/checks/sprint-03/EVD-004-whisper-benchmarks.json",
+    "docs/evidence/checks/sprint-03/EVD-005-accuracy-and-hook-evaluation.json"
+  ],
+  "en_wer_reconciliation": {
+    "explanation": "EVD-004's five zero-WER English runs used clean Samantha/Daniel utterances without leading silence or split compounds: SP-MULTISPEAKER used Samantha for 'Three things slowed down my video exports.' then Daniel for 'First, unindexed logs. Second, bloated caches.' By contrast, EVD-005 EVAL-EN-SIL-PAD fed Daniel alone after 1.5s anullsrc padding on 'Three things slowed down my exports. First, unindexed logs.', and small decoded 'Three' -> '3' (+1 edit) and 'unindexed' -> 'an indexed' (+2 edits) = 3 edits / 9 normalized tokens = 0.3333 WER.",
+    "evd004_small_en": [
+      {
+        "clip_id": "SP-EN",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "ref_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+        "hyp_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware."
+      },
+      {
+        "clip_id": "SP-BGM",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "ref_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+        "hyp_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware."
+      },
+      {
+        "clip_id": "SP-QUIET",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 8,
+          "hyp_tokens": 8,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 8,
+          "hyp_tokens": 8,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 8,
+          "hyp_tokens": 8,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "ref_text": "Quiet speech check on an Apple Silicon microphone.",
+        "hyp_text": "Quiet speech check on an Apple Silicon microphone."
+      },
+      {
+        "clip_id": "SP-FAST",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 18,
+          "hyp_tokens": 18,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 18,
+          "hyp_tokens": 18,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 18,
+          "hyp_tokens": 18,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "ref_text": "Why did your database query lock during testing? Because an uncommitted read kept holding an exclusive row lock.",
+        "hyp_text": "Why did your database query lock during testing? Because an uncommitted read kept holding an exclusive row lock."
+      },
+      {
+        "clip_id": "SP-MULTISPEAKER",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "ref_text": "Three things slowed down my video exports. First, unindexed logs. Second, bloated caches.",
+        "hyp_text": "Three things slowed down my video exports. First, unindexed logs. Second, bloated caches."
+      }
+    ],
+    "evd005_all": [
+      {
+        "id": "EVAL-EN-01",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_eval": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "normalized_bench": {
+          "ref_tokens": 16,
+          "hyp_tokens": 16,
+          "word_edits": 0,
+          "wer": 0.0,
+          "char_edits": 0,
+          "cer": 0.0
+        },
+        "glossary_analysis": null,
+        "ref_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+        "hyp_text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware."
+      },
+      {
+        "id": "EVAL-EN-SIL-PAD",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 9,
+          "hyp_tokens": 10,
+          "word_edits": 5,
+          "wer": 0.5556,
+          "char_edits": 9,
+          "cer": 0.1525
+        },
+        "normalized_eval": {
+          "ref_tokens": 9,
+          "hyp_tokens": 10,
+          "word_edits": 3,
+          "wer": 0.3333,
+          "char_edits": 7,
+          "cer": 0.125
+        },
+        "normalized_bench": {
+          "ref_tokens": 9,
+          "hyp_tokens": 10,
+          "word_edits": 3,
+          "wer": 0.3333,
+          "char_edits": 7,
+          "cer": 0.125
+        },
+        "glossary_analysis": null,
+        "ref_text": "Three things slowed down my exports. First, unindexed logs.",
+        "hyp_text": "3 things slowed down my exports, first, an indexed logs."
+      },
+      {
+        "id": "EVAL-HI-01",
+        "forced_lang": "hi",
+        "detected_lang": "hi",
+        "raw": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 6,
+          "wer": 0.4615,
+          "char_edits": 10,
+          "cer": 0.1429
+        },
+        "normalized_eval": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 5,
+          "wer": 0.3846,
+          "char_edits": 9,
+          "cer": 0.1304
+        },
+        "normalized_bench": {
+          "ref_tokens": 13,
+          "hyp_tokens": 13,
+          "word_edits": 6,
+          "wer": 0.4615,
+          "char_edits": 10,
+          "cer": 0.1429
+        },
+        "glossary_analysis": null,
+        "ref_text": "नमस्ते दोस्तों आज हम अपने लोकल कंप्यूटर पर प्राइवेसी टेस्ट कर रहे हैं।",
+        "hyp_text": "नमस्ती दुस्तो आज हम अपने लोकल कम्तुटर पर प्राईवेसी टेस्त कर रहे हैं"
+      },
+      {
+        "id": "EVAL-HINGLISH-AUTO",
+        "forced_lang": "auto",
+        "detected_lang": "hi",
+        "raw": {
+          "ref_tokens": 11,
+          "hyp_tokens": 11,
+          "word_edits": 8,
+          "wer": 0.7273,
+          "char_edits": 51,
+          "cer": 0.7391
+        },
+        "normalized_eval": {
+          "ref_tokens": 11,
+          "hyp_tokens": 11,
+          "word_edits": 8,
+          "wer": 0.7273,
+          "char_edits": 51,
+          "cer": 0.7391
+        },
+        "normalized_bench": {
+          "ref_tokens": 11,
+          "hyp_tokens": 11,
+          "word_edits": 8,
+          "wer": 0.7273,
+          "char_edits": 51,
+          "cer": 0.7391
+        },
+        "glossary_analysis": {
+          "prompt": "Technical Hinglish tutorial: PostgreSQL, FFmpeg, ContentIQ Lab",
+          "terms_present_in_prompt": [
+            "PostgreSQL",
+            "FFmpeg"
+          ],
+          "terms_missing_from_prompt": [
+            "worker",
+            "pipeline",
+            "actually",
+            "works"
+          ],
+          "terms_recovered_in_hyp": []
+        },
+        "ref_text": "आज हम देखेंगे कि PostgreSQL worker and FFmpeg pipeline actually works",
+        "hyp_text": "अज हम देखेंगे कि पोस्टगर स्कुल वरकर अन्प्मपेग पाइप्लाएन अक्चोली वरक्स"
+      },
+      {
+        "id": "EVAL-HINGLISH-EN",
+        "forced_lang": "en",
+        "detected_lang": "en",
+        "raw": {
+          "ref_tokens": 11,
+          "hyp_tokens": 10,
+          "word_edits": 6,
+          "wer": 0.5455,
+          "char_edits": 21,
+          "cer": 0.3043
+        },
+        "normalized_eval": {
+          "ref_tokens": 11,
+          "hyp_tokens": 10,
+          "word_edits": 5,
+          "wer": 0.4545,
+          "char_edits": 20,
+          "cer": 0.2899
+        },
+        "normalized_bench": {
+          "ref_tokens": 11,
+          "hyp_tokens": 10,
+          "word_edits": 5,
+          "wer": 0.4545,
+          "char_edits": 20,
+          "cer": 0.2899
+        },
+        "glossary_analysis": {
+          "prompt": "Technical Hinglish tutorial: aaj hum dekhenge PostgreSQL worker FFmpeg pipeline",
+          "terms_present_in_prompt": [
+            "PostgreSQL",
+            "worker",
+            "FFmpeg",
+            "pipeline"
+          ],
+          "terms_missing_from_prompt": [
+            "actually",
+            "works"
+          ],
+          "terms_recovered_in_hyp": [
+            "PostgreSQL",
+            "worker",
+            "FFmpeg",
+            "pipeline",
+            "actually",
+            "works"
+          ]
+        },
+        "ref_text": "आज हम देखेंगे कि PostgreSQL worker and FFmpeg pipeline actually works",
+        "hyp_text": "Aaj hum dekhenge ki PostgreSQL worker FFmpeg pipeline actually works."
+      }
+    ]
+  },
+  "hook_evaluation_reconciliation": {
+    "total_cases": 10,
+    "any_label_recall": 1.0,
+    "any_label_tp": 10,
+    "extra_multi_label_emissions": 3,
+    "single_label_micro_precision_against_single_expected": 0.7692,
+    "single_exact_set_matches": 7,
+    "scoring_convention_note": "evaluate_sprint3_accuracy.py had single-label expected values (not full multi-label ground truth). In HK-01 ('Why did our PostgreSQL worker fail?') and HK-08 ('Last week a crashed job locked our local test database.'), the analyzer emitted two legitimate labels (question+problem and problem+story_opening). Rule priority in _classify_opening_text currently checks 'problem' before 'story_opening', so HK-08's primary hook_label is 'problem' while 'story_opening' is present in categories[]. Full multi-label human-annotated ground truth is unavailable and recorded as a limitation.",
+    "cases": [
+      {
+        "id": "HK-01",
+        "expected": "question",
+        "predicted": [
+          "problem",
+          "question"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-02",
+        "expected": "problem",
+        "predicted": [
+          "problem"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-03",
+        "expected": "result",
+        "predicted": [
+          "result"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-04",
+        "expected": "curiosity",
+        "predicted": [
+          "curiosity"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-05",
+        "expected": "challenge",
+        "predicted": [
+          "challenge"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-06",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-07",
+        "expected": "personal_introduction",
+        "predicted": [
+          "personal_introduction"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-08",
+        "expected": "story_opening",
+        "predicted": [
+          "problem",
+          "story_opening"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-09",
+        "expected": "unclassified",
+        "predicted": [
+          "unclassified"
+        ],
+        "hit": true,
+        "extra_categories": [],
+        "primary_in_predicted_set": true
+      },
+      {
+        "id": "HK-10",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction",
+          "story_opening"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "story_opening"
+        ],
+        "primary_in_predicted_set": true
+      }
+    ]
+  },
+  "human_clip_validation_status": "PENDING_NO_USER_CLIPS_SUPPLIED"
+}

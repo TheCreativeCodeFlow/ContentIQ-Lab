@@ -67,14 +67,11 @@ Key HTTP status codes: `400` malformed request, `403` loopback origin violation,
 - `GET/POST /edits/{edit_id}/speech-analytics` (M2 Sprint 3): Computes reproducible multilingual WPM, Active WPM, contextual EN/HI/Hinglish fillers, repetitions, and non-overlapping pauses.
 - `POST /edits/{edit_id}/hooks/analyze` & `GET /edits/{edit_id}/hooks` (M2 Sprint 3): Evaluates 3s/5s/10s opening windows deterministically with boundary timing uncertainty flags and evidence-backed editable hook templates (`FR-010`).
 
-### 3.4 Publications, CSV Import & Deterministic Metrics (M2)
-- `POST /publications`: Links `edit_version_id` to `instagram_reels` or `youtube_shorts` (`packaging_minutes`, `metric_regime` `CLM-016`).
-- `POST /publications/{publication_id}/snapshots`: Manual snapshot entry (`post_age_hours`, `age_bucket_hours`, nullable metrics).
-  - Duplicate exact payload returns `200` with `dedup_action: "skipped_duplicate"` (or `409` if `conflict_mode=strict`).
-  - Newer capture for same `age_bucket_hours` marks old snapshot inactive (`dedup_action: "superseded_previous"`) (`FR-013`).
-- `POST /imports/csv/validate`: Dry-run parses Canonical, YouTube Studio, or Meta Business Suite CSV; returns `valid_rows`, `duplicate_rows`, `superseding_rows`, and `invalid_rows` with exact line/column errors (`FR-012`).
-- `POST /imports/csv/commit`: Commits validated import batch atomically using `import_batch_id` / `Idempotency-Key`.
-- `GET /analytics/summary`: Returns platform-separated KPIs (`engagement_rate_by_views`, `follower_conversion_rate`, `avg_percentage_watched`, `share_rate`, `followers_per_production_hour`), explicit null reasons, and total weekly production hours without cross-post double-counting (`FR-014`).
+### 3.4 Publications, CSV Import & Deterministic Metrics (M2 Sprint 4)
+- `GET /publications`, `POST /publications`, `GET /publications/{publication_id}`, `PATCH /publications/{publication_id}`: Manage publications linked to `edit_version_id` with distinct `account_label`, `external_post_id` or `manual_identity_key`, timezone, packaging minutes, archive status, and immutable `PublicationRevision` trail (`FR-011`).
+- `POST /publications/{publication_id}/snapshots`: Manual snapshot entry and corrections (`captured_at`, `post_age_hours`, `age_bucket_hours`, nullable metrics). Identical payload skips with `dedup_action: "skipped_duplicate"`; changed payload atomically sets prior active revision `is_active = false` and inserts `dedup_action: "superseded_previous"` (`FR-013`).
+- `GET /imports/csv/template`, `POST /imports/csv/validate`, `POST /imports/csv/commit`, `DELETE /imports/csv/preview/{validation_token}`, `GET /imports`: Download neutral template, run checksum-bound dry-run preview (BOM, formula guard, slash-date rejection, `native_template_verified` flag for YT/Meta presets), commit atomically via `validation_token` + `Idempotency-Key`, discard preview, and inspect import batch history (`FR-012`).
+- `GET /analytics/summary`: Returns goal banner, cross-post deduplicated production effort (`unique_production_hours`), platform-separated KPIs (`engagement_rate_by_views_pct`, `follower_conversion_rate_pct`, `avg_percentage_watched`, `share_rate_pct`, `followers_per_production_hour`), explicit null reasons, trend points grouped by post publication date, and excluded publications ledger (`FR-014`).
 
 ### 3.5 Same-Age Cohort Comparison, Experiments, Planner & Reports (M2)
 - `POST /comparisons/cohort`: Compares `publication_id` at `age_bucket_hours` against cohort; returns `included_posts`, `excluded_posts` (every archive post with reason code), spread/IQR, and confounder flags (`FR-015`).

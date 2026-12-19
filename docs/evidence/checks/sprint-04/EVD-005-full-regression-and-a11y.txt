@@ -1,0 +1,190 @@
+=== Evidence ID: EVD-005 ===
+Task IDs: TSK-011, TSK-012
+Scope: Complete Sprint 1-4 Backend, Frontend Unit, and Playwright E2E Regression
+
+$ .venv/bin/ruff format --check app tests
+71 files already formatted
+$ .venv/bin/ruff check app tests
+All checks passed!
+$ .venv/bin/mypy app
+Success: no issues found in 60 source files
+$ .venv/bin/python -X faulthandler -m pytest -vv --maxfail=1 --durations=15
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0 -- <REPO_ROOT>/apps/api/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <REPO_ROOT>/apps/api
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 38 items
+
+tests/test_analyzers_unit.py::test_silence_parser_handles_eof_and_thresholds PASSED [  2%]
+tests/test_analyzers_unit.py::test_black_parser_distinguishes_intervals_without_false_defect_claims PASSED [  5%]
+tests/test_analyzers_unit.py::test_ebur128_parser_preserves_units_and_handles_digital_silence PASSED [  7%]
+tests/test_analyzers_unit.py::test_scene_parser_computes_shot_statistics_accurately PASSED [ 10%]
+tests/test_api_contracts.py::test_health_and_overview_empty_state PASSED [ 13%]
+tests/test_api_contracts.py::test_profile_project_edit_and_time_log_crud PASSED [ 15%]
+tests/test_api_contracts.py::test_sprint1_routes_match_openapi_doc PASSED [ 18%]
+tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream PASSED [ 21%]
+tests/test_media_ingestion_and_integrity.py::test_reject_unsupported_empty_and_malformed_files PASSED [ 23%]
+tests/test_migrations.py::test_alembic_upgrade_downgrade_cycle PASSED    [ 26%]
+tests/test_privacy_and_security.py::test_non_loopback_api_host_rejected PASSED [ 28%]
+tests/test_privacy_and_security.py::test_tst_priv_004_origin_and_host_guard PASSED [ 31%]
+tests/test_sprint4_publications_csv_and_kpis.py::test_kpi_engine_worked_example_loops_nulls_and_crosspost_dedup PASSED [ 34%]
+tests/test_sprint4_publications_csv_and_kpis.py::test_publication_crud_manual_snapshot_correction_and_crosspost_dashboard PASSED [ 36%]
+tests/test_sprint4_publications_csv_and_kpis.py::test_csv_dry_run_bom_formula_validation_stale_preview_and_idempotency PASSED [ 39%]
+tests/test_sprint4_publications_csv_and_kpis.py::test_concurrent_snapshot_writes_prevent_duplicates PASSED [ 42%]
+tests/test_sprint4_publications_csv_and_kpis.py::test_api_routes_exist_with_loopback_app PASSED [ 44%]
+tests/test_transcription_and_hooks_unit.py::test_multilingual_script_detection_and_tokenization PASSED [ 47%]
+tests/test_transcription_and_hooks_unit.py::test_audio_extraction_edge_cases PASSED [ 50%]
+tests/test_transcription_and_hooks_unit.py::test_real_whisper_pipeline_inference_and_cleanup PASSED [ 52%]
+tests/test_transcription_and_hooks_unit.py::test_missing_whisper_binary_and_model_errors PASSED [ 55%]
+tests/test_transcription_and_hooks_unit.py::test_speech_analytics_calculations_fillers_and_pause_union PASSED [ 57%]
+tests/test_transcription_and_hooks_unit.py::test_hook_diagnostics_categories_timing_uncertainty_and_export PASSED [ 60%]
+tests/test_transcription_api_and_worker.py::test_end_to_end_transcription_edit_revision_export_analytics_hooks PASSED [ 63%]
+tests/test_transcription_api_and_worker.py::test_transcription_cancel_and_stale_recovery_and_lock_timeout PASSED [ 65%]
+tests/test_unit_time_and_media.py::test_sanitize_filename PASSED         [ 68%]
+tests/test_unit_time_and_media.py::test_validate_extension PASSED        [ 71%]
+tests/test_unit_time_and_media.py::test_parse_byte_range PASSED          [ 73%]
+tests/test_unit_time_and_media.py::test_compute_sha256_readonly_preserves_file PASSED [ 76%]
+tests/test_worker_and_analysis.py::test_end_to_end_worker_analysis_and_idempotency PASSED [ 78%]
+tests/test_worker_and_analysis.py::test_silent_and_no_audio_edge_cases PASSED [ 81%]
+tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery PASSED [ 84%]
+tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed PASSED [ 86%]
+tests/test_worker_and_analysis.py::test_claim_and_recover_release_row_locks_across_reused_sessions PASSED [ 89%]
+tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes PASSED [ 92%]
+tests/test_worker_and_analysis.py::test_corrupted_media_and_project_delete_during_active_processing PASSED [ 94%]
+tests/test_worker_and_analysis.py::test_real_subprocess_worker_sigkill_crash_recovery_and_db_resilience PASSED [ 97%]
+tests/test_worker_and_analysis.py::test_reanalysis_edge_cases_and_job_history PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  <REPO_ROOT>/apps/api/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 15 durations =============================
+2.50s call     tests/test_transcription_and_hooks_unit.py::test_real_whisper_pipeline_inference_and_cleanup
+2.23s call     tests/test_worker_and_analysis.py::test_real_subprocess_worker_sigkill_crash_recovery_and_db_resilience
+2.11s call     tests/test_transcription_api_and_worker.py::test_end_to_end_transcription_edit_revision_export_analytics_hooks
+1.43s call     tests/test_transcription_api_and_worker.py::test_transcription_cancel_and_stale_recovery_and_lock_timeout
+1.30s call     tests/test_migrations.py::test_alembic_upgrade_downgrade_cycle
+1.28s call     tests/test_worker_and_analysis.py::test_mid_run_cancellation_kills_ffmpeg_and_leaves_no_orphan_processes
+1.21s call     tests/test_worker_and_analysis.py::test_corrupted_media_and_project_delete_during_active_processing
+0.90s call     tests/test_worker_and_analysis.py::test_reanalysis_edge_cases_and_job_history
+0.82s call     tests/test_worker_and_analysis.py::test_skip_locked_single_concurrency_and_stale_recovery
+0.53s call     tests/test_worker_and_analysis.py::test_end_to_end_worker_analysis_and_idempotency
+0.47s call     tests/test_transcription_and_hooks_unit.py::test_audio_extraction_edge_cases
+0.45s setup    tests/test_media_ingestion_and_integrity.py::test_tst_priv_001_mp4_mov_ingest_hash_and_stream
+0.43s call     tests/test_worker_and_analysis.py::test_cancel_retry_and_cancelled_never_exposed_as_completed
+0.29s call     tests/test_worker_and_analysis.py::test_silent_and_no_audio_edge_cases
+0.11s call     tests/test_api_contracts.py::test_sprint1_routes_match_openapi_doc
+======================== 38 passed, 1 warning in 17.12s ========================
+$ npm run lint && npm run typecheck && npm test -- --run
+
+> @contentiq/web@0.1.0 lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+✔ No ESLint warnings or errors
+
+> @contentiq/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @contentiq/web@0.1.0 test
+> vitest run --run
+
+
+ RUN  v3.2.7 <REPO_ROOT>/apps/web
+
+ ✓ src/components/__tests__/ui.test.tsx (3 tests) 41ms
+ ✓ src/components/__tests__/sprint3_transcript_hooks.test.tsx (2 tests) 92ms
+ ✓ src/components/__tests__/sprint4_analytics_ui.test.tsx (3 tests) 121ms
+
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Start at  08:37:38
+   Duration  776ms (transform 183ms, setup 144ms, collect 520ms, tests 254ms, environment 747ms, prepare 109ms)
+
+$ ./node_modules/.bin/playwright test e2e/sprint1_journey.spec.ts e2e/sprint2_journey.spec.ts e2e/sprint4_journey.spec.ts
+
+Running 3 tests using 1 worker
+
+ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers
+  built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)
+  configuration: --prefix=/Volumes/tempdisk/sw --extra-cflags=-fno-stack-check --arch=arm64 --cc=/usr/bin/clang --enable-gpl --enable-libvmaf --enable-libopenjpeg --enable-libopus --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvpx --enable-libwebp --enable-libass --enable-libfreetype --enable-fontconfig --enable-libtheora --enable-libvorbis --enable-libsnappy --enable-libaom --enable-libvidstab --enable-libzimg --enable-libsvtav1 --enable-libharfbuzz --enable-libkvazaar --pkg-config-flags=--static --enable-ffplay --enable-postproc --enable-neon --enable-runtime-cpudetect --disable-indev=qtkit --disable-indev=x11grab_xcb
+  libavutil      59.  8.100 / 59.  8.100
+  libavcodec     61.  3.100 / 61.  3.100
+  libavformat    61.  1.100 / 61.  1.100
+  libavdevice    61.  1.100 / 61.  1.100
+  libavfilter    10.  1.100 / 10.  1.100
+  libswscale      8.  1.100 /  8.  1.100
+  libswresample   5.  1.100 /  5.  1.100
+  libpostproc    58.  1.100 / 58.  1.100
+Input #0, lavfi, from 'testsrc=duration=3.0:size=720x1280:rate=30':
+  Duration: N/A, start: 0.000000, bitrate: N/A
+  Stream #0:0: Video: wrapped_avframe, rgb24, 720x1280 [SAR 1:1 DAR 9:16], 30 fps, 30 tbr, 30 tbn
+Input #1, lavfi, from 'sine=frequency=440:duration=3.0':
+  Duration: N/A, start: 0.000000, bitrate: 705 kb/s
+  Stream #1:0: Audio: pcm_s16le, 44100 Hz, mono, s16, 705 kb/s
+Stream mapping:
+  Stream #0:0 -> #0:0 (wrapped_avframe (native) -> h264 (libx264))
+  Stream #1:0 -> #0:1 (pcm_s16le (native) -> aac (native))
+Press [q] to stop, [?] for help
+[libx264 @ 0x12de09ee0] using SAR=1/1
+[libx264 @ 0x12de09ee0] using cpu capabilities: ARMv8 NEON
+[libx264 @ 0x12de09ee0] profile High, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0x12de09ee0] 264 - core 164 r3190 7ed753b - H.264/MPEG-4 AVC codec - Copyleft 2003-2024 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=15 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to '<REPO_ROOT>/tests/.tmp_fixtures/e2e_davinci_reel.mp4':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Stream #0:0: Video: h264 (avc1 / 0x31637661), yuv420p(progressive), 720x1280 [SAR 1:1 DAR 9:16], q=2-31, 30 fps, 15360 tbn
+      Metadata:
+        encoder         : Lavc61.3.100 libx264
+      Side data:
+        cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+  Stream #0:1: Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 69 kb/s
+      Metadata:
+        encoder         : Lavc61.3.100 aac
+[out#0/mp4 @ 0x600003898540] video:37KiB audio:26KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 7.297032%
+frame=   90 fps=0.0 q=-1.0 Lsize=      67KiB time=00:00:02.93 bitrate= 188.0kbits/s speed=16.6x    
+[libx264 @ 0x12de09ee0] frame I:1     Avg QP:14.32  size:  6878
+[libx264 @ 0x12de09ee0] frame P:23    Avg QP:14.51  size:   698
+[libx264 @ 0x12de09ee0] frame B:66    Avg QP:16.19  size:   217
+[libx264 @ 0x12de09ee0] consecutive B-frames:  2.2%  0.0%  0.0% 97.8%
+[libx264 @ 0x12de09ee0] mb I  I16..4: 79.8% 16.9%  3.4%
+[libx264 @ 0x12de09ee0] mb P  I16..4:  4.0%  0.4%  0.0%  P16..4:  3.3%  0.4%  0.0%  0.0%  0.0%    skip:91.9%
+[libx264 @ 0x12de09ee0] mb B  I16..4:  1.0%  0.0%  0.0%  B16..8:  2.5%  0.0%  0.0%  direct: 0.0%  skip:96.4%  L0:39.0% L1:57.5% BI: 3.5%
+[libx264 @ 0x12de09ee0] 8x8 transform intra:10.0% inter:68.2%
+[libx264 @ 0x12de09ee0] coded y,uvDC,uvAC intra: 1.2% 8.1% 5.4% inter: 0.0% 0.6% 0.2%
+[libx264 @ 0x12de09ee0] i16 v,h,dc,p: 95%  2%  1%  3%
+[libx264 @ 0x12de09ee0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 38%  5% 56%  0%  0%  0%  0%  0%  0%
+[libx264 @ 0x12de09ee0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 33% 40% 21%  1%  1%  0%  3%  0%  2%
+[libx264 @ 0x12de09ee0] i8c dc,h,v,p: 26%  4% 67%  3%
+[libx264 @ 0x12de09ee0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x12de09ee0] ref P L0: 76.9%  1.0% 12.6%  9.5%
+[libx264 @ 0x12de09ee0] ref B L0: 73.9% 22.5%  3.6%
+[libx264 @ 0x12de09ee0] ref B L1: 91.6%  8.4%
+[libx264 @ 0x12de09ee0] kb/s:99.35
+[aac @ 0x12de0c140] Qavg: 609.307
+  ✓  1 e2e/sprint1_journey.spec.ts:59:3 › ContentIQ Lab Sprint 1 Full E2E Journey & Accessibility › complete 13-step creator workflow, persistence across backend restart, a11y, and media integrity (4.7s)
+
+  ✓  2 e2e/sprint2_journey.spec.ts:72:3 › ContentIQ Lab Sprint 2 Technical Analysis & Timeline E2E › 16-step Sprint 2 workflow: analysis, timeline, seeking, filters, cancel, restart persistence, a11y (5.0s)
+
+  ✓  3 e2e/sprint4_journey.spec.ts:71:3 › ContentIQ Lab Sprint 4 Publications, CSV Dry-Run, & Analytics E2E › complete publication, manual snapshot correction, CSV dry-run/commit, analytics filters, and accessibility journey (2.5s)
+
+  3 passed (15.0s)
+
+$ ./node_modules/.bin/playwright test e2e/sprint3_journey.spec.ts
+
+Running 1 test using 1 worker
+
+
+  ✓  1 e2e/sprint3_journey.spec.ts:116:3 › ContentIQ Lab Sprint 3 Speech Recognition, Editor & Opening Hooks E2E › 18-step Sprint 3 workflow: transcribe, seek, edit, raw ASR diff, speech analytics, hooks, export, restart, cancel, a11y (7.4s)
+
+  1 passed (11.0s)

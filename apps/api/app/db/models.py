@@ -177,6 +177,12 @@ class EditVersion(TimestampMixin, Base):
         passive_deletes=True,
         order_by="HookAnalysis.created_at.desc()",
     )
+    publications: Mapped[list[Publication]] = relationship(
+        back_populates="edit_version",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Publication.published_at.desc()",
+    )
 
 
 class TimeLog(TimestampMixin, Base):
@@ -548,3 +554,245 @@ class HookSuggestion(TimestampMixin, Base):
     evidence_refs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
 
     hook_analysis: Mapped[HookAnalysis] = relationship(back_populates="suggestions")
+
+
+class Publication(TimestampMixin, Base):
+    __tablename__ = "publications"
+    __table_args__ = (
+        CheckConstraint(
+            "platform IN ('instagram_reels','youtube_shorts')",
+            name="ck_publications_platform",
+        ),
+        CheckConstraint(
+            "format_type IN ('reel','short')",
+            name="ck_publications_format",
+        ),
+        CheckConstraint(
+            "source IN ('manual','csv_import','api_sync')",
+            name="ck_publications_source",
+        ),
+        CheckConstraint(
+            "status IN ('active','archived')",
+            name="ck_publications_status",
+        ),
+        CheckConstraint("packaging_minutes >= 0", name="ck_publications_packaging_nonneg"),
+        Index(
+            "uq_publications_platform_account_ext",
+            "platform",
+            "account_label",
+            "external_post_id",
+            unique=True,
+            postgresql_where=text("external_post_id IS NOT NULL"),
+        ),
+        UniqueConstraint(
+            "platform",
+            "account_label",
+            "manual_identity_key",
+            name="uq_publications_manual_identity",
+        ),
+        Index("idx_publications_edit_id", "edit_version_id"),
+        Index("idx_publications_demo_published", "is_demo", "published_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edit_version_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("edit_versions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    platform: Mapped[str] = mapped_column(String(32), nullable=False)
+    account_label: Mapped[str] = mapped_column(String(120), nullable=False, default="primary")
+    external_post_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    manual_identity_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    permalink: Mapped[str | None] = mapped_column(Text, nullable=True)
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    published_timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
+    format_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual")
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
+    packaging_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    metric_regime: Mapped[str] = mapped_column(String(48), nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    edit_version: Mapped[EditVersion] = relationship(back_populates="publications")
+    revisions: Mapped[list[PublicationRevision]] = relationship(
+        back_populates="publication",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="PublicationRevision.revision_number.desc()",
+    )
+    snapshots: Mapped[list[MetricSnapshot]] = relationship(
+        back_populates="publication",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="MetricSnapshot.captured_at.desc()",
+    )
+
+
+class PublicationRevision(Base):
+    __tablename__ = "publication_revisions"
+    __table_args__ = (
+        CheckConstraint("revision_number >= 1", name="ck_pub_rev_num_pos"),
+        UniqueConstraint("publication_id", "revision_number", name="uq_pub_rev_num"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    publication_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("publications.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    revision_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_json: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    publication: Mapped[Publication] = relationship(back_populates="revisions")
+
+
+class ImportBatch(TimestampMixin, Base):
+    __tablename__ = "import_batches"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('preview','committed','expired','failed','cancelled')",
+            name="ck_import_batches_status",
+        ),
+        CheckConstraint(
+            "source_format IN ('manual','canonical_csv','generic_csv',"
+            "'youtube_studio_csv','meta_business_csv')",
+            name="ck_import_batches_format",
+        ),
+        Index(
+            "uq_import_batches_idempotency",
+            "idempotency_key",
+            unique=True,
+            postgresql_where=text("idempotency_key IS NOT NULL AND status = 'committed'"),
+        ),
+        Index("idx_import_batches_token", "validation_token"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="preview")
+    source_format: Mapped[str] = mapped_column(String(32), nullable=False)
+    filename: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    mapping_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    validation_token: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    column_mapping_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    staged_rows_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
+    preview_summary_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    rows_total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_inserted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_superseded: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_skipped_dup: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_rejected: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class MetricSnapshot(Base):
+    __tablename__ = "metric_snapshots"
+    __table_args__ = (
+        CheckConstraint(
+            "source IN ('manual','csv_import','api_sync')",
+            name="ck_metric_snapshots_source",
+        ),
+        CheckConstraint("post_age_hours >= 0", name="ck_metric_snapshots_age_nonneg"),
+        CheckConstraint(
+            "age_bucket_hours IN (6,12,24,48,72,168,336,720)",
+            name="ck_metric_snapshots_bucket",
+        ),
+        CheckConstraint("revision_number >= 1", name="ck_metric_snapshots_rev_pos"),
+        CheckConstraint("views IS NULL OR views >= 0", name="ck_ms_views_nonneg"),
+        CheckConstraint("likes IS NULL OR likes >= 0", name="ck_ms_likes_nonneg"),
+        CheckConstraint("comments IS NULL OR comments >= 0", name="ck_ms_comments_nonneg"),
+        CheckConstraint("shares IS NULL OR shares >= 0", name="ck_ms_shares_nonneg"),
+        CheckConstraint(
+            "attributed_followers_gained IS NULL OR attributed_followers_gained >= 0",
+            name="ck_ms_followers_nonneg",
+        ),
+        CheckConstraint(
+            "avg_watch_duration_sec IS NULL OR avg_watch_duration_sec >= 0",
+            name="ck_ms_watch_nonneg",
+        ),
+        CheckConstraint("ig_reach IS NULL OR ig_reach >= 0", name="ck_ms_ig_reach_nonneg"),
+        CheckConstraint("ig_saved IS NULL OR ig_saved >= 0", name="ck_ms_ig_saved_nonneg"),
+        CheckConstraint(
+            "ig_reels_skip_rate IS NULL OR (ig_reels_skip_rate >= 0 AND ig_reels_skip_rate <= 1)",
+            name="ck_ms_ig_skip_range",
+        ),
+        CheckConstraint(
+            "yt_engaged_views IS NULL OR yt_engaged_views >= 0",
+            name="ck_ms_yt_engaged_nonneg",
+        ),
+        CheckConstraint(
+            "yt_stayed_to_watch_pct IS NULL "
+            "OR (yt_stayed_to_watch_pct >= 0 AND yt_stayed_to_watch_pct <= 100)",
+            name="ck_ms_yt_stayed_range",
+        ),
+        UniqueConstraint(
+            "publication_id",
+            "age_bucket_hours",
+            "row_payload_hash",
+            name="uq_ms_pub_bucket_payload_hash",
+        ),
+        Index(
+            "uq_active_snapshot_bucket",
+            "publication_id",
+            "age_bucket_hours",
+            unique=True,
+            postgresql_where=text("is_active = true"),
+        ),
+        Index("idx_ms_pub_active_bucket", "publication_id", "is_active", "age_bucket_hours"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    publication_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("publications.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("import_batches.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    revision_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    imported_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual")
+    metric_regime: Mapped[str] = mapped_column(String(48), nullable=False)
+    post_age_hours: Mapped[Decimal] = mapped_column(Numeric(8, 2), nullable=False)
+    age_bucket_hours: Mapped[int] = mapped_column(Integer, nullable=False)
+    units_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    correction_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    row_payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    supersedes_snapshot_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("metric_snapshots.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    views: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    likes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    comments: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    shares: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    attributed_followers_gained: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    avg_watch_duration_sec: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
+    ig_reach: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    ig_saved: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    ig_reels_skip_rate: Mapped[Decimal | None] = mapped_column(Numeric(5, 4), nullable=True)
+    yt_engaged_views: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    yt_stayed_to_watch_pct: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    publication: Mapped[Publication] = relationship(back_populates="snapshots")

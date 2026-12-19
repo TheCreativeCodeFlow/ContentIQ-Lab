@@ -711,4 +711,417 @@ export const api = {
 
   getEditAnalysisSummary: (editId: string) =>
     request<AnalysisSummaryResponse>(`/edits/${editId}/analysis-summary`),
+
+  // Sprint 4: Publications, immutable metric snapshots, CSV import, and KPIs
+  listPublications: (params?: {
+    workspace?: "personal" | "demo";
+    edit_version_id?: string;
+    platform?: "all" | PlatformType;
+    status?: "active" | "archived" | "all";
+    limit?: number;
+    offset?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.workspace) qs.set("workspace", params.workspace);
+    if (params?.edit_version_id) qs.set("edit_version_id", params.edit_version_id);
+    if (params?.platform) qs.set("platform", params.platform);
+    if (params?.status) qs.set("status", params.status);
+    qs.set("limit", String(params?.limit ?? 100));
+    qs.set("offset", String(params?.offset ?? 0));
+    return request<Publication[]>(`/publications?${qs.toString()}`);
+  },
+
+  createPublication: (data: {
+    edit_version_id: string;
+    platform: PlatformType;
+    account_label?: string;
+    external_post_id?: string | null;
+    manual_identity_key?: string | null;
+    permalink?: string | null;
+    published_at: string;
+    published_timezone?: string;
+    packaging_minutes?: number;
+    metric_regime?: string;
+    notes?: string | null;
+  }) =>
+    request<Publication>("/publications", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getPublication: (pubId: string) => request<PublicationDetail>(`/publications/${pubId}`),
+
+  updatePublication: (
+    pubId: string,
+    data: {
+      account_label?: string;
+      external_post_id?: string | null;
+      permalink?: string | null;
+      published_at?: string;
+      published_timezone?: string;
+      status?: PublicationStatus;
+      packaging_minutes?: number;
+      metric_regime?: string;
+      notes?: string | null;
+      change_reason?: string | null;
+    },
+  ) =>
+    request<Publication>(`/publications/${pubId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  ingestSnapshot: (
+    pubId: string,
+    data: {
+      captured_at: string;
+      post_age_hours: number;
+      age_bucket_hours: number;
+      source?: RecordSource;
+      correction_reason?: string | null;
+      views?: number | null;
+      likes?: number | null;
+      comments?: number | null;
+      shares?: number | null;
+      attributed_followers_gained?: number | null;
+      avg_watch_duration_sec?: number | null;
+      ig_reach?: number | null;
+      ig_saved?: number | null;
+      ig_reels_skip_rate?: number | null;
+      yt_engaged_views?: number | null;
+      yt_stayed_to_watch_pct?: number | null;
+    },
+  ) =>
+    request<SnapshotIngestResult>(`/publications/${pubId}/snapshots`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  csvTemplateUrl: () => `${API_BASE}/imports/csv/template`,
+
+  validateCsvImport: async (params: {
+    source_format: CsvSourceFormat;
+    file?: File | null;
+    csv_text?: string;
+    column_mapping?: Record<string, string>;
+  }) => {
+    const form = new FormData();
+    form.append("source_format", params.source_format);
+    if (params.file) {
+      form.append("file", params.file);
+    } else if (params.csv_text !== undefined) {
+      form.append("csv_text", params.csv_text);
+    }
+    if (params.column_mapping && Object.keys(params.column_mapping).length > 0) {
+      form.append("column_mapping", JSON.stringify(params.column_mapping));
+    }
+    return request<CsvValidationResponse>("/imports/csv/validate", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  commitCsvImport: (
+    data: {
+      validation_token: string;
+      expected_file_sha256?: string | null;
+      expected_mapping_sha256?: string | null;
+    },
+    idempotencyKey?: string,
+  ) =>
+    request<CsvCommitResponse>("/imports/csv/commit", {
+      method: "POST",
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+      body: JSON.stringify(data),
+    }),
+
+  cancelCsvPreview: (validationToken: string) =>
+    request<{ cancelled: boolean; validation_token: string }>(
+      `/imports/csv/preview/${encodeURIComponent(validationToken)}`,
+      { method: "DELETE" },
+    ),
+
+  listImportBatches: () => request<ImportBatchSummary[]>("/imports"),
+
+  getAnalyticsSummary: (params?: {
+    workspace?: "personal" | "demo";
+    platform?: "all" | PlatformType;
+    age_bucket_hours?: number;
+    tolerance_hours?: number;
+    date_from?: string;
+    date_to?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("workspace", params?.workspace ?? "personal");
+    qs.set("platform", params?.platform ?? "all");
+    qs.set("age_bucket_hours", String(params?.age_bucket_hours ?? 48));
+    qs.set("tolerance_hours", String(params?.tolerance_hours ?? 12));
+    if (params?.date_from) qs.set("date_from", params.date_from);
+    if (params?.date_to) qs.set("date_to", params.date_to);
+    return request<AnalyticsSummaryResponse>(`/analytics/summary?${qs.toString()}`);
+  },
 };
+
+export type PlatformType = "instagram_reels" | "youtube_shorts";
+export type PublicationFormat = "reel" | "short";
+export type RecordSource = "manual" | "csv_import" | "api_sync";
+export type PublicationStatus = "active" | "archived";
+export type CsvSourceFormat =
+  | "canonical_csv"
+  | "generic_csv"
+  | "youtube_studio_csv"
+  | "meta_business_csv";
+
+export interface PublicationRevision {
+  id: string;
+  publication_id: string;
+  revision_number: number;
+  change_reason: string | null;
+  snapshot_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface MetricSnapshot {
+  id: string;
+  publication_id: string;
+  import_batch_id: string | null;
+  revision_number: number;
+  captured_at: string;
+  imported_at: string;
+  source: RecordSource;
+  metric_regime: string;
+  post_age_hours: number;
+  age_bucket_hours: number;
+  units_json: Record<string, string> | null;
+  correction_reason: string | null;
+  row_payload_hash: string;
+  is_active: boolean;
+  supersedes_snapshot_id: string | null;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  attributed_followers_gained: number | null;
+  avg_watch_duration_sec: number | null;
+  ig_reach: number | null;
+  ig_saved: number | null;
+  ig_reels_skip_rate: number | null;
+  yt_engaged_views: number | null;
+  yt_stayed_to_watch_pct: number | null;
+  created_at: string;
+}
+
+export interface Publication {
+  id: string;
+  edit_version_id: string;
+  project_id: string;
+  project_title: string;
+  edit_version_number: number;
+  platform: PlatformType;
+  account_label: string;
+  external_post_id: string | null;
+  manual_identity_key: string;
+  permalink: string | null;
+  published_at: string;
+  published_timezone: string;
+  format_type: PublicationFormat;
+  source: RecordSource;
+  status: PublicationStatus;
+  packaging_minutes: number;
+  metric_regime: string;
+  notes: string | null;
+  is_demo: boolean;
+  latest_active_snapshot: MetricSnapshot | null;
+  snapshot_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicationDetail extends Publication {
+  revisions: PublicationRevision[];
+  snapshots: MetricSnapshot[];
+}
+
+export interface SnapshotIngestResult {
+  snapshot_id: string;
+  publication_id: string;
+  age_bucket_hours: number;
+  revision_number: number;
+  dedup_action: "inserted" | "skipped_duplicate" | "superseded_previous";
+  snapshot: MetricSnapshot;
+}
+
+export interface CsvValidationRow {
+  row_number: number;
+  status: "valid_insert" | "valid_supersede" | "duplicate" | "rejected";
+  publication_key: string | null;
+  platform: string | null;
+  age_bucket_hours: number | null;
+  errors: string[];
+  warnings: string[];
+  preview_values: Record<string, unknown>;
+}
+
+export interface CsvValidationResponse {
+  validation_token: string;
+  import_batch_id: string;
+  source_format: CsvSourceFormat;
+  native_template_verified: boolean;
+  file_sha256: string;
+  mapping_sha256: string;
+  detected_headers: string[];
+  applied_mapping: Record<string, string>;
+  missing_required_mappings: string[];
+  rows_total: number;
+  valid_count: number;
+  insert_count: number;
+  superseding_count: number;
+  duplicate_count: number;
+  rejected_count: number;
+  warnings: string[];
+  rows: CsvValidationRow[];
+  expires_at: string;
+}
+
+export interface CsvCommitResponse {
+  import_batch_id: string;
+  status: string;
+  rows_inserted: number;
+  rows_superseded: number;
+  rows_skipped_dup: number;
+  rows_rejected: number;
+  publications_created: number;
+  deduplicated: boolean;
+  receipt_rows: Array<{
+    row_number: number;
+    publication_id: string;
+    snapshot_id: string;
+    dedup_action: string;
+    revision_number: number;
+  }>;
+}
+
+export interface ImportBatchSummary {
+  id: string;
+  status: string;
+  source_format: string;
+  filename: string | null;
+  file_sha256: string;
+  mapping_sha256: string;
+  rows_total: number;
+  rows_inserted: number;
+  rows_superseded: number;
+  rows_skipped_dup: number;
+  rows_rejected: number;
+  created_at: string;
+  committed_at: string | null;
+}
+
+export interface KpiMetricCard {
+  key: string;
+  label: string;
+  value: number | null;
+  unit: string;
+  formula: string;
+  method: string;
+  eligible_count: number;
+  numerator_total: number | null;
+  denominator_total: number | null;
+  unavailable_reason: string | null;
+}
+
+export interface PlatformAnalyticsSection {
+  platform: PlatformType;
+  metric_regime_note: string;
+  eligible_publications: number;
+  total_views: number | null;
+  total_engaged_views?: number | null;
+  total_reach?: number | null;
+  total_attributed_followers?: number | null;
+  views_vs_engaged_views_distinct?: boolean;
+  kpis: KpiMetricCard[];
+}
+
+export interface AnalyticsPostRow {
+  publication_id: string;
+  edit_version_id: string;
+  project_id: string;
+  project_title: string;
+  edit_version_number: number;
+  platform: PlatformType;
+  account_label: string;
+  metric_regime: string;
+  published_at: string;
+  published_date: string;
+  post_age_hours: number;
+  age_bucket_hours: number;
+  snapshot_id: string;
+  revision_number: number;
+  source: RecordSource;
+  video_duration_sec: number | null;
+  logged_production_hours: number;
+  views: number | null;
+  yt_engaged_views: number | null;
+  ig_reach: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  attributed_followers_gained: number | null;
+  avg_watch_duration_sec: number | null;
+  engagement_rate_by_views_pct: number | null;
+  follower_conversion_rate_pct: number | null;
+  avg_percentage_watched: number | null;
+  includes_replays_likely: boolean;
+  share_rate_pct: number | null;
+  followers_per_production_hour: number | null;
+  null_reasons: Record<string, string>;
+}
+
+export interface ExcludedAnalyticsRow {
+  publication_id: string;
+  project_id: string;
+  project_title: string;
+  platform: PlatformType;
+  account_label: string;
+  published_at: string;
+  exclusion_reason: string;
+  detail: string;
+}
+
+export interface AnalyticsTrendPoint {
+  date: string;
+  publication_id: string;
+  project_title: string;
+  platform: PlatformType;
+  views: number | null;
+  engagement_rate_by_views_pct: number | null;
+  avg_percentage_watched: number | null;
+  attributed_followers_gained: number | null;
+}
+
+export interface AnalyticsSummaryResponse {
+  workspace: "personal" | "demo";
+  goal: GoalType;
+  age_bucket_hours: number;
+  tolerance_hours: number;
+  date_from: string | null;
+  date_to: string | null;
+  effort_dedup_summary: {
+    unique_edit_versions_published: number;
+    unique_production_hours: number;
+    platform_packaging_hours: number;
+    combined_attributed_followers: number | null;
+    combined_followers_per_unique_hour: number | null;
+    rule_note: string;
+  };
+  platforms: Record<string, PlatformAnalyticsSection>;
+  post_rows: AnalyticsPostRow[];
+  excluded_rows: ExcludedAnalyticsRow[];
+  trend_series: {
+    grouping_mode: string;
+    x_axis_label: string;
+    y_axis_note: string;
+    distinct_from_daily_account_growth: boolean;
+    points: AnalyticsTrendPoint[];
+  };
+}

@@ -1,0 +1,11 @@
+{
+  "evidence_id": "EVD-007",
+  "endpoint": "GET /api/v1/analytics/summary",
+  "samples": 25,
+  "mean_ms": 1.53,
+  "p50_ms": 1.31,
+  "p95_ms": 1.59,
+  "max_ms": 5.78,
+  "nfr_006_target_ms": 300.0,
+  "status": "PASSED_BASELINE_EMPTY_SMALL"
+}

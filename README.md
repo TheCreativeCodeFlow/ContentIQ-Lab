@@ -1,10 +1,10 @@
 # ContentIQ Lab
 
-**Local-First Creator Analytics & Pre-Publish Video Workbench (Phase 2 — `v0.3.0`)**
+**Local-First Creator Analytics & Pre-Publish Video Workbench (Phase 2 — `v0.4.0`)**
 
-ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–3 delivers the **M1 Technical Core** plus **offline multilingual speech recognition (`whisper.cpp` on Metal GPU), immutable transcript revisions & subtitle export, reproducible speech analytics, and explainable 3s/5s/10s opening hook diagnostics**.
+ContentIQ Lab is a private, local-first workbench built for independent short-form video creators (Instagram Reels & YouTube Shorts) editing in DaVinci Resolve on macOS. Sprint 1–4 delivers the **M1 Technical Core**, **offline multilingual speech recognition (`whisper.cpp` on Metal GPU), immutable transcript revisions & subtitle export, opening hook diagnostics**, plus **platform-separated publication tracking, immutable fixed-age metric snapshots, dry-run CSV import, and the interactive `/analytics` Performance & Imports dashboard**.
 
-> **Current Stage:** Phase 2 — Sprint 3 (`TSK-001` through `TSK-010`, `v0.3.0`) implemented and verified. Remaining M2–M4 modules (CSV/Analytics Imports, Cohorts, Experiments, Planner, Ollama Assistant, OAuth & Gated Forecasting) remain deferred to Sprint 4+.
+> **Current Stage:** Phase 2 — Sprint 4 (`TSK-001` through `TSK-012`, `v0.4.0`) implemented and verified. Remaining M2–M4 modules (Cohorts `FR-015`, Experiments `FR-016`/`FR-017`, Weekly Planner/Reports `FR-018`/`FR-019`, Ollama Assistant, OAuth & Gated Forecasting) remain deferred to Sprint 5+.
 
 ---
 
@@ -85,7 +85,7 @@ ContentIQ-Lab/
   apps/api/.venv/bin/python scripts/evaluate_sprint3_accuracy.py
   ```
 - **Local URLs:**
-  - Frontend UI: `http://127.0.0.1:3001`
+  - Frontend UI: `http://127.0.0.1:3001` (`Performance & Imports`: `/analytics`)
   - Backend API: `http://127.0.0.1:8000/api/v1`
   - Interactive Swagger Docs: `http://127.0.0.1:8000/docs`
   - Health Endpoint: `http://127.0.0.1:8000/api/v1/health`

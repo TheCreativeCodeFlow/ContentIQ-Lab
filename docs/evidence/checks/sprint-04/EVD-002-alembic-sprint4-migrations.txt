@@ -1,0 +1,15 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261219_0003 -> 20261219_0004, Sprint 4 publication tracking, import batches, and metric snapshot revisions
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 20261219_0004 -> 20261219_0003, Sprint 4 publication tracking, import batches, and metric snapshot revisions
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261219_0003 -> 20261219_0004, Sprint 4 publication tracking, import batches, and metric snapshot revisions
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261219_0003 -> 20261219_0004, Sprint 4 publication tracking, import batches, and metric snapshot revisions
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+20261219_0004 (head)
