@@ -5,6 +5,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [v0.3.0] — 2026-12-19 — Local Speech Recognition, Speech Analytics & Opening Hook Diagnostics (Phase 2, Sprint 3 / M2 Speech & Hook Slice)
+
+### Added
+- **Local Multilingual Speech Engine (`TSK-009`, `FR-008`):** Reproducible `scripts/install_whisper_cpp.py` compiling `whisper.cpp v1.7.6` natively on Apple Silicon with Metal GPU (`ggml-metal`), plus `scripts/download_whisper_models.py` fetching SHA-1/SHA-256 verified MIT multilingual models (`ggml-tiny.bin`, `ggml-base.bin`, `ggml-small.bin`) into gitignored `data/models/whisper/`.
+- **M5 Benchmarks & Audio Pipeline (`NFR-005`, `NFR-012`):** `scripts/benchmark_whisper_models.py` selecting `small` (`1.272s` on `27.91s` speech, `0.0456` RTF, `729.98 MiB` RSS, `3.87 ms` cancel latency); controlled `16 kHz` mono PCM WAV extraction (`audio_extract.py`) with Python PCM16 silence gating (`<= -60 dBFS`), multi-audio handling, `NO_AUDIO_STREAM`/`CORRUPTED_MEDIA` safeguards, pre/post SHA-256 verification, and unconditional `.tmp/{job_id}/` cleanup.
+- **Worker & Database Extensions:** Extended PostgreSQL `FOR UPDATE SKIP LOCKED` worker (`apps/api/app/worker/runner.py`) to claim `job_type IN ('technical','transcribe')` sequentially; added Alembic revision `20261219_0003` (`transcripts`, `transcript_segments`, immutable `transcript_revisions`, `speech_analytics`, `hook_analyses`, `hook_suggestions`).
+- **Transcript Editor, Speech Analytics & Hook Diagnostics (`FR-009`, `FR-010`, `TSK-010`):**
+  - Segment editing (`PATCH /transcript-segments/{id}`) with optimistic locking (`409 REVISION_CONFLICT`), preserved `raw_asr_text`, immutable revision history/restore, staleness invalidation (`is_outdated`), and `TXT`/`SRT`/`WebVTT` subtitle exports.
+  - Transparent EN/HI/Hinglish speech analytics (`word_count`, `overall_wpm`, `active_wpm`, `first_speech`, contextual fillers, meaningful repetition preservation, non-overlapping interval-union pauses).
+  - Deterministic 3s/5s/10s opening hook diagnostics (`question`, `problem`, `result`, `curiosity`, `challenge`, `educational_introduction`, `personal_introduction`, `story_opening`, `unclassified`), boundary timing-uncertainty warnings, and editable grounded hook templates—zero fabricated viral scores or retention predictions.
+  - React components `TranscriptWorkspace.tsx` and `HookDiagnosticsPanel.tsx` synchronized with `<video>` playback, alongside 33 backend `pytest` tests, 5 frontend `vitest` tests, and Playwright + Axe Sprint 1–3 E2E suites.
+
+### Improvements
+- Dynamically reports real `whisper_available` status on `GET /api/v1/health`.
+- Extended `GET /api/v1/edits/{edit_id}/jobs` with optional `?job_type=` filtering and shared job enqueueing logic cleanly across `technical` and `transcribe` pipelines.
+
+### Bug Fixes
+- Omitted `--output-json-full` (`-ojf`) in `whisper-cli` calls and decoded JSON bytes with `errors="replace"` after benchmarking caught broken BPE UTF-8 splits (`0xd9`) on multi-byte Devanagari tokens.
+- Added PCM16 RMS/peak gating before running Whisper after benchmarking showed `small` hallucinating `"you"` on 4.0s pure silence.
+
+### Database Changes
+- Added Alembic revision `20261219_0003_sprint3_transcripts_and_hooks.py` (`transcripts`, `transcript_segments`, `transcript_revisions`, `speech_analytics`, `hook_analyses`, `hook_suggestions`) with `upgrade()` / `downgrade()` verified against `contentiq_lab_test`.
+
+### Breaking Changes
+- Updated `POST /edits/{edit_id}/jobs/transcribe` in `docs/openapi.yaml` to replace the unimplemented stub `hinglish` enum and `large-v3-turbo-q5` tier with verified Whisper engine modes (`auto`, `en`, `hi`) and local models (`small`, `base`, `tiny`).
+
+### Known Limitations
+- Word-level timestamps are omitted (`-oj` segment-only) to avoid partial Devanagari UTF-8 splits; openings crossing `3.00s` flag `has_timing_uncertainty = true`.
+- Synthetic TTS accuracy (`EVD-005`) does not reflect noisy real-world Hinglish creator audio; inline review (`needs_human_review = true`) remains required.
+- Remaining M2–M4 modules (`CSV imports`, `Publications`, `Cohorts`, `Experiments`, `Planner`, `Ollama/RAG`, `OAuth`, `Forecasting`) remain deferred to Sprint 4+.
+
+---
+
 ## [v0.2.0] — 2026-12-19 — Video & Audio Intelligence Engine (Phase 1, Sprint 2 / Complete M1)
 
 ### Added

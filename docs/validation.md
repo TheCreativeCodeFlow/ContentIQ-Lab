@@ -1,9 +1,9 @@
 # ContentIQ Lab — Validation Report & Verification Log
 
-**Document Version:** 1.2.0  
+**Document Version:** 1.3.0  
 **Date:** 2026-12-19  
-**Status:** Sprint 2 Verified — M1 Complete (`v0.2.0`: Technical Engine + Interactive Timeline + Reliability Gate)  
-**Purpose:** Record exact reproducible validation commands, tool versions, raw outputs, failed checks found and fixed, and remaining gaps for Sprint 2+.  
+**Status:** Sprint 3 Verified (`v0.3.0`: Local Whisper ASR, Speech Analytics & Opening Hook Diagnostics)  
+**Purpose:** Record exact reproducible validation commands, tool versions, raw outputs, failed checks found and fixed, and remaining gaps for Sprint 4+.  
 **Dependencies:** [scripts/validate_docs.py](./scripts/validate_docs.py), [doc_validation_report.txt](./evidence/checks/doc_validation_report.txt), [testing-report.md](./implementation/sprint-01/testing-report.md)  
 
 ---
@@ -29,6 +29,9 @@
 | **Playwright 13-Step E2E & Axe A11y** | `NO_PROXY=127.0.0.1,localhost npx playwright test` | **PASS (1/1 journey, 0 Axe violations, 7 screenshots)** | [EVD-006](./evidence/checks/sprint-01/EVD-006-playwright-e2e-a11y.txt) |
 | **Live Loopback Verification** | `curl --noproxy '*' http://127.0.0.1:8000/api/v1/health` & `http://127.0.0.1:3001/` | **PASS (200 OK)** | [EVD-007](./evidence/checks/sprint-01/EVD-007-live-api-responses.txt) |
 | **Sprint 2 Pytest + Ruff + Mypy (`TSK-006`..`008`)** | `.venv/bin/pytest -vv && .venv/bin/ruff check app tests && .venv/bin/mypy app` | **PASS (25/25 tests, 0 lint, 0 mypy across 42 files)** | [EVD-002 (S2)](./evidence/checks/sprint-02/EVD-002-backend-pytest-ruff-mypy.txt) |
+| **Whisper Metal Build & Model Checksums** | `scripts/install_whisper_cpp.py && scripts/download_whisper_models.py` | **PASS (`whisper.cpp v1.7.6` arm64 Metal; MIT `tiny`/`base`/`small` verified)** | [EVD-002 (S3)](./evidence/checks/sprint-03/EVD-002-whisper-install.json), [EVD-003 (S3)](./evidence/checks/sprint-03/EVD-003-model-provenance.json) |
+| **Whisper M5 Benchmarks & WER/Hook Evals** | `benchmark_whisper_models.py && evaluate_sprint3_accuracy.py` | **PASS (`small`: `1.272s` / `27.91s`, `729.98 MiB` RSS; 10/10 hook recall)** | [EVD-004 (S3)](./evidence/checks/sprint-03/EVD-004-whisper-benchmarks.json), [EVD-005 (S3)](./evidence/checks/sprint-03/EVD-005-accuracy-and-hook-evaluation.json) |
+| **Sprint 3 Full Backend, Web & E2E Regression** | `33 pytest + ruff + mypy`, `5 vitest + lint + tsc + build`, `3 Playwright + Axe` | **PASS (`33/33` backend, `5/5` frontend, `3/3` E2E, `0` Axe violations)** | [EVD-007 (S3)](./evidence/checks/sprint-03/EVD-007-regression-and-release-checks.txt), [EVD-006 (S3)](./evidence/checks/sprint-03/EVD-006-playwright-e2e-and-a11y.json) |
 | **Sprint 2 Web Lint, Types, Vitest & Build** | `npm run lint && typecheck && test && build` | **PASS (3/3 Vitest, 9/9 routes built)** | [EVD-003 (S2)](./evidence/checks/sprint-02/EVD-003-frontend-lint-typecheck-test-build.txt) |
 | **14-Fixture Accuracy Suite** | `apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py` | **PASS (`14/14` fixtures within tolerances)** | [EVD-004 (S2)](./evidence/checks/sprint-02/EVD-004-synthetic-accuracy.json) |
 | **Apple M5 Hardware Benchmarks** | `apps/api/.venv/bin/python scripts/benchmark_analysis.py` | **PASS (`0.891s` 60s 1080p, `0.21s` cancel, `0.21ms` queue claim)** | [EVD-005 (S2)](./evidence/checks/sprint-02/EVD-005-performance-benchmarks.json) |
@@ -45,7 +48,7 @@
 
 ---
 
-## 4. Remaining Gaps (Queued for Sprint 3+)
+## 4. Remaining Gaps (Queued for Sprint 4+)
 
-1. M2–M4 modules (`Whisper` EN/HI/Hinglish transcription `TSK-009`, `Hook suggestions`, `CSV import`, `Cohort`, `Experiments`, `Ollama`, `Forecasting`) — intentionally disabled/deferred to Sprint 3+.
-2. Real creator DaVinci Resolve `.mov` exports and live YouTube Studio / Meta Business Suite CSVs — queued for M2 evaluation.
+1. Remaining M2–M4 modules (`CSV imports`, `Publications`, `Cohort comparator`, `Experiments`, `Weekly Planner`, `Ollama/RAG`, `OAuth`, `Forecasting`) — intentionally deferred to Sprint 4+.
+2. Real-world creator speech recordings in Hinglish/Hindi (natural mic acoustics beyond macOS TTS fixtures) — queued alongside CSV + cohort validation in Sprint 4.

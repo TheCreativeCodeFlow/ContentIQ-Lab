@@ -1,0 +1,695 @@
+{
+  "models": {
+    "tiny": {
+      "model_size_mib": 74.09,
+      "clip_runs": [
+        {
+          "clip_id": "SP-EN",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.0415,
+          "wall_sec": 0.289,
+          "load_ms": 72.78,
+          "whisper_total_ms": 268.0,
+          "peak_rss_mb": 179.38,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "Stop shipping slow Python scripts. Today we benchmark locally Imodels directly on Apple Silicon Hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 6800,
+              "text": "Stop shipping slow Python scripts. Today we benchmark locally Imodels directly on Apple Silicon Hardware."
+            }
+          ],
+          "wer": 0.1875,
+          "cer": 0.0388,
+          "ref_words": 16,
+          "hyp_words": 15
+        },
+        {
+          "clip_id": "SP-HI",
+          "lang_mode": "hi",
+          "audio_sec": 7.39,
+          "rtf": 0.029,
+          "wall_sec": 0.214,
+          "load_ms": 57.38,
+          "whisper_total_ms": 200.24,
+          "peak_rss_mb": 179.05,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "Namaste Friends, today we are going to test our local computer par harthi kishyal intelligence's speed and privacy test.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 7200,
+              "text": "Namaste Friends, today we are going to test our local computer par harthi kishyal intelligence's speed and privacy test."
+            }
+          ],
+          "wer": 1.1111,
+          "cer": 1.0095,
+          "ref_words": 18,
+          "hyp_words": 20
+        },
+        {
+          "clip_id": "SP-HINGLISH",
+          "lang_mode": "auto",
+          "audio_sec": 7.0,
+          "rtf": 0.0333,
+          "wall_sec": 0.233,
+          "load_ms": 58.5,
+          "whisper_total_ms": 219.39,
+          "peak_rss_mb": 184.55,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "Ajohame deshengi ki, postgreSQL worker and Fmpeg, pipeline latency actually works.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 5800,
+              "text": "Ajohame deshengi ki, postgreSQL worker and Fmpeg, pipeline latency actually works."
+            }
+          ],
+          "wer": 0.4167,
+          "cer": 0.2338,
+          "ref_words": 12,
+          "hyp_words": 11
+        },
+        {
+          "clip_id": "SP-BGM",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.0281,
+          "wall_sec": 0.196,
+          "load_ms": 61.48,
+          "whisper_total_ms": 180.87,
+          "peak_rss_mb": 178.7,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "stop shipping slow Python scripts. Today we benchmark locally imodels directly on Apple Silicon Hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 6800,
+              "text": "stop shipping slow Python scripts. Today we benchmark locally imodels directly on Apple Silicon Hardware."
+            }
+          ],
+          "wer": 0.1875,
+          "cer": 0.0388,
+          "ref_words": 16,
+          "hyp_words": 15
+        },
+        {
+          "clip_id": "SP-QUIET",
+          "lang_mode": "en",
+          "audio_sec": 3.5,
+          "rtf": 0.048,
+          "wall_sec": 0.168,
+          "load_ms": 57.81,
+          "whisper_total_ms": 153.26,
+          "peak_rss_mb": 177.64,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "Quiet speech check on an Apple Silicon Microphone.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 3000,
+              "text": "Quiet speech check on an Apple Silicon Microphone."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 8,
+          "hyp_words": 8
+        },
+        {
+          "clip_id": "SP-FAST",
+          "lang_mode": "en",
+          "audio_sec": 5.07,
+          "rtf": 0.0401,
+          "wall_sec": 0.203,
+          "load_ms": 56.41,
+          "whisper_total_ms": 188.98,
+          "peak_rss_mb": 178.88,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Why did your database query lock during testing, because an uncommitted read kept holding an exclusive roll-ock?",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 4400,
+              "text": "Why did your database query lock during testing, because an uncommitted read kept holding an exclusive"
+            },
+            {
+              "start_ms": 4400,
+              "end_ms": 4900,
+              "text": "roll-ock?"
+            }
+          ],
+          "wer": 0.1111,
+          "cer": 0.0273,
+          "ref_words": 18,
+          "hyp_words": 18
+        },
+        {
+          "clip_id": "SP-SILENCE",
+          "lang_mode": "auto",
+          "audio_sec": 4.0,
+          "rtf": 0.045,
+          "wall_sec": 0.18,
+          "load_ms": 58.03,
+          "whisper_total_ms": 166.44,
+          "peak_rss_mb": 177.55,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "[BLANK_AUDIO]",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 10000,
+              "text": "[BLANK_AUDIO]"
+            }
+          ],
+          "wer": null,
+          "cer": null,
+          "ref_words": 0,
+          "hyp_words": 1
+        },
+        {
+          "clip_id": "SP-MULTISPEAKER",
+          "lang_mode": "en",
+          "audio_sec": 6.5,
+          "rtf": 0.0312,
+          "wall_sec": 0.203,
+          "load_ms": 59.05,
+          "whisper_total_ms": 188.6,
+          "peak_rss_mb": 179.16,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Three things slowed down my video exports. First, an indexed logs, second, bloated cashews.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2560,
+              "text": "Three things slowed down my video exports."
+            },
+            {
+              "start_ms": 2560,
+              "end_ms": 6800,
+              "text": "First, an indexed logs, second, bloated cashews."
+            }
+          ],
+          "wer": 0.2308,
+          "cer": 0.0476,
+          "ref_words": 13,
+          "hyp_words": 14
+        }
+      ],
+      "long_clip_bench": {
+        "audio_sec": 27.91,
+        "wall_sec": 0.357,
+        "rtf": 0.0128,
+        "load_ms": 59.47,
+        "peak_rss_mb": 185.91,
+        "metal_active": true,
+        "cancel_latency_ms": 3.88
+      }
+    },
+    "base": {
+      "model_size_mib": 141.1,
+      "clip_runs": [
+        {
+          "clip_id": "SP-EN",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.0422,
+          "wall_sec": 0.294,
+          "load_ms": 80.72,
+          "whisper_total_ms": 277.87,
+          "peak_rss_mb": 278.0,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Stop shipping slow Python scripts, today we benchmark local AI models directly on Apple Silicon hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 5520,
+              "text": "Stop shipping slow Python scripts, today we benchmark local AI models directly on Apple"
+            },
+            {
+              "start_ms": 5520,
+              "end_ms": 6760,
+              "text": "Silicon hardware."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 16,
+          "hyp_words": 16
+        },
+        {
+          "clip_id": "SP-HI",
+          "lang_mode": "hi",
+          "audio_sec": 7.39,
+          "rtf": 0.0511,
+          "wall_sec": 0.378,
+          "load_ms": 74.88,
+          "whisper_total_ms": 363.51,
+          "peak_rss_mb": 280.23,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "نمستی دوستوں, آج ہم اپنے لوکل کمپیوتر پر اارتیکشیل انٹیلجنز کی سپید اور پرائیویسی ٹیست کر رہے ہیں",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 7200,
+              "text": "نمستی دوستوں, آج ہم اپنے لوکل کمپیوتر پر اارتیکشیل انٹیلجنز کی سپید اور پرائیویسی ٹیست کر رہے ہیں"
+            }
+          ],
+          "wer": 1.0,
+          "cer": 0.8476,
+          "ref_words": 18,
+          "hyp_words": 18
+        },
+        {
+          "clip_id": "SP-HINGLISH",
+          "lang_mode": "auto",
+          "audio_sec": 7.0,
+          "rtf": 0.0447,
+          "wall_sec": 0.313,
+          "load_ms": 76.04,
+          "whisper_total_ms": 298.46,
+          "peak_rss_mb": 281.45,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "Today we will see PostgreSQL worker and Fmpeg pipeline latency actually works.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 5720,
+              "text": "Today we will see PostgreSQL worker and Fmpeg pipeline latency actually works."
+            }
+          ],
+          "wer": 0.4167,
+          "cer": 0.2078,
+          "ref_words": 12,
+          "hyp_words": 12
+        },
+        {
+          "clip_id": "SP-BGM",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.0356,
+          "wall_sec": 0.248,
+          "load_ms": 73.99,
+          "whisper_total_ms": 233.15,
+          "peak_rss_mb": 276.94,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Stop shipping slow Python scripts, today we benchmark local AI models directly on Apple Silicon hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 5520,
+              "text": "Stop shipping slow Python scripts, today we benchmark local AI models directly on Apple"
+            },
+            {
+              "start_ms": 5520,
+              "end_ms": 6760,
+              "text": "Silicon hardware."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 16,
+          "hyp_words": 16
+        },
+        {
+          "clip_id": "SP-QUIET",
+          "lang_mode": "en",
+          "audio_sec": 3.5,
+          "rtf": 0.0631,
+          "wall_sec": 0.221,
+          "load_ms": 74.73,
+          "whisper_total_ms": 205.61,
+          "peak_rss_mb": 276.06,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "Quiet speech check on an Apple Silicon microphone.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 3020,
+              "text": "Quiet speech check on an Apple Silicon microphone."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 8,
+          "hyp_words": 8
+        },
+        {
+          "clip_id": "SP-FAST",
+          "lang_mode": "en",
+          "audio_sec": 5.07,
+          "rtf": 0.0507,
+          "wall_sec": 0.257,
+          "load_ms": 74.5,
+          "whisper_total_ms": 242.65,
+          "peak_rss_mb": 276.53,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Why did your database query lock during testing? Because an uncommitted read kept holding an exclusive rolock.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2300,
+              "text": "Why did your database query lock during testing?"
+            },
+            {
+              "start_ms": 2300,
+              "end_ms": 5120,
+              "text": "Because an uncommitted read kept holding an exclusive rolock."
+            }
+          ],
+          "wer": 0.1111,
+          "cer": 0.0182,
+          "ref_words": 18,
+          "hyp_words": 17
+        },
+        {
+          "clip_id": "SP-SILENCE",
+          "lang_mode": "auto",
+          "audio_sec": 4.0,
+          "rtf": 0.0683,
+          "wall_sec": 0.273,
+          "load_ms": 77.69,
+          "whisper_total_ms": 257.78,
+          "peak_rss_mb": 275.53,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 0,
+          "text": "",
+          "sample_segments": [],
+          "wer": null,
+          "cer": null,
+          "ref_words": 0,
+          "hyp_words": 0
+        },
+        {
+          "clip_id": "SP-MULTISPEAKER",
+          "lang_mode": "en",
+          "audio_sec": 6.5,
+          "rtf": 0.0391,
+          "wall_sec": 0.254,
+          "load_ms": 73.66,
+          "whisper_total_ms": 238.29,
+          "peak_rss_mb": 276.75,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Three things slowed down my video exports. First, an index logs, second, bloated caches.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2680,
+              "text": "Three things slowed down my video exports."
+            },
+            {
+              "start_ms": 2680,
+              "end_ms": 7000,
+              "text": "First, an index logs, second, bloated caches."
+            }
+          ],
+          "wer": 0.1538,
+          "cer": 0.0476,
+          "ref_words": 13,
+          "hyp_words": 14
+        }
+      ],
+      "long_clip_bench": {
+        "audio_sec": 27.91,
+        "wall_sec": 0.439,
+        "rtf": 0.0157,
+        "load_ms": 74.49,
+        "peak_rss_mb": 283.75,
+        "metal_active": true,
+        "cancel_latency_ms": 3.92
+      }
+    },
+    "small": {
+      "model_size_mib": 465.01,
+      "clip_runs": [
+        {
+          "clip_id": "SP-EN",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.1006,
+          "wall_sec": 0.701,
+          "load_ms": 234.9,
+          "whisper_total_ms": 682.35,
+          "peak_rss_mb": 722.5,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2400,
+              "text": "Stop shipping slow Python scripts."
+            },
+            {
+              "start_ms": 2400,
+              "end_ms": 6840,
+              "text": "Today we benchmark local AI models directly on Apple Silicon hardware."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 16,
+          "hyp_words": 16
+        },
+        {
+          "clip_id": "SP-HI",
+          "lang_mode": "hi",
+          "audio_sec": 7.39,
+          "rtf": 0.1648,
+          "wall_sec": 1.218,
+          "load_ms": 162.28,
+          "whisper_total_ms": 1191.72,
+          "peak_rss_mb": 730.77,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "नमस्ती डुस्तों, आज हम अज आपने लोकल कम्ठुटर पर आर्टिक्षियल इंतेलिजेंस की स्पीद और प्राइवेसी टेस्त कर रहे हैं.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 7160,
+              "text": "नमस्ती डुस्तों, आज हम अज आपने लोकल कम्ठुटर पर आर्टिक्षियल इंतेलिजेंस की स्पीद और प्राइवेसी टेस्त कर रहे हैं."
+            }
+          ],
+          "wer": 0.5556,
+          "cer": 0.1619,
+          "ref_words": 18,
+          "hyp_words": 19
+        },
+        {
+          "clip_id": "SP-HINGLISH",
+          "lang_mode": "auto",
+          "audio_sec": 7.0,
+          "rtf": 0.1841,
+          "wall_sec": 1.289,
+          "load_ms": 169.12,
+          "whisper_total_ms": 1265.4,
+          "peak_rss_mb": 731.14,
+          "metal_detected_in_log": true,
+          "detected_language": "hi",
+          "segment_count": 1,
+          "text": "अज हम देखेंगे की, पोस्त्गर स्कुल वाखर अन्प्मप्प्यप्लाएन लेटन्सी अक्चोली वाख्स.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 5780,
+              "text": "अज हम देखेंगे की, पोस्त्गर स्कुल वाखर अन्प्मप्प्यप्लाएन लेटन्सी अक्चोली वाख्स."
+            }
+          ],
+          "wer": 0.8333,
+          "cer": 0.7662,
+          "ref_words": 12,
+          "hyp_words": 11
+        },
+        {
+          "clip_id": "SP-BGM",
+          "lang_mode": "en",
+          "audio_sec": 6.97,
+          "rtf": 0.0834,
+          "wall_sec": 0.581,
+          "load_ms": 162.33,
+          "whisper_total_ms": 561.57,
+          "peak_rss_mb": 722.56,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Stop shipping slow Python scripts. Today we benchmark local AI models directly on Apple Silicon hardware.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2400,
+              "text": "Stop shipping slow Python scripts."
+            },
+            {
+              "start_ms": 2400,
+              "end_ms": 6960,
+              "text": "Today we benchmark local AI models directly on Apple Silicon hardware."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 16,
+          "hyp_words": 16
+        },
+        {
+          "clip_id": "SP-QUIET",
+          "lang_mode": "en",
+          "audio_sec": 3.5,
+          "rtf": 0.1431,
+          "wall_sec": 0.501,
+          "load_ms": 155.39,
+          "whisper_total_ms": 481.98,
+          "peak_rss_mb": 721.52,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "Quiet speech check on an Apple Silicon microphone.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 3080,
+              "text": "Quiet speech check on an Apple Silicon microphone."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 8,
+          "hyp_words": 8
+        },
+        {
+          "clip_id": "SP-FAST",
+          "lang_mode": "en",
+          "audio_sec": 5.07,
+          "rtf": 0.1147,
+          "wall_sec": 0.581,
+          "load_ms": 151.59,
+          "whisper_total_ms": 562.77,
+          "peak_rss_mb": 723.64,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 2,
+          "text": "Why did your database query lock during testing? Because an uncommitted read kept holding an exclusive row lock.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2300,
+              "text": "Why did your database query lock during testing?"
+            },
+            {
+              "start_ms": 2300,
+              "end_ms": 5100,
+              "text": "Because an uncommitted read kept holding an exclusive row lock."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 18,
+          "hyp_words": 18
+        },
+        {
+          "clip_id": "SP-SILENCE",
+          "lang_mode": "auto",
+          "audio_sec": 4.0,
+          "rtf": 0.1735,
+          "wall_sec": 0.694,
+          "load_ms": 154.83,
+          "whisper_total_ms": 677.14,
+          "peak_rss_mb": 721.52,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 1,
+          "text": "you",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2060,
+              "text": "you"
+            }
+          ],
+          "wer": null,
+          "cer": null,
+          "ref_words": 0,
+          "hyp_words": 1
+        },
+        {
+          "clip_id": "SP-MULTISPEAKER",
+          "lang_mode": "en",
+          "audio_sec": 6.5,
+          "rtf": 0.0957,
+          "wall_sec": 0.622,
+          "load_ms": 152.97,
+          "whisper_total_ms": 591.19,
+          "peak_rss_mb": 723.5,
+          "metal_detected_in_log": true,
+          "detected_language": "en",
+          "segment_count": 3,
+          "text": "Three things slowed down my video exports. First, unindexed logs. Second, bloated caches.",
+          "sample_segments": [
+            {
+              "start_ms": 0,
+              "end_ms": 2680,
+              "text": "Three things slowed down my video exports."
+            },
+            {
+              "start_ms": 2680,
+              "end_ms": 4760,
+              "text": "First, unindexed logs."
+            },
+            {
+              "start_ms": 4760,
+              "end_ms": 7600,
+              "text": "Second, bloated caches."
+            }
+          ],
+          "wer": 0.0,
+          "cer": 0.0,
+          "ref_words": 13,
+          "hyp_words": 13
+        }
+      ],
+      "long_clip_bench": {
+        "audio_sec": 27.91,
+        "wall_sec": 1.272,
+        "rtf": 0.0456,
+        "load_ms": 143.1,
+        "peak_rss_mb": 729.98,
+        "metal_active": true,
+        "cancel_latency_ms": 3.87
+      }
+    }
+  }
+}

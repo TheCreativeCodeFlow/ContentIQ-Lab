@@ -1,0 +1,98 @@
+=== GIT STATUS & BRANCHES ===
+## develop
+* develop                                  5eed8b3 merge: integrate TSK-008 M1 release gate and documentation
+  feature/tsk-006-ffmpeg-worker            83af0d9 [origin/feature/tsk-006-ffmpeg-worker] feat(worker): complete TSK-006 FFmpeg engine, worker lifecycle, and API contracts
+  feature/tsk-007-timeline-ui              5f98d56 [origin/feature/tsk-007-timeline-ui] feat(ui): implement TSK-007 interactive video timeline, analysis panel, and player controls
+  feature/tsk-008-m1-release-gate          1355eac [origin/feature/tsk-008-m1-release-gate] feat(m1): complete TSK-008 reliability gate, benchmarks, Playwright E2E, and Sprint 2 docs
+  main                                     5ddf436 [origin/main] release(v0.2.0): complete M1 Video & Audio Intelligence Engine
+  recovery/sprint-02-interrupted-execution 35ea356 [origin/recovery/sprint-02-interrupted-execution] chore(recovery): preserve interrupted Sprint 2 implementation
+5ddf436b79d62ae1eeef3b05a38d23072fd46806	HEAD
+5eed8b3fa27e49c3ef86d847e3eb1feda7d59f7f	refs/heads/develop
+83af0d90f0f6c3868707a73734f8b2104cb20a30	refs/heads/feature/tsk-006-ffmpeg-worker
+5f98d5678c3257dcd22ff1a7e59a881cabf5339e	refs/heads/feature/tsk-007-timeline-ui
+1355eac629a7f8a436ff9acda103a448ce2d514f	refs/heads/feature/tsk-008-m1-release-gate
+5ddf436b79d62ae1eeef3b05a38d23072fd46806	refs/heads/main
+35ea356ebef21e2ed20c43a41602653b3168bb19	refs/heads/recovery/sprint-02-interrupted-execution
+fedd2da6432fba625af32952877eee9ed9b98bf7	refs/tags/v0.1.0
+dfecb042b84405528942efb5ba2354895772ecd6	refs/tags/v0.1.0^{}
+c01145b6350a5e0361018a0f90054cbd591a9b1d	refs/tags/v0.2.0
+5ddf436b79d62ae1eeef3b05a38d23072fd46806	refs/tags/v0.2.0^{}
+=== GITIGNORE CHECK ===
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+
+# Node.js / Next.js & Build Caches
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/playwright-report/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Local Secrets, Keys & Environment Files (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+
+# Local Data, PostgreSQL Cluster, Media & Backups (NEVER commit private creator media)
+data/
+tests/.tmp_fixtures/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+
+# Downloaded AI Model Weights (M2-M4)
+models/
+weights/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+
+# OS / IDE / Logs / Temp
+.DS_Store
+*.log
+*.tmp
+=== LOCAL TOOLS CHECK ===
+clang: /usr/bin/clang
+clang++: /usr/bin/clang++
+cmake: NOT_FOUND
+make: /usr/bin/make
+git: /usr/bin/git
+curl: /usr/bin/curl
+python3: /Library/Frameworks/Python.framework/Versions/3.14/bin/python3
+say: /usr/bin/say
+brew: /opt/homebrew/bin/brew
+ffmpeg: NOT_FOUND
+whisper: NOT_FOUND
+whisper-cli: NOT_FOUND
+pywhispercpp: NOT_FOUND
+=== VENV PYTHON PACKAGES ===
+=== CHECK XCODE / CLT ===
+/Applications/Xcode.app/Contents/Developer

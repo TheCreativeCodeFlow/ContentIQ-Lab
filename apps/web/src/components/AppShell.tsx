@@ -30,7 +30,6 @@ const ACTIVE_NAV = [
 ];
 
 const FUTURE_NAV = [
-  { label: "Speech & Hooks", release: "M2" },
   { label: "Performance & Imports", release: "M2" },
   { label: "Cohort & Experiments", release: "M2" },
   { label: "Grounded Assistant", release: "M3" },
@@ -54,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-sm font-bold tracking-tight text-slate-50">
                 ContentIQ Lab
               </p>
-              <p className="text-[11px] text-slate-400">Sprint 2 • Local Workbench</p>
+              <p className="text-[11px] text-slate-400">Sprint 3 • Local AI Studio</p>
             </div>
           )}
           <button
