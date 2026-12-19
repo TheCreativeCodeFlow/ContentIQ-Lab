@@ -32,6 +32,7 @@ from app.services.csv_import_service import (
     cancel_csv_preview,
     canonical_template_csv,
     commit_validated_csv,
+    purge_expired_csv_previews,
     validate_csv_dry_run,
 )
 from app.services.metrics_calculator import AGE_TOLERANCE_DEFAULT_HOURS
@@ -225,6 +226,7 @@ def list_import_batches(
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
+    purge_expired_csv_previews(db)
     rows = list(
         db.scalars(select(ImportBatch).order_by(ImportBatch.created_at.desc()).limit(limit)).all()
     )

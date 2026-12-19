@@ -1,0 +1,23 @@
+{
+  "evidence_id": "EVD-006",
+  "executed_at": "2026-12-19T07:04:13.117Z",
+  "routes_audited": [
+    "/compare",
+    "/experiments",
+    "/planner",
+    "/reports"
+  ],
+  "axe_violations": {
+    "compare": 0,
+    "experiments": 0,
+    "planner": 0,
+    "reports": 0
+  },
+  "screenshots": [
+    "docs/evidence/checks/sprint-05/screenshots/01-cohort-comparator.png",
+    "docs/evidence/checks/sprint-05/screenshots/02-experiments-lab.png",
+    "docs/evidence/checks/sprint-05/screenshots/03-weekly-planner.png",
+    "docs/evidence/checks/sprint-05/screenshots/04-portable-reports.png"
+  ],
+  "status": "PASSED"
+}

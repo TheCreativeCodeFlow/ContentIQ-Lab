@@ -20,54 +20,64 @@ SUPPORTED_HOOK_CATEGORIES = (
     "unclassified",
 )
 
+# Word chars + Devanagari letters/matras (excluding danda punctuation U+0964/U+0965)
+_DEV_WORD_CLASS = r"\w\u0900-\u0963\u0966-\u096F\u0971-\u097F"
+_WB_L = rf"(?<![{_DEV_WORD_CLASS}])"
+_WB_R = rf"(?![{_DEV_WORD_CLASS}])"
+
 _QUESTION_START_RE = re.compile(
-    r"^(who|what|when|where|why|how|did|do|does|are|is|can|could|have|would|will|"
-    r"kya|kyon|kyu|kaise|kaun|kab|क्या|क्यों|कैसे|कौन|कब)\b",
+    rf"^(who|what|when|where|why|how|did|do|does|are|is|can|could|have|would|will|"
+    rf"kya|kyon|kyu|kaise|kaun|kab|क्या|क्यों|कैसे|कौन|कब){_WB_R}",
     re.IGNORECASE,
 )
 _PROBLEM_RE = re.compile(
-    r"\b(mistake|mistakes|problem|problems|slow|wrong|fail|failing|failed|broken|issue|"
-    r"struggling|waste|wasting|error|bug|lock|locked|stuck|problematic|galat|dikkat|pareshan|"
-    r"गलती|समस्या|परेशान|दिक्कत)\b",
+    rf"{_WB_L}(mistake|mistakes|problem|problems|slow|wrong|fail|failing|failed|broken|issue|"
+    rf"struggling|waste|wasting|error|bug|lock|locked|stuck|problematic|galat|dikkat|pareshan|"
+    rf"गलती|समस्या|परेशान|दिक्कत){_WB_R}",
     re.IGNORECASE,
 )
 _RESULT_RE = re.compile(
-    r"(\b\d+(?:\.\d+)?\s*(?:%|x|times|ms|sec|seconds|minutes|hours|days|k|m|lakh|crore)\b|"
-    r"\b(?:built|shipped|reduced|increased|doubled|saved|achieved|tested|benchmarked|"
-    r"works|without\s+\w+|zero\s+\w+|result|outcome|बनाया|कम किया|टेस्ट कर रहे)\b)",
+    rf"({_WB_L}\d+(?:\.\d+)?\s*(?:%|x|times|ms|sec|seconds|minutes|hours|days|k|m|lakh|crore){_WB_R}|"
+    rf"{_WB_L}(?:built|shipped|reduced|increased|doubled|saved|achieved|tested|benchmarked|"
+    rf"works|without\s+[\w\u0900-\u097F]+|zero\s+[\w\u0900-\u097F]+|"
+    rf"result|outcome|बनाया|कम किया|टेस्ट कर रहे){_WB_R})",
     re.IGNORECASE,
 )
 _CURIOSITY_RE = re.compile(
-    r"\b(secret|secrets|nobody\s+tells|most\s+people|hidden|actually|truth|surprising|"
-    r"wait\s+until|what\s+happens|watch\s+what|reason\s+why|पता है|सच|राज़)\b",
+    rf"{_WB_L}(secret|secrets|nobody\s+tells|most\s+people|hidden|actually|truth|surprising|"
+    rf"wait\s+until|what\s+happens|watch\s+what|reason\s+why|पता है|सच|राज़){_WB_R}",
     re.IGNORECASE,
 )
 _CHALLENGE_RE = re.compile(
-    r"\b(stop|never|don't|do\s+not|quit|avoid|challenge|bet\s+you|try\s+this|"
-    r"if\s+you're|रुको|मत करो|बंद करो|चैलेंज)\b",
+    rf"{_WB_L}(stop|never|don't|do\s+not|quit|avoid|challenge|bet\s+you|try\s+this|"
+    rf"if\s+you're|रुको|मत करो|बंद करो|चैलेंज){_WB_R}",
     re.IGNORECASE,
 )
 _EDU_INTRO_RE = re.compile(
-    r"\b(today\s+we|today\s+i|in\s+this\s+video|how\s+to|tutorial|guide|step\s+by\s+step|"
-    r"let's\s+learn|we\s+are\s+going\s+to|आज\s+हम|इस\s+वीडियो\s+में|सीखेंगे|देखेंगे)\b",
+    rf"{_WB_L}(today\s+we|today\s+i|in\s+this\s+video|how\s+to|tutorial|guide|step\s+by\s+step|"
+    rf"let's\s+learn|we\s+are\s+going\s+to|आज\s+हम|इस\s+वीडियो\s+में|सीखेंगे|देखेंगे){_WB_R}",
     re.IGNORECASE,
 )
 _PERSONAL_INTRO_RE = re.compile(
-    r"\b(my\s+name\s+is|i'm\s+[a-z]+|i\s+am\s+[a-z]+|hey\s+i'm|welcome\s+back\s+to\s+my|"
-    r"मेरा\s+नाम|मैं\s+हूँ)\b",
+    rf"{_WB_L}(my\s+name\s+is|i'm\s+[a-z]+|i\s+am\s+[a-z]+|hey\s+i'm|welcome\s+back\s+to\s+my|"
+    rf"मेरा\s+नाम|मैं\s+हूँ){_WB_R}",
     re.IGNORECASE,
 )
 _STORY_OPENING_RE = re.compile(
-    r"\b(yesterday|last\s+week|last\s+month|this\s+morning|one\s+day|when\s+i|"
-    r"a\s+few\s+days\s+ago|happened\s+to\s+me|कल|एक\s+बार|पिछले\s+हफ्ते)\b",
+    rf"{_WB_L}(yesterday|last\s+week|last\s+month|this\s+morning|one\s+day|when\s+i|"
+    rf"a\s+few\s+days\s+ago|happened\s+to\s+me|कल|एक\s+बार|पिछले\s+हफ्ते){_WB_R}",
     re.IGNORECASE,
 )
 _GREETING_PREFIX_RE = re.compile(
-    r"^(hey|hi|hello|what's\s+up|good\s+morning|welcome(?:\s+back)?|"
-    r"namaste|hello\s+guys|hi\s+everyone|hey\s+friends|नमस्ते(?:\s+दोस्तों)?)\b[^.?!]{0,45}[,.!?]?\s*",
+    rf"^(hey|hi|hello|what's\s+up|good\s+morning|welcome(?:\s+back)?|"
+    rf"namaste|hello\s+guys|hi\s+everyone|hey\s+friends|नमस्ते(?:\s+दोस्तों)?){_WB_R}"
+    r"[^.?!।]{0,45}[,.!?।]?\s*",
     re.IGNORECASE,
 )
-_NUMERICAL_RE = re.compile(r"(?:\b\d+(?:\.\d+)?\b|\bthree\b|\bfive\b|\bten\b)", re.IGNORECASE)
+_NUMERICAL_RE = re.compile(
+    rf"(?:{_WB_L}\d+(?:\.\d+)?{_WB_R}|{_WB_L}(?:three|five|ten){_WB_R})",
+    re.IGNORECASE,
+)
 
 
 def _window_segments(

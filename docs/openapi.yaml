@@ -1049,6 +1049,28 @@ paths:
                 $ref: "#/components/schemas/AnalyticsSummaryResponse"
 
   /comparisons/cohort:
+    get:
+      tags: [Cohorts]
+      summary: List saved same-age cohort comparison runs
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Saved cohort comparison runs
+          content:
+            application/json:
+              schema:
+                type: object
     post:
       tags: [Comparisons & Experiments]
       summary: Run same-age cohort comparison with effort and full inclusion/exclusion ledger (M2)
@@ -1059,12 +1081,63 @@ paths:
             schema:
               $ref: "#/components/schemas/CohortComparisonRequest"
       responses:
-        "200":
+        "201":
           description: Cohort comparison result
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CohortComparisonResponse"
+
+  /comparisons/cohort/{comparison_id}:
+    parameters:
+      - name: comparison_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Cohorts]
+      summary: Retrieve a persisted same-age cohort comparison run with full inclusion/exclusion ledger
+      responses:
+        "200":
+          description: Saved cohort comparison run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CohortComparisonResponse"
+
+  /recommendations/generate:
+    post:
+      tags: [Recommendations]
+      summary: Generate a rule-based recommendation from a saved cohort comparison run (M2)
+      responses:
+        "201":
+          description: Generated recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      summary: List persisted recommendations for workspace with optional decision status filter
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: decision_status
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Recommendations list
+          content:
+            application/json:
+              schema:
+                type: object
 
   /recommendations/{recommendation_id}/decision:
     parameters:
@@ -1099,6 +1172,24 @@ paths:
                 $ref: "#/components/schemas/Recommendation"
 
   /experiments:
+    get:
+      tags: [Comparisons & Experiments]
+      summary: List experiments and their latest evaluation outcomes (M2)
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceParam"
+        - name: status
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/OffsetParam"
+      responses:
+        "200":
+          description: Experiment list
+          content:
+            application/json:
+              schema:
+                type: object
     post:
       tags: [Comparisons & Experiments]
       summary: Create an experiment linking recommendation, baseline edit, and actual changes (M2)
@@ -1111,6 +1202,73 @@ paths:
       responses:
         "201":
           description: Experiment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Comparisons & Experiments]
+      summary: Retrieve experiment detail and evaluation outcome history (M2)
+      responses:
+        "200":
+          description: Experiment detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+    patch:
+      tags: [Comparisons & Experiments]
+      summary: Update draft plan fields or post-launch execution adherence metadata (M2)
+      responses:
+        "200":
+          description: Updated experiment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}/launch:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Lock original experiment plan and transition to running or awaiting_data (M2)
+      responses:
+        "200":
+          description: Launched experiment with locked plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{experiment_id}/cancel:
+    parameters:
+      - name: experiment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Comparisons & Experiments]
+      summary: Cancel an experiment without deleting locked plan history (M2)
+      responses:
+        "200":
+          description: Cancelled experiment
           content:
             application/json:
               schema:
@@ -1148,6 +1306,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExperimentOutcome"
 
+  /planner/plan:
+    put:
+      tags: [Planner & Reports]
+      summary: Configure weekly time budget, availability, and timezone (M2)
+      responses:
+        "200":
+          description: Updated weekly plan and compliance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+
   /planner/tasks:
     get:
       tags: [Planner & Reports]
@@ -1183,6 +1353,54 @@ paths:
               schema:
                 $ref: "#/components/schemas/WeeklyPlanResponse"
 
+  /planner/tasks/{task_id}:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Planner & Reports]
+      summary: Update, reschedule, log actual minutes, or complete a weekly task (M2)
+      responses:
+        "200":
+          description: Updated weekly plan and compliance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+    delete:
+      tags: [Planner & Reports]
+      summary: Delete a planned task from the weekly plan (M2)
+      responses:
+        "200":
+          description: Updated weekly plan after task deletion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+
+  /planner/tasks/{task_id}/carry-over:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Planner & Reports]
+      summary: Mark task carried_over in source week and clone to target week (M2)
+      responses:
+        "200":
+          description: Target week plan with carried-over task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyPlanResponse"
+
   /reports/projects/{project_id}:
     parameters:
       - $ref: "#/components/parameters/ProjectIdParam"
@@ -1198,6 +1416,34 @@ paths:
       responses:
         "200":
           description: Exported report payload
+          content:
+            application/json:
+              schema:
+                type: object
+            text/markdown:
+              schema:
+                type: string
+
+  /reports/weekly:
+    parameters:
+      - name: week_start_date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: format
+        in: query
+        schema:
+          type: string
+          enum: [json, markdown]
+          default: json
+    get:
+      tags: [Planner & Reports]
+      summary: Export portable weekly plan, KPI summary, cohorts, and experiments report (M2)
+      responses:
+        "200":
+          description: Exported weekly report payload
           content:
             application/json:
               schema:

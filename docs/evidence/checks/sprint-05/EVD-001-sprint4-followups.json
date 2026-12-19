@@ -1,0 +1,147 @@
+{
+  "evidence_id": "EVD-001",
+  "sprint": "sprint-05",
+  "followups_resolved": [
+    "HK-10 Devanagari word-boundary regex fix (excluding danda U+0964/U+0965 from Devanagari word class)",
+    "Snapshot A->B->A restoration vs stale replay guard + uq_ms_active_pub_bucket_payload_hash",
+    "Separated IG Follows vs YT Subscribers Gained + gain overlap disclosure + shared vs packaging hours",
+    "Expired & cancelled CSV preview staged_rows_json purge preserving committed rows"
+  ],
+  "hook_eval_before_sprint4": {
+    "total_cases": 10,
+    "true_positives": 10,
+    "false_positives_extra_labels": 3,
+    "false_negatives": 0,
+    "precision": 0.7692,
+    "recall": 1.0,
+    "hk10_before": {
+      "id": "HK-10",
+      "expected": "educational_introduction",
+      "predicted": [
+        "educational_introduction",
+        "story_opening"
+      ],
+      "hit": true,
+      "extra_categories": [
+        "story_opening"
+      ]
+    }
+  },
+  "hook_eval_after_sprint5_fix": {
+    "total_cases": 10,
+    "true_positives": 10,
+    "false_positives_extra_labels": 2,
+    "false_negatives": 0,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "scoring_convention": "Multi-label category evaluation: TP increments when expected label is predicted; FP counts any extra predicted categories alongside expected.",
+    "cases": [
+      {
+        "id": "HK-01",
+        "expected": "question",
+        "predicted": [
+          "question",
+          "problem"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ]
+      },
+      {
+        "id": "HK-02",
+        "expected": "problem",
+        "predicted": [
+          "problem"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-03",
+        "expected": "result",
+        "predicted": [
+          "result"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-04",
+        "expected": "curiosity",
+        "predicted": [
+          "curiosity"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-05",
+        "expected": "challenge",
+        "predicted": [
+          "challenge"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-06",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-07",
+        "expected": "personal_introduction",
+        "predicted": [
+          "personal_introduction"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-08",
+        "expected": "story_opening",
+        "predicted": [
+          "problem",
+          "story_opening"
+        ],
+        "hit": true,
+        "extra_categories": [
+          "problem"
+        ]
+      },
+      {
+        "id": "HK-09",
+        "expected": "unclassified",
+        "predicted": [
+          "unclassified"
+        ],
+        "hit": true,
+        "extra_categories": []
+      },
+      {
+        "id": "HK-10",
+        "expected": "educational_introduction",
+        "predicted": [
+          "educational_introduction"
+        ],
+        "hit": true,
+        "extra_categories": []
+      }
+    ]
+  },
+  "hk10_after": {
+    "id": "HK-10",
+    "expected": "educational_introduction",
+    "predicted": [
+      "educational_introduction"
+    ],
+    "hit": true,
+    "extra_categories": []
+  },
+  "status": "PASSED"
+}

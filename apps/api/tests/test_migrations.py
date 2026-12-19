@@ -32,6 +32,16 @@ def test_alembic_upgrade_downgrade_cycle() -> None:
             "time_logs",
             "analysis_jobs",
             "technical_observations",
+            "publications",
+            "publication_revisions",
+            "import_batches",
+            "metric_snapshots",
+            "comparison_runs",
+            "recommendations",
+            "experiments",
+            "experiment_outcomes",
+            "weekly_plans",
+            "planned_tasks",
             "alembic_version",
         }
         assert expected.issubset(tables)

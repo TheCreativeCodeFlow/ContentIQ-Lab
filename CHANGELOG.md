@@ -5,6 +5,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 
 ---
 
+## [v0.5.0] — 2026-12-19 — Same-Age Cohorts, Experiment Lab, Weekly Planner & Portable Reports (Phase 2, Sprint 5 / M2 MVP Completion)
+
+### Added
+- **Sprint 4 Follow-Up Closures (`EVD-001`, `EVD-002`):**
+  - Resolved `HK-10` Devanagari word-boundary regex leak (`_DEV_WORD_CLASS` excludes dandas `U+0964–U+0965`), raising 10-case hook precision from `0.7692` to `0.8333` (`recall: 1.0`).
+  - Added Alembic revision `20261219_0005` replacing `uq_ms_pub_bucket_payload_hash` with active-only partial index `uq_ms_active_pub_bucket_payload_hash (WHERE is_active = true)` so deliberate `A -> B -> A` restorations succeed (`correction_reason` or newer `captured_at`) while stale unreasoned replays fail (`409 STALE_SNAPSHOT_REPLAY`).
+  - Disclosed Instagram Follows vs YouTube Subscribers Gained audience overlap and separated packaging effort in `effort_dedup_summary` & `/analytics`; added expired/abandoned CSV preview cleanup (`csv_import_service.py`).
+- **Same-Age Cohort Comparator (`TSK-013`, `FR-015`, `NFR-011`):**
+  - Added `cohort_service.py`, `/comparisons/cohort` endpoints, and interactive `/compare` workspace with strict platform/metric-regime/age-bucket isolation, `content_group_id` sibling deduplication, R-7 median/Q1/Q3/IQR + pooled rate separation, full included & excluded audit ledgers, and `insufficient_cohort` warnings (`N < 3`).
+- **Rule Recommendations & Experiment Lab (`TSK-014`, `FR-016`, `FR-017`):**
+  - Added `experiment_service.py`, `/recommendations/*` & `/experiments/*` routes, and `/experiments` UI supporting rule-based recommendations, creator decision gating (`422` on unaccepted launch), manual cold-start hypotheses, pre-launch plan locking (`409 PLAN_LOCKED`), adherence tracking separate from acceptance, confounder detection (`topic_shift`, `duration_shift`), versioned outcomes, and automatic snapshot staleness invalidation (`is_stale = true`).
+- **Weekly 6-Hour Planner & Portable Reports (`TSK-015`, `FR-018`, `FR-019`):**
+  - Added `planner_service.py`, `report_service.py`, `/planner`, and `/reports` with 360-minute budget tracking, non-blocking overrun warnings, zero-capacity weeks, shared-edit production deduplication across cross-posted publications, cross-week carry-over, HTML/Markdown XSS escaping, UTF-8 Devanagari preservation, null-preserving JSON (`sprint5-report-v1`), and path stripping (`outbound_network_calls: 0`).
+- **Scale Benchmark & M2 MVP Verification (`NFR-006`):**
+  - Benchmarked 1,000 deterministic publications (`EVD-004`): `GET /api/v1/analytics/summary` at `82.970 ms` p95 (`8` queries) and `POST /api/v1/comparisons/cohort` at `109.911 ms` p95 (`15` queries) vs `<= 300ms` budget.
+
+### Bug Fixes
+- Fixed critical `@axe-core/playwright` `button-name` accessibility violation on `/planner` (`aria-label="Add Planned Task"`) and serious `scrollable-region-focusable` violation on `/reports` preview `<pre>` (`tabIndex={0}`).
+
+### Database Changes
+- Added Alembic revision `20261219_0005_sprint5_cohorts_experiments_planner.py` (`comparison_runs`, `recommendations`, `experiments`, `experiment_outcomes`, `weekly_plans`, `planned_tasks`, plus partial unique index `uq_ms_active_pub_bucket_payload_hash`).
+
+### Testing & Evidence
+- `47/47` backend `pytest` (`0` `ruff`/`mypy` issues across 70 source files), `13/13` frontend `vitest` (`0` `lint`/`tsc`/`build` errors across 14 routes), `5/5` Playwright E2E journeys (`sprint1`..`sprint5`) with `0` Axe accessibility violations, and `EVD-004` 1,000-publication benchmark pass.
+
+### Known Limitations
+- M3 Grounded Assistant (`/assistant`, `pgvector`, Ollama) and M4 OAuth / ML Forecasting remain gated/disabled until Sprint 6+.
+- Synthetic validation fixtures (`native_template_verified: false`) remain in use pending creator CSV & DaVinci file onboarding.
+
+---
+
 ## [v0.4.0] — 2026-12-19 — Publication Tracking, Dry-Run CSV Importer & Performance Analytics (Phase 2, Sprint 4 / M2 Analytics Slice)
 
 ### Added

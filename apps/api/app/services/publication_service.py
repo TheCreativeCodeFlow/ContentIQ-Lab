@@ -20,6 +20,7 @@ from app.db.base import utc_now
 from app.db.models import (
     ContentProject,
     EditVersion,
+    ExperimentOutcome,
     MetricSnapshot,
     Publication,
     PublicationRevision,
@@ -444,26 +445,6 @@ def ingest_snapshot_atomic(
         snap=payload,
     )
 
-    existing_identical = db.scalar(
-        select(MetricSnapshot).where(
-            MetricSnapshot.publication_id == pub.id,
-            MetricSnapshot.age_bucket_hours == payload.age_bucket_hours,
-            MetricSnapshot.row_payload_hash == payload_hash,
-        )
-    )
-    if existing_identical is not None:
-        # Ensure caller gets active row revision accurately
-        if autocommit:
-            db.commit()
-        return SnapshotIngestResult(
-            snapshot_id=existing_identical.id,
-            publication_id=pub.id,
-            age_bucket_hours=payload.age_bucket_hours,
-            revision_number=existing_identical.revision_number,
-            dedup_action="skipped_duplicate",
-            snapshot=_snapshot_to_out(existing_identical),
-        )
-
     prior_active = db.scalar(
         select(MetricSnapshot)
         .where(
@@ -473,6 +454,55 @@ def ingest_snapshot_atomic(
         )
         .with_for_update()
     )
+
+    if prior_active is not None and prior_active.row_payload_hash == payload_hash:
+        if autocommit:
+            db.commit()
+        return SnapshotIngestResult(
+            snapshot_id=prior_active.id,
+            publication_id=pub.id,
+            age_bucket_hours=payload.age_bucket_hours,
+            revision_number=prior_active.revision_number,
+            dedup_action="skipped_duplicate",
+            snapshot=_snapshot_to_out(prior_active),
+        )
+
+    prior_inactive_match = db.scalar(
+        select(MetricSnapshot)
+        .where(
+            MetricSnapshot.publication_id == pub.id,
+            MetricSnapshot.age_bucket_hours == payload.age_bucket_hours,
+            MetricSnapshot.row_payload_hash == payload_hash,
+            MetricSnapshot.is_active.is_(False),
+        )
+        .order_by(MetricSnapshot.revision_number.desc())
+        .limit(1)
+    )
+    if prior_inactive_match is not None and prior_active is not None:
+        has_reason = bool(payload.correction_reason and payload.correction_reason.strip())
+        is_newer_capture = cap_utc > ensure_aware_utc(prior_active.captured_at)
+        if payload.source == "csv_import" and not has_reason and not is_newer_capture:
+            # Older CSV replay never overwrites newer corrected active state
+            if autocommit:
+                db.commit()
+            return SnapshotIngestResult(
+                snapshot_id=prior_active.id,
+                publication_id=pub.id,
+                age_bucket_hours=payload.age_bucket_hours,
+                revision_number=prior_active.revision_number,
+                dedup_action="skipped_duplicate",
+                snapshot=_snapshot_to_out(prior_active),
+            )
+        if not has_reason and not is_newer_capture:
+            raise AppError(
+                status_code=409,
+                code="STALE_SNAPSHOT_REPLAY",
+                message=(
+                    f"Values match previously superseded revision "
+                    f"#{prior_inactive_match.revision_number}. Supply a correction_reason "
+                    "or newer captured_at to deliberately restore them."
+                ),
+            )
     max_rev = int(
         db.scalar(
             select(func.max(MetricSnapshot.revision_number)).where(
@@ -546,6 +576,7 @@ def ingest_snapshot_atomic(
                 MetricSnapshot.publication_id == pub.id,
                 MetricSnapshot.age_bucket_hours == payload.age_bucket_hours,
                 MetricSnapshot.row_payload_hash == payload_hash,
+                MetricSnapshot.is_active.is_(True),
             )
         )
         if race_dup is not None:
@@ -562,6 +593,23 @@ def ingest_snapshot_atomic(
             code="SNAPSHOT_CONFLICT",
             message="Concurrent snapshot write conflict detected; retry cleanly.",
         ) from exc
+
+    # Flag any existing ExperimentOutcome referencing this publication or edit as stale
+    pub_id_str = str(pub.id)
+    edit_id_str = str(pub.edit_version_id)
+    for outcome in db.scalars(
+        select(ExperimentOutcome).where(ExperimentOutcome.is_stale.is_(False))
+    ).all():
+        revs = outcome.input_snapshot_revisions_json or {}
+        used_pubs = set(str(k) for k in revs.get("publication_snapshot_revisions", {}).keys())
+        used_edits = {str(e) for e in revs.get("edit_ids", [])}
+        if pub_id_str in used_pubs or edit_id_str in used_edits:
+            outcome.is_stale = True
+            outcome.stale_reason = (
+                f"Source snapshot updated on publication {pub_id_str} "
+                f"(age {payload.age_bucket_hours}h rev #{row.revision_number})."
+            )
+    db.flush()
 
     if autocommit:
         db.commit()
@@ -779,17 +827,20 @@ def build_analytics_summary(
 
     total_unique_prod_hours = round(sum(unique_edit_hours_map.values()), 2)
     total_packaging_hours = round(sum(unique_packaging_minutes_by_edit.values()) / 60.0, 2)
-    total_attributed_followers_all = sum(
+    yt_followers = [
         p.attributed_followers_gained
-        for plat_list in eligible_by_platform.values()
-        for p in plat_list
+        for p in eligible_by_platform["youtube_shorts"]
         if p.attributed_followers_gained is not None
-    )
-    has_any_followers = any(
-        p.attributed_followers_gained is not None
-        for plat_list in eligible_by_platform.values()
-        for p in plat_list
-    )
+    ]
+    ig_followers = [
+        p.attributed_followers_gained
+        for p in eligible_by_platform["instagram_reels"]
+        if p.attributed_followers_gained is not None
+    ]
+    total_yt_subs = sum(yt_followers) if yt_followers else None
+    total_ig_follows = sum(ig_followers) if ig_followers else None
+    total_attributed_followers_all = (total_yt_subs or 0) + (total_ig_follows or 0)
+    has_any_followers = total_yt_subs is not None or total_ig_follows is not None
     combined_fph = (
         round(total_attributed_followers_all / total_unique_prod_hours, 2)
         if has_any_followers and total_unique_prod_hours > 0
@@ -821,10 +872,21 @@ def build_analytics_summary(
             "unique_edit_versions_published": len(unique_edit_hours_map),
             "unique_production_hours": total_unique_prod_hours,
             "platform_packaging_hours": total_packaging_hours,
+            "youtube_attributed_subscribers": total_yt_subs,
+            "instagram_attributed_follows": total_ig_follows,
             "combined_attributed_followers": (
                 total_attributed_followers_all if has_any_followers else None
             ),
             "combined_followers_per_unique_hour": combined_fph,
+            "combined_gain_overlap_note": (
+                "Platform gain actions sum (Instagram Follows + YouTube Subscribers Gained); "
+                "same person may follow across platforms (not unique people)."
+            ),
+            "effort_inclusion_note": (
+                f"Includes {total_unique_prod_hours:.2f}h shared EditVersion effort "
+                "(deduplicated across cross-posts); platform packaging "
+                f"({total_packaging_hours:.2f}h) is tracked separately."
+            ),
             "rule_note": (
                 "Cross-posting one EditVersion to Instagram and YouTube counts its "
                 "EditVersion production hours once (never summed per publication)."
