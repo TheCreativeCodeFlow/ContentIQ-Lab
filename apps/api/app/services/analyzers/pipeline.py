@@ -45,8 +45,8 @@ def run_technical_analysis_pipeline(
     job_id: uuid.UUID,
     config: TechnicalAnalysisConfig,
     settings: Settings,
-    on_stage: Callable[[str, int | None], None] | None = None,
-    on_heartbeat: Callable[[int], None] | None = None,
+    on_stage: Callable[[str, int | None], Any] | None = None,
+    on_heartbeat: Callable[[int], Any] | None = None,
     should_cancel: Callable[[], bool] | None = None,
 ) -> PipelineExecutionResult:
     """Execute complete read-only technical analysis pipeline on verified local media."""
@@ -83,9 +83,7 @@ def run_technical_analysis_pipeline(
         timeout=settings.FFPROBE_TIMEOUT_SECONDS,
         check=False,
     )
-    ffmpeg_banner = (
-        ver_proc.stdout.splitlines()[0].strip() if ver_proc.stdout else "ffmpeg-unknown"
-    )
+    ffmpeg_banner = ver_proc.stdout.splitlines()[0].strip() if ver_proc.stdout else "ffmpeg-unknown"
     # Extract compact semver token so detector_version always fits String(64).
     ff_parts = ffmpeg_banner.split()
     ffmpeg_short = (
@@ -215,7 +213,7 @@ def run_technical_analysis_pipeline(
                     detector_version=ffprobe_short,
                     observation_key="audio_unavailable:0",
                     explanation=(
-                        "No audio stream detected in this file. Audio silence and EBU R128 loudness "
+                        "No audio stream detected in this file. Silence and EBU R128 loudness "
                         "checks were skipped while visual analysis ran normally."
                     ),
                     suggested_action=(
@@ -391,5 +389,11 @@ def run_technical_analysis_pipeline(
             temp_bytes_peak=temp_bytes_peak,
         )
     finally:
-        # Always clean temporary isolated job scratch directory regardless of outcome.
+        # Clean scratch folder and remove empty derived folders on exit.
         shutil.rmtree(job_tmp_dir, ignore_errors=True)
+        for maybe_empty in (job_tmp_dir.parent, job_tmp_dir.parent.parent):
+            try:
+                if maybe_empty.exists() and not any(maybe_empty.iterdir()):
+                    maybe_empty.rmdir()
+            except OSError:
+                pass

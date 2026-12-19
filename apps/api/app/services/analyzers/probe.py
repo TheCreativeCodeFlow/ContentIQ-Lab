@@ -186,9 +186,7 @@ def probe_media_inventory(
     selected_audio_idx: int | None = None
     selected_audio_codec: str | None = None
     if audio_streams:
-        clamped_idx = (
-            requested_audio_stream if requested_audio_stream < len(audio_streams) else 0
-        )
+        clamped_idx = requested_audio_stream if requested_audio_stream < len(audio_streams) else 0
         selected_audio_idx = clamped_idx
         selected_audio_codec = audio_streams[clamped_idx].get("codec_name")
 

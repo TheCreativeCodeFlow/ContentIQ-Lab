@@ -1,4 +1,4 @@
-"""Sprint 2 routes for background technical analysis jobs, progress, cancellation, retry, and observations."""
+"""Sprint 2 routes for analysis jobs, progress, cancel, retry, and observations."""
 
 from __future__ import annotations
 
@@ -115,7 +115,9 @@ def enqueue_technical_analysis(
             message="FFmpeg/FFprobe binaries are not available on this workstation.",
         )
 
-    cleaned_key = idempotency_key.strip()[:128] if idempotency_key and idempotency_key.strip() else None
+    cleaned_key = (
+        idempotency_key.strip()[:128] if idempotency_key and idempotency_key.strip() else None
+    )
     if cleaned_key:
         existing_by_key = db.scalar(
             select(AnalysisJob).where(
@@ -243,7 +245,7 @@ def get_analysis_job_progress(job_id: UUID, db: Session = Depends(get_db)) -> Jo
     return JobProgressOut(
         job_id=job.id,
         edit_version_id=job.edit_version_id,
-        status=job.status,  # type: ignore[arg-type]
+        status=job.status,
         progress_pct=job.progress_pct,
         progress_stage=job.progress_stage,
         cancel_requested=job.cancel_requested,
@@ -313,7 +315,9 @@ def retry_analysis_job(
         raise AppError(
             status_code=409,
             code="JOB_NOT_RETRYABLE",
-            message=f"Only failed or cancelled jobs can be retried (current status: '{job.status}').",
+            message=(
+                f"Only failed or cancelled jobs can be retried (status: '{job.status}')."
+            ),
         )
 
     other_active = db.scalar(
@@ -432,9 +436,7 @@ def get_edit_observations(
     if severity:
         filters.append(TechnicalObservation.severity == severity)
 
-    total = int(
-        db.scalar(select(func.count(TechnicalObservation.id)).where(*filters)) or 0
-    )
+    total = int(db.scalar(select(func.count(TechnicalObservation.id)).where(*filters)) or 0)
     rows = list(
         db.scalars(
             select(TechnicalObservation)
@@ -492,7 +494,7 @@ def get_edit_analysis_summary(
 
     return AnalysisSummaryResponse(
         edit_version_id=edit_id,
-        overall_state=overall_state,  # type: ignore[arg-type]
+        overall_state=overall_state,
         latest_job=AnalysisJobOut.model_validate(latest) if latest else None,
         completed_job=AnalysisJobOut.model_validate(completed) if completed else None,
         summary=summary_data,

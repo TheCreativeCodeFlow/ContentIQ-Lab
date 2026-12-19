@@ -1,4 +1,4 @@
-"""Unit tests for modular FFmpeg detector parsers, units, edge cases, and non-speculative explanations."""
+"""Unit tests for FFmpeg detector parsers, units, and edge cases."""
 
 from __future__ import annotations
 

@@ -40,7 +40,9 @@ def parse_black_stderr(
         m_full = _BLACK_RE.search(line)
         if m_full:
             start_ms = max(0, int(round(float(m_full.group(1)) * 1000)))
-            end_ms = min(media_duration_ms, max(start_ms, int(round(float(m_full.group(2)) * 1000))))
+            end_ms = min(
+                media_duration_ms, max(start_ms, int(round(float(m_full.group(2)) * 1000)))
+            )
             intervals.append((start_ms, end_ms, False))
             dangling_start_ms = None
             continue
@@ -61,9 +63,13 @@ def parse_black_stderr(
         is_sustained = dur_ms >= 1000
         severity = "warning" if is_sustained else "info"
         context_note = (
-            "Sustained black interval detected; review whether this is an intentional cinematic fade or an accidental export gap."
+            "Sustained black interval detected; review intentional cinematic fade "
+            "vs accidental export gap."
             if is_sustained
-            else "Brief black interval detected; confirm whether this is an intentional dip-to-black transition."
+            else (
+                "Brief black interval detected; confirm intentional dip-to-black "
+                "transition vs gap."
+            )
         )
         observations.append(
             ObservationDraft(
@@ -79,9 +85,10 @@ def parse_black_stderr(
                 detector_version=detector_version,
                 observation_key=f"black_frame:{idx}:{start_ms}:{end_ms}",
                 explanation=(
-                    f"Near-black video frames detected between {fmt_ts(start_ms)} and {fmt_ts(end_ms)} "
-                    f"({dur_sec:.2f}s matching pic_th={config.black_pic_th:.2f}, pix_th={config.black_pix_th:.2f}). "
-                    f"Detection does not assume an editing mistake."
+                    f"Near-black frames detected between {fmt_ts(start_ms)} "
+                    f"and {fmt_ts(end_ms)} ({dur_sec:.2f}s matching "
+                    f"pic_th={config.black_pic_th:.2f}, pix_th={config.black_pix_th:.2f}). "
+                    "Detection does not assume an editing mistake."
                 ),
                 suggested_action=context_note,
                 details_json={
@@ -94,9 +101,7 @@ def parse_black_stderr(
             )
         )
 
-    entirely_black = bool(
-        media_duration_ms > 0 and total_black_ms >= int(media_duration_ms * 0.98)
-    )
+    entirely_black = bool(media_duration_ms > 0 and total_black_ms >= int(media_duration_ms * 0.98))
     summary = {
         "black_min_duration_sec": config.black_min_duration_sec,
         "black_pic_th": config.black_pic_th,

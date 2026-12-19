@@ -1,4 +1,4 @@
-"""Typed configuration, observation drafts, and structured results for FFmpeg technical analysers."""
+"""Typed configuration, observation drafts, and results for FFmpeg analysers."""
 
 from __future__ import annotations
 

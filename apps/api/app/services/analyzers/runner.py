@@ -1,4 +1,4 @@
-"""Safe FFmpeg subprocess execution with process-group isolation, bounded logs, progress, and cancel."""
+"""Safe FFmpeg subprocess runner with process-group isolation, bounded logs, and cancel."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from app.services.analyzers.probe import MediaAnalysisError
 
@@ -107,8 +108,8 @@ def run_controlled_ffmpeg(
     media_duration_ms: int | None = None,
     stage_start_pct: int = 0,
     stage_span_pct: int = 100,
-    on_progress: Callable[[int | None], None] | None = None,
-    on_heartbeat: Callable[[int], None] | None = None,
+    on_progress: Callable[[int | None], Any] | None = None,
+    on_heartbeat: Callable[[int], Any] | None = None,
     should_cancel: Callable[[], bool] | None = None,
     heartbeat_interval_sec: float = 2.0,
 ) -> SubprocessResult:

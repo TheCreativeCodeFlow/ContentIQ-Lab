@@ -135,14 +135,10 @@ def parse_loudness_stderr(
         unavailable_reason = None
 
     momentary_max = (
-        round(max(momentary_values), 2)
-        if momentary_values and not is_digital_silence
-        else None
+        round(max(momentary_values), 2) if momentary_values and not is_digital_silence else None
     )
     short_term_max = (
-        round(max(short_term_values), 2)
-        if short_term_values and not is_digital_silence
-        else None
+        round(max(short_term_values), 2) if short_term_values and not is_digital_silence else None
     )
     sample_peak_out = round(sample_peak_dbfs, 2) if sample_peak_dbfs is not None else None
     true_peak_out = round(true_peak_dbtp, 2) if true_peak_dbtp is not None else None
@@ -206,7 +202,8 @@ def parse_loudness_stderr(
                     f"{config.true_peak_review_threshold_dbtp:.1f} dBTP headroom review threshold."
                 ),
                 suggested_action=(
-                    "Inspect limiter ceiling / peak transients to avoid inter-sample distortion after lossy transcoding."
+                    "Inspect limiter ceiling / peak transients to avoid inter-sample "
+                    "distortion after lossy transcoding."
                 ),
                 details_json={
                     "true_peak_dbtp": true_peak_out,
@@ -216,7 +213,7 @@ def parse_loudness_stderr(
             )
         )
 
-    # Detect sustained short-term loudness dips relative to integrated loudness (excluding digital silence).
+    # Detect sustained short-term loudness dips (excluding digital silence).
     if integrated_out is not None and len(short_term_frames) >= 5:
         dip_cutoff = integrated_out - config.loudness_dip_drop_lu
         min_dip_ms = int(round(config.loudness_dip_min_duration_sec * 1000))
@@ -249,12 +246,13 @@ def parse_loudness_stderr(
                                 detector_version=detector_version,
                                 observation_key=f"loudness_dip:{dip_idx}:{active_dip_start}:{t_ms}",
                                 explanation=(
-                                    f"Short-term loudness dropped to {min_dip_lufs:.1f} LUFS between "
-                                    f"{fmt_ts(active_dip_start)} and {fmt_ts(t_ms)} "
-                                    f"(>{config.loudness_dip_drop_lu:.1f} LU below integrated loudness)."
+                                    f"Short-term loudness dropped to {min_dip_lufs:.1f} LUFS "
+                                    f"between {fmt_ts(active_dip_start)} and {fmt_ts(t_ms)} "
+                                    f"(>{config.loudness_dip_drop_lu:.1f} LU below integrated)."
                                 ),
                                 suggested_action=(
-                                    "Check vocal distance or gain automation if dialogue becomes harder to hear in this window."
+                                    "Check vocal distance or gain automation if dialogue "
+                                    "becomes harder to hear in this window."
                                 ),
                                 details_json={
                                     "dip_cutoff_lufs": round(dip_cutoff, 2),
@@ -270,8 +268,12 @@ def parse_loudness_stderr(
         "audio_stream_index": audio_stream_index,
         "integrated_lufs": integrated_out,
         "loudness_range_lu": lra_out,
-        "lra_low_lufs": round(lra_low_lufs, 2) if lra_low_lufs is not None and not is_digital_silence else None,
-        "lra_high_lufs": round(lra_high_lufs, 2) if lra_high_lufs is not None and not is_digital_silence else None,
+        "lra_low_lufs": round(lra_low_lufs, 2)
+        if lra_low_lufs is not None and not is_digital_silence
+        else None,
+        "lra_high_lufs": round(lra_high_lufs, 2)
+        if lra_high_lufs is not None and not is_digital_silence
+        else None,
         "momentary_max_lufs": momentary_max,
         "short_term_max_lufs": short_term_max,
         "sample_peak_dbfs": sample_peak_out,

@@ -80,8 +80,9 @@ def parse_silence_stderr(
                 detector_version=detector_version,
                 observation_key=f"pause:{idx}:{start_ms}:{end_ms}",
                 explanation=(
-                    f"Silence detected between {fmt_ts(start_ms)} and {fmt_ts(end_ms)}{eof_note}. "
-                    f"Measured {dur_sec:.2f}s below the configured {config.silence_threshold_db:.1f} dB threshold."
+                    f"Silence detected between {fmt_ts(start_ms)} and {fmt_ts(end_ms)}"
+                    f"{eof_note}. Measured {dur_sec:.2f}s below "
+                    f"{config.silence_threshold_db:.1f} dB."
                 ),
                 suggested_action=(
                     "Review whether this pause supports the intended pacing or can be trimmed."
@@ -97,9 +98,7 @@ def parse_silence_stderr(
         )
 
     silence_pct = (
-        round((total_silence_ms / media_duration_ms) * 100.0, 2)
-        if media_duration_ms > 0
-        else None
+        round((total_silence_ms / media_duration_ms) * 100.0, 2) if media_duration_ms > 0 else None
     )
     entirely_silent = bool(
         media_duration_ms > 0 and total_silence_ms >= int(media_duration_ms * 0.98)

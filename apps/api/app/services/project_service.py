@@ -33,9 +33,7 @@ def make_unique_slug(db: Session, title: str) -> str:
 
 
 def get_or_create_default_profile(db: Session) -> CreatorProfile:
-    profile = db.scalar(
-        select(CreatorProfile).order_by(CreatorProfile.created_at.asc()).limit(1)
-    )
+    profile = db.scalar(select(CreatorProfile).order_by(CreatorProfile.created_at.asc()).limit(1))
     if profile is not None:
         return profile
     profile = CreatorProfile(
@@ -52,9 +50,7 @@ def get_or_create_default_profile(db: Session) -> CreatorProfile:
 
 
 def project_to_out(db: Session, project: ContentProject) -> ProjectOut:
-    edits = list(
-        db.scalars(select(EditVersion).where(EditVersion.project_id == project.id)).all()
-    )
+    edits = list(db.scalars(select(EditVersion).where(EditVersion.project_id == project.id)).all())
     edit_count = len(edits)
     imported_count = sum(1 for e in edits if e.file_sha256 is not None)
     total_minutes = sum(e.logged_production_minutes for e in edits)
@@ -102,8 +98,7 @@ def compute_delete_impact(db: Session, settings: Settings, project: ContentProje
         )
 
     time_log_count = int(
-        db.scalar(select(func.count(TimeLog.id)).where(TimeLog.edit_version_id.in_(edit_ids)))
-        or 0
+        db.scalar(select(func.count(TimeLog.id)).where(TimeLog.edit_version_id.in_(edit_ids))) or 0
     )
     obs_count = int(
         db.scalar(

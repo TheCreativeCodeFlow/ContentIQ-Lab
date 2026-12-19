@@ -77,7 +77,7 @@ def parse_scene_stderr(
                 ),
                 suggested_action=(
                     "Inspect visual continuity across this transition. "
-                    "Scene change frequency is structural metadata, not a measure of retention or quality."
+                    "Scene change frequency is structural metadata, not retention quality."
                 ),
                 details_json={
                     "scene_threshold": config.scene_threshold,
@@ -94,6 +94,8 @@ def parse_scene_stderr(
         "estimated_avg_shot_ms": avg_shot_ms,
         "median_shot_ms": median_shot_ms,
         "longest_shot_ms": longest_shot_ms,
-        "note": "Structural shot timing only; not a predictor of viewer retention or editing quality.",
+        "note": (
+            "Structural shot timing only; not a predictor of viewer retention or quality."
+        ),
     }
     return observations, summary

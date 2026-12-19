@@ -1,4 +1,4 @@
-"""PostgreSQL FOR UPDATE SKIP LOCKED background worker with heartbeat, stale recovery, and graceful shutdown."""
+"""PostgreSQL FOR UPDATE SKIP LOCKED worker with heartbeat, stale recovery, and shutdown."""
 
 from __future__ import annotations
 
@@ -25,7 +25,9 @@ from app.services.analyzers.pipeline import run_technical_analysis_pipeline
 from app.services.analyzers.probe import MediaAnalysisError
 from app.services.analyzers.runner import JobCancelledError
 
-_CONCURRENCY_LOCK_KEY = 7461002  # Fixed PostgreSQL advisory lock key for single-concurrency claiming
+_CONCURRENCY_LOCK_KEY = (
+    7461002  # Fixed PostgreSQL advisory lock key for single-concurrency claiming
+)
 
 
 def _is_pid_running(pid: int) -> bool:
@@ -107,9 +109,7 @@ def recover_stale_jobs(
         hb = heartbeat_at or started_at or updated_at
         worker_pid = _parse_worker_pid(w_id)
         worker_dead = bool(
-            worker_pid is not None
-            and worker_pid != os.getpid()
-            and not _is_pid_running(worker_pid)
+            worker_pid is not None and worker_pid != os.getpid() and not _is_pid_running(worker_pid)
         )
         pid_dead = bool(pid is not None and not _is_pid_running(pid) and hb <= dead_pid_cutoff)
         stale_hb = hb <= heartbeat_cutoff
@@ -131,9 +131,7 @@ def recover_stale_jobs(
     for job in stale_jobs:
         worker_pid = _parse_worker_pid(job.worker_id)
         worker_dead = bool(
-            worker_pid is not None
-            and worker_pid != os.getpid()
-            and not _is_pid_running(worker_pid)
+            worker_pid is not None and worker_pid != os.getpid() and not _is_pid_running(worker_pid)
         )
         # If worker crashed abruptly leaving a subprocess PGID alive, terminate that PGID safely.
         if (
@@ -164,7 +162,8 @@ def recover_stale_jobs(
             job.heartbeat_at = None
             job.error_code = "WORKER_CRASH_RECOVERED"
             job.error_message = (
-                f"Previous worker heartbeat became stale; re-queued for attempt {job.attempt}/{job.max_attempts}."
+                f"Previous worker heartbeat became stale; re-queued attempt "
+                f"{job.attempt}/{job.max_attempts}."
             )
         else:
             job.status = "failed_terminal"
@@ -192,7 +191,7 @@ def claim_next_job(
     stale_timeout_sec: int = 30,
     logger: logging.Logger | None = None,
 ) -> AnalysisJob | None:
-    """Atomically claim one queued/retryable job using FOR UPDATE SKIP LOCKED while enforcing single concurrency."""
+    """Claim one queued/retryable job via FOR UPDATE SKIP LOCKED under single concurrency."""
     # Prevent concurrent claim races across processes with PostgreSQL xact advisory lock.
     db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _CONCURRENCY_LOCK_KEY})
     recover_stale_jobs(db, stale_timeout_sec=stale_timeout_sec, logger=logger)
@@ -320,9 +319,12 @@ class BackgroundWorker:
             return True
         with self.session_factory() as db:
             row = db.execute(
-                select(AnalysisJob.status, AnalysisJob.cancel_requested, AnalysisJob.worker_id, AnalysisJob.attempt).where(
-                    AnalysisJob.id == job_id
-                )
+                select(
+                    AnalysisJob.status,
+                    AnalysisJob.cancel_requested,
+                    AnalysisJob.worker_id,
+                    AnalysisJob.attempt,
+                ).where(AnalysisJob.id == job_id)
             ).first()
             if row is None:
                 return True
@@ -392,8 +394,15 @@ class BackgroundWorker:
                 row = db.scalar(
                     select(AnalysisJob).where(AnalysisJob.id == job_id).with_for_update()
                 )
-                if row and row.worker_id == self.worker_id and row.attempt == attempt and row.status == "running":
-                    db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id))
+                if (
+                    row
+                    and row.worker_id == self.worker_id
+                    and row.attempt == attempt
+                    and row.status == "running"
+                ):
+                    db.execute(
+                        delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id)
+                    )
                     if self.shutdown_event.is_set() and not row.cancel_requested:
                         if row.attempt < row.max_attempts:
                             row.attempt += 1
@@ -403,14 +412,18 @@ class BackgroundWorker:
                             row.pid = None
                             row.heartbeat_at = None
                             row.error_code = "WORKER_SHUTDOWN_INTERRUPTED"
-                            row.error_message = "Worker stopped gracefully mid-analysis; job queued for retry."
+                            row.error_message = (
+                                "Worker stopped gracefully mid-analysis; job queued for retry."
+                            )
                         else:
                             row.status = "failed_terminal"
                             row.progress_stage = "failed"
                             row.finished_at = utc_now()
                             row.pid = None
                             row.error_code = "WORKER_SHUTDOWN_MAX_ATTEMPTS"
-                            row.error_message = "Worker stopped mid-analysis and reached max retry attempts."
+                            row.error_message = (
+                                "Worker stopped mid-analysis and reached max retry attempts."
+                            )
                     else:
                         row.status = "cancelled"
                         row.progress_stage = "cancelled"
@@ -428,8 +441,15 @@ class BackgroundWorker:
                 row = db.scalar(
                     select(AnalysisJob).where(AnalysisJob.id == job_id).with_for_update()
                 )
-                if row and row.worker_id == self.worker_id and row.attempt == attempt and row.status == "running":
-                    db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id))
+                if (
+                    row
+                    and row.worker_id == self.worker_id
+                    and row.attempt == attempt
+                    and row.status == "running"
+                ):
+                    db.execute(
+                        delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id)
+                    )
                     if exc.retryable and row.attempt < row.max_attempts:
                         row.attempt += 1
                         row.status = "failed_retryable"
@@ -449,13 +469,22 @@ class BackgroundWorker:
             return "failed_terminal"
         except Exception as exc:  # pragma: no cover - defensive boundary
             elapsed_ms = int((time.monotonic() - started_wall) * 1000)
-            self.logger.exception("Unhandled error during technical analysis", extra={"job_id": str(job_id)})
+            self.logger.exception(
+                "Unhandled error during technical analysis", extra={"job_id": str(job_id)}
+            )
             with self.session_factory() as db:
                 row = db.scalar(
                     select(AnalysisJob).where(AnalysisJob.id == job_id).with_for_update()
                 )
-                if row and row.worker_id == self.worker_id and row.attempt == attempt and row.status == "running":
-                    db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id))
+                if (
+                    row
+                    and row.worker_id == self.worker_id
+                    and row.attempt == attempt
+                    and row.status == "running"
+                ):
+                    db.execute(
+                        delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id)
+                    )
                     if row.attempt < row.max_attempts:
                         row.attempt += 1
                         row.status = "failed_retryable"
@@ -478,7 +507,12 @@ class BackgroundWorker:
         elapsed_ms = int((time.monotonic() - started_wall) * 1000)
         with self.session_factory() as db:
             row = db.scalar(select(AnalysisJob).where(AnalysisJob.id == job_id).with_for_update())
-            if row is None or row.worker_id != self.worker_id or row.attempt != attempt or row.status != "running":
+            if (
+                row is None
+                or row.worker_id != self.worker_id
+                or row.attempt != attempt
+                or row.status != "running"
+            ):
                 self.logger.warning(
                     "Stale worker discarded completion write",
                     extra={"job_id": str(job_id), "worker_id": self.worker_id},
@@ -486,7 +520,9 @@ class BackgroundWorker:
                 return "stale_discarded"
 
             if row.cancel_requested:
-                db.execute(delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id))
+                db.execute(
+                    delete(TechnicalObservation).where(TechnicalObservation.job_id == job_id)
+                )
                 row.status = "cancelled"
                 row.progress_stage = "cancelled"
                 row.finished_at = utc_now()
@@ -546,7 +582,7 @@ class BackgroundWorker:
         return "succeeded"
 
     def run_once(self) -> str | None:
-        """Attempt to claim and execute at most one job. Returns terminal/next status or None if idle."""
+        """Claim and execute at most one job. Returns status or None if idle."""
         self._run_startup_maintenance()
         with self.session_factory() as db:
             job = claim_next_job(
@@ -561,6 +597,7 @@ class BackgroundWorker:
 
     def serve_forever(self) -> None:
         """Poll PostgreSQL until shutdown signal arrives."""
+
         def _handle_signal(signum: int, _frame: object) -> None:
             self.logger.info("Worker received shutdown signal", extra={"signal": signum})
             self.request_shutdown()
