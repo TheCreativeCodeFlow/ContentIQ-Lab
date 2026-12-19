@@ -1,18 +1,34 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Film, FileVideo, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Film,
+  FileVideo,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Upload,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { api, ApiError, type EditVersion } from "@/lib/api";
-import { formatBytes, formatDurationMs } from "@/lib/utils";
+import { formatBytes, formatDurationMs, formatTimestampMs } from "@/lib/utils";
 import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 export function MediaWorkspace({
   edit,
   onMediaUpdated,
+  seekSignal,
+  onTimeUpdateSeconds,
 }: {
   edit: EditVersion;
   onMediaUpdated: (updated: EditVersion) => void;
+  seekSignal?: { sec: number; token: number } | null;
+  onTimeUpdateSeconds?: (sec: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [mode, setMode] = useState<"upload" | "local_path">("upload");
@@ -24,7 +40,33 @@ export function MediaWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(
+    edit.duration_ms ? edit.duration_ms / 1000 : 0,
+  );
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
+  const [previewUnsupported, setPreviewUnsupported] = useState(false);
   const [seekTarget, setSeekTarget] = useState("1.0");
+
+  useEffect(() => {
+    setPreviewUnsupported(false);
+    setCurrentTimeSec(0);
+    setIsPlaying(false);
+    setDurationSec(edit.duration_ms ? edit.duration_ms / 1000 : 0);
+  }, [edit.id, edit.file_sha256, edit.duration_ms]);
+
+  useEffect(() => {
+    if (!seekSignal) return;
+    const el = videoRef.current;
+    if (!el) return;
+    const maxDur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : durationSec || seekSignal.sec;
+    const bounded = Math.max(0, Math.min(seekSignal.sec, maxDur));
+    el.currentTime = bounded;
+    setCurrentTimeSec(bounded);
+    onTimeUpdateSeconds?.(bounded);
+  }, [seekSignal, durationSec, onTimeUpdateSeconds]);
 
   async function handleIngest(e: React.FormEvent) {
     e.preventDefault();
@@ -67,9 +109,38 @@ export function MediaWorkspace({
   function seekToSeconds(sec: number) {
     const el = videoRef.current;
     if (!el || Number.isNaN(sec)) return;
-    const bounded = Math.max(0, Math.min(sec, Number.isFinite(el.duration) ? el.duration : sec));
+    const maxDur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : durationSec || sec;
+    const bounded = Math.max(0, Math.min(sec, maxDur));
     el.currentTime = bounded;
     setCurrentTimeSec(bounded);
+    onTimeUpdateSeconds?.(bounded);
+  }
+
+  function togglePlayPause() {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      void v.play().catch(() => {
+        setIsPlaying(false);
+      });
+    } else {
+      v.pause();
+    }
+  }
+
+  function handlePlayerKeyDown(ev: React.KeyboardEvent<HTMLDivElement>) {
+    const tag = (ev.target as HTMLElement)?.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if (ev.key === " " || ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      togglePlayPause();
+    } else if (ev.key.toLowerCase() === "j" || ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      seekToSeconds(currentTimeSec - 1);
+    } else if (ev.key.toLowerCase() === "l" || ev.key === "ArrowRight") {
+      ev.preventDefault();
+      seekToSeconds(currentTimeSec + 1);
+    }
   }
 
   return (
@@ -255,61 +326,146 @@ export function MediaWorkspace({
       </Card>
 
       <Card className="flex flex-col justify-between space-y-4 lg:col-span-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-50">Local Byte-Range Preview</h2>
-          <span className="font-mono text-xs text-slate-300" data-testid="video-current-time">
-            {currentTimeSec.toFixed(2)}s
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-slate-50">Local Byte-Range Preview</h2>
+            <p className="text-[11px] text-slate-400">
+              Shortcuts (when player focused): Space/K play-pause, J/L or arrows ±1s
+            </p>
+          </div>
+          <span className="font-mono text-xs text-slate-200" data-testid="video-current-time">
+            {formatTimestampMs(Math.round(currentTimeSec * 1000))} /{" "}
+            {formatTimestampMs(Math.round((durationSec || (edit.duration_ms ?? 0) / 1000) * 1000))}
+            <span className="ml-1.5 text-slate-400">({currentTimeSec.toFixed(2)}s)</span>
           </span>
         </div>
 
         {edit.file_sha256 ? (
-          <>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Video player keyboard surface"
+            onKeyDown={handlePlayerKeyDown}
+            className="space-y-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
             <div className="overflow-hidden rounded-xl border border-slate-800 bg-black">
               <video
                 ref={videoRef}
                 controls
                 preload="metadata"
                 src={api.mediaStreamUrl(edit.id)}
-                onTimeUpdate={(ev) => setCurrentTimeSec(ev.currentTarget.currentTime)}
+                onLoadedMetadata={(ev) => {
+                  const d = ev.currentTarget.duration;
+                  if (Number.isFinite(d) && d > 0) setDurationSec(d);
+                  ev.currentTarget.playbackRate = playbackRate;
+                  ev.currentTarget.volume = volume;
+                  ev.currentTarget.muted = muted;
+                }}
+                onTimeUpdate={(ev) => {
+                  const t = ev.currentTarget.currentTime;
+                  setCurrentTimeSec(t);
+                  onTimeUpdateSeconds?.(t);
+                }}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onError={() => setPreviewUnsupported(true)}
                 className="mx-auto max-h-[380px] w-full bg-black object-contain"
               >
                 Your browser cannot play this video codec inline.
               </video>
             </div>
 
+            {previewUnsupported && (
+              <div
+                role="status"
+                data-testid="unsupported-preview-notice"
+                className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Browser inline playback could not decode this codec. Server-side FFmpeg technical
+                  analysis remains fully available below.
+                </span>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  const v = videoRef.current;
-                  if (!v) return;
-                  if (v.paused) {
-                    void v.play();
-                  } else {
-                    v.pause();
-                  }
-                }}
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                Play / Pause
+              <Button variant="secondary" size="sm" onClick={togglePlayPause}>
+                {isPlaying ? (
+                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {isPlaying ? "Pause" : "Play"}
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => seekToSeconds(currentTimeSec - 1)}
-              >
+              <Button variant="secondary" size="sm" onClick={() => seekToSeconds(currentTimeSec - 1)}>
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 -1.0s
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => seekToSeconds(currentTimeSec + 1)}
-              >
+              <Button variant="secondary" size="sm" onClick={() => seekToSeconds(currentTimeSec + 1)}>
                 <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                 +1.0s
               </Button>
+
+              <div className="flex items-center gap-1.5">
+                <label htmlFor={`speed-select-${edit.id}`} className="text-xs text-slate-400">
+                  Speed
+                </label>
+                <select
+                  id={`speed-select-${edit.id}`}
+                  aria-label="Playback speed"
+                  value={playbackRate}
+                  onChange={(ev) => {
+                    const rate = Number.parseFloat(ev.target.value);
+                    setPlaybackRate(rate);
+                    if (videoRef.current) videoRef.current.playbackRate = rate;
+                  }}
+                  className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100"
+                >
+                  {[0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => (
+                    <option key={r} value={r}>
+                      {r}x
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={muted ? "Unmute audio" : "Mute audio"}
+                  onClick={() => {
+                    const next = !muted;
+                    setMuted(next);
+                    if (videoRef.current) videoRef.current.muted = next;
+                  }}
+                  className="inline-flex min-h-[30px] min-w-[30px] items-center justify-center rounded-md border border-slate-700 bg-slate-950 text-slate-200 hover:bg-slate-800"
+                >
+                  {muted || volume === 0 ? (
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  aria-label="Audio volume"
+                  value={muted ? 0 : volume}
+                  onChange={(ev) => {
+                    const nextVol = Number.parseFloat(ev.target.value);
+                    setVolume(nextVol);
+                    setMuted(nextVol === 0);
+                    if (videoRef.current) {
+                      videoRef.current.volume = nextVol;
+                      videoRef.current.muted = nextVol === 0;
+                    }
+                  }}
+                  className="h-1.5 w-20 accent-sky-400"
+                />
+              </div>
 
               <div className="ml-auto flex items-center gap-2">
                 <label htmlFor={`seek-input-${edit.id}`} className="text-xs text-slate-400">
@@ -324,15 +480,12 @@ export function MediaWorkspace({
                   onChange={(ev) => setSeekTarget(ev.target.value)}
                   className="w-20 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100"
                 />
-                <Button
-                  size="sm"
-                  onClick={() => seekToSeconds(Number.parseFloat(seekTarget))}
-                >
+                <Button size="sm" onClick={() => seekToSeconds(Number.parseFloat(seekTarget))}>
                   Jump
                 </Button>
               </div>
             </div>
-          </>
+          </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-8 text-center">
             <Film className="mb-3 h-8 w-8 text-slate-500" aria-hidden="true" />
