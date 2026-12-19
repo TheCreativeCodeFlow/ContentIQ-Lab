@@ -10,7 +10,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import analysis, edits, hooks, projects, system, time_logs, transcription
+from app.api.routes import (
+    analysis,
+    edits,
+    hooks,
+    projects,
+    publications,
+    system,
+    time_logs,
+    transcription,
+)
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.core.logging import configure_logging
@@ -130,6 +139,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.include_router(analysis.router, prefix="/api/v1")
     app.include_router(transcription.router, prefix="/api/v1")
     app.include_router(hooks.router, prefix="/api/v1")
+    app.include_router(publications.router, prefix="/api/v1")
     return app
 
 

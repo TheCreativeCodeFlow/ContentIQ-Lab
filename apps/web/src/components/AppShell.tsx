@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   Clock,
   Film,
   FolderKanban,
@@ -24,13 +25,13 @@ const ACTIVE_NAV = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/library", label: "Content Library", icon: FolderKanban },
   { href: "/media", label: "Video Import & Preview", icon: Film },
+  { href: "/analytics", label: "Performance & Imports", icon: BarChart3 },
   { href: "/time-tracker", label: "Production Time Tracker", icon: Clock },
   { href: "/profile", label: "Creator Profile", icon: UserCircle2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 const FUTURE_NAV = [
-  { label: "Performance & Imports", release: "M2" },
   { label: "Cohort & Experiments", release: "M2" },
   { label: "Grounded Assistant", release: "M3" },
   { label: "Forecasting (Gated)", release: "M4" },
@@ -53,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-sm font-bold tracking-tight text-slate-50">
                 ContentIQ Lab
               </p>
-              <p className="text-[11px] text-slate-400">Sprint 3 • Local AI Studio</p>
+              <p className="text-[11px] text-slate-400">Sprint 4 • Analytics &amp; Imports</p>
             </div>
           )}
           <button
@@ -176,7 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="hidden items-center justify-between border-b border-slate-800/80 bg-slate-950/40 px-6 py-3 lg:flex">
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Badge tone="accent">M1 Foundation • Sprint 1</Badge>
+            <Badge tone="accent">M2 Intelligence • Sprint 4</Badge>
             <span>Local PostgreSQL + Non-Destructive Media Inspection</span>
           </div>
           <Badge tone="success">Workspace: Personal</Badge>

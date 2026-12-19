@@ -1,0 +1,92 @@
+{
+  "evidence_id": "EVD-004",
+  "task_ids": [
+    "TSK-011",
+    "TSK-012"
+  ],
+  "requirement_ids": [
+    "FR-013",
+    "FR-014",
+    "NFR-006",
+    "NFR-008"
+  ],
+  "cases_verified": [
+    {
+      "publication_ref": "pub_yt_v2",
+      "engagement_rate_by_views_pct": 7.5,
+      "follower_conversion_rate_pct": 1.2,
+      "avg_percentage_watched": 60.0,
+      "includes_replays_likely": false,
+      "share_rate_pct": 0.5,
+      "followers_per_production_hour": 6.0,
+      "null_reasons": {},
+      "matched": true
+    },
+    {
+      "publication_ref": "pub_yt_zero",
+      "engagement_rate_by_views_pct": null,
+      "follower_conversion_rate_pct": null,
+      "avg_percentage_watched": 0.0,
+      "includes_replays_likely": false,
+      "share_rate_pct": null,
+      "followers_per_production_hour": 0.0,
+      "null_reasons": {
+        "engagement_rate_by_views": "denominator_zero",
+        "follower_conversion_rate": "denominator_zero",
+        "share_rate": "denominator_zero"
+      },
+      "matched": true
+    },
+    {
+      "publication_ref": "pub_yt_mshare",
+      "engagement_rate_by_views_pct": null,
+      "follower_conversion_rate_pct": 0.8,
+      "avg_percentage_watched": 55.0,
+      "includes_replays_likely": false,
+      "share_rate_pct": null,
+      "followers_per_production_hour": 4.0,
+      "null_reasons": {
+        "engagement_rate_by_views": "missing_component:shares",
+        "share_rate": "missing_component:shares"
+      },
+      "matched": true
+    },
+    {
+      "publication_ref": "pub_ig_zhours",
+      "engagement_rate_by_views_pct": 6.0,
+      "follower_conversion_rate_pct": 1.0,
+      "avg_percentage_watched": 60.0,
+      "includes_replays_likely": false,
+      "share_rate_pct": 0.5,
+      "followers_per_production_hour": null,
+      "null_reasons": {
+        "followers_per_production_hour": "denominator_zero"
+      },
+      "matched": true
+    },
+    {
+      "publication_ref": "pub_yt_loop",
+      "engagement_rate_by_views_pct": 9.0,
+      "follower_conversion_rate_pct": 1.0,
+      "avg_percentage_watched": 120.0,
+      "includes_replays_likely": true,
+      "share_rate_pct": 1.1,
+      "followers_per_production_hour": 10.0,
+      "null_reasons": {},
+      "matched": true
+    }
+  ],
+  "cross_post_effort_check": {
+    "edit_version_id": "edit_v2_001",
+    "publications": [
+      "pub_yt_v2",
+      "pub_ig_v2"
+    ],
+    "expected_unique_production_hours": 2.0,
+    "combined_attributed_followers": 28,
+    "combined_followers_per_unique_hour": 14.0
+  },
+  "valid_import_fixture_rows": 6,
+  "invalid_import_fixture_rows": 5,
+  "status": "PASSED"
+}

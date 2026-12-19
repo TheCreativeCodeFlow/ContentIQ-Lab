@@ -36,6 +36,9 @@
 | **14-Fixture Accuracy Suite** | `apps/api/.venv/bin/python scripts/generate_and_verify_fixtures.py` | **PASS (`14/14` fixtures within tolerances)** | [EVD-004 (S2)](./evidence/checks/sprint-02/EVD-004-synthetic-accuracy.json) |
 | **Apple M5 Hardware Benchmarks** | `apps/api/.venv/bin/python scripts/benchmark_analysis.py` | **PASS (`0.891s` 60s 1080p, `0.21s` cancel, `0.21ms` queue claim)** | [EVD-005 (S2)](./evidence/checks/sprint-02/EVD-005-performance-benchmarks.json) |
 | **Sprint 1+2 Playwright E2E + Axe A11y** | `NO_PROXY=127.0.0.1,localhost npx playwright test` | **PASS (`2/2` journeys, 0 Axe violations, 5 Sprint 2 screenshots)** | [EVD-006 (S2)](./evidence/checks/sprint-02/EVD-006-playwright-e2e-and-a11y.txt) |
+| **Sprint 4 Alembic Migration (`0004`)** | `.venv/bin/alembic upgrade head && downgrade 20261219_0003 && upgrade head` | **PASS (`20261219_0004` upgrade/downgrade clean on `contentiq_lab_test`)** | [EVD-002 (S4)](./evidence/checks/sprint-04/EVD-002-alembic-sprint4-migrations.txt) |
+| **Sprint 4 Canonical KPI Fixture Parity** | `compute_post_kpis` vs `docs/examples/expected-calculations.json` | **PASS (`5/5` cases + cross-post `2.00h` dedup matched)** | [EVD-004 (S4)](./evidence/checks/sprint-04/EVD-004-kpi-and-csv-verification.json) |
+| **Sprint 4 Full Backend, Web & E2E Regression (`v0.4.0`)** | `38 pytest + ruff + mypy`, `8 vitest + lint + tsc + build`, `4 Playwright + Axe`, `NFR-006` baseline | **PASS (`38/38` backend, `8/8` frontend, `4/4` E2E, `0` Axe violations, `1.59ms` p95 empty/small)** | [EVD-005 (S4)](./evidence/checks/sprint-04/EVD-005-full-regression-and-a11y.txt), [EVD-006 (S4)](./evidence/checks/sprint-04/EVD-006-e2e-summary.json), [EVD-007 (S4)](./evidence/checks/sprint-04/EVD-007-analytics-latency.json) |
 
 ---
 
